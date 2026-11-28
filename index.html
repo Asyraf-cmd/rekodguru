@@ -86,6 +86,24 @@ h1{font-size:clamp(30px,4.6vw,46px);font-weight:800;text-wrap:balance}
 .cp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cp.add{border-style:dashed;color:var(--blue)}
 .chips .sp{flex:1}
+.rb{list-style:none;padding:0;margin:0}
+.rb li{padding:6px 8px;border-radius:6px;border:1px solid transparent;margin-top:4px;font-size:15px;line-height:1.35}
+.rb li.on{background:color-mix(in srgb,var(--t5) 15%,transparent);border-color:var(--t5)}
+.lock{position:fixed;inset:0;z-index:50;background:var(--paper);display:grid;place-items:center;padding:16px;overflow:auto}
+.lock[hidden]{display:none}
+.lk-card{width:min(360px,100%);background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:16px;padding:24px;text-align:center}
+.lk-card h2{font-size:26px;font-weight:800}
+.dots{display:flex;justify-content:center;gap:12px;margin:18px 0 6px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--blue)}
+.dots i.f{background:var(--blue)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.pad button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 22px Archivo,sans-serif;cursor:pointer}
+.pad button:hover{border-color:var(--blue)}
+.lk-err{color:var(--red);min-height:22px;font-size:14px;margin:4px 0 0}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+body.locked>*:not(#lock):not(#toast){visibility:hidden}
+.ro [data-ximp]{display:none!important}
 td.c input.ans{width:min(26em,62vw);text-align:left;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
 .pl{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
 .pl-g{background:color-mix(in srgb,var(--t5) 18%,transparent);color:var(--blue)}
@@ -209,6 +227,7 @@ textarea{min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,monospa
   <div class="srch"><input type="search" id="q" placeholder="Cari murid…" aria-label="Cari murid" autocomplete="off"><div class="qr" id="qr" hidden></div></div>
   <div class="tools">
     <button class="btn" id="inst" hidden>Pasang aplikasi</button>
+    <button class="btn ghost" id="lockb" hidden>Kunci</button>
     <button class="btn ghost" id="undo" disabled>Buat asal</button>
     <button class="btn ghost" id="yr">Sesi &amp; arkib</button>
     <button class="btn ghost" id="xls">Eksport Excel</button>
@@ -233,6 +252,7 @@ textarea{min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,monospa
 </main>
 <div class="ov" id="ov" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lock" id="lock" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
@@ -243,6 +263,7 @@ const MO=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis
 const BST={H:'Hantar',L:'Lewat',K:'Tidak lengkap',T:'Tidak hantar'};
 const CYC=['','H','L','K','T'];
 const DEF={tpMethod:'purata',risk:2,risk4:2,igrp:27,pLo:.3,pHi:.8,dLo:.2,dMid:.3,dHi:.4,low:50,drop:10,etrAdd:10,often:2,presets:['MC','Buku hilang','Buku tertinggal','Tidak hadir','Aktiviti sekolah'],desc6:[...DESC],desc4:['','','',''],grades:[['A+',90],['A',80],['A-',70],['B+',65],['B',60],['C+',55],['C',50],['D',45],['E',40],['G',0]].map(([g,min])=>({g,min}))};
+DEF.scales=[{id:'spm',name:'SPM',grades:JSON.parse(JSON.stringify(DEF.grades))}];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -301,9 +322,9 @@ function sample(){
   st.forEach((s,i)=>{const m=nest(D.marks.c1.e0,s.id);let t=0;[1,2,3,4,5].forEach(k=>{const v=Math.round(20*clamp(AB[i]-.08+(r()-.5)*.25,0,1));m['t'+k]=v;t+=v});D.etr.c1[s.id]=Math.min(100,t+12)});
   return D;
 }
-function fix(d){d.settings={...JSON.parse(JSON.stringify(DEF)),...(d.settings||{})};d.ui=d.ui||{};d.ui.tp=d.ui.tp||{};d.ui.ex=d.ui.ex||{};
-  for(const k of['books','bookSt','bookNote','chap','tp','tpFinal','exams','marks','etr','ans'])d[k]=d[k]||{};d.ui.exm=d.ui.exm||{};d.classes=d.classes||[];d.view=d.view||'buku';d.archive=d.archive||[];d.year=d.year||String(new Date().getFullYear());return d}
-const YK=['classes','books','bookSt','bookNote','chap','tp','tpFinal','exams','marks','etr','ans'];
+function fix(d){const os=d.settings||{};d.settings={...JSON.parse(JSON.stringify(DEF)),...os};if(!os.scales&&os.grades)d.settings.scales=[{id:'spm',name:'SPM',grades:os.grades}];d.ui=d.ui||{};d.ui.tp=d.ui.tp||{};d.ui.ex=d.ui.ex||{};
+  for(const k of['books','bookSt','bookNote','chap','tp','tpFinal','exams','marks','etr','ans','target'])d[k]=d[k]||{};d.ui.exm=d.ui.exm||{};d.classes=d.classes||[];d.view=d.view||'buku';d.archive=d.archive||[];d.year=d.year||String(new Date().getFullYear());return d}
+const YK=['classes','books','bookSt','bookNote','chap','tp','tpFinal','exams','marks','etr','ans','target'];
 let store=true,saved=null,RO=null,LIVE=null,NOTEMODE=false;
 function load(){try{const t=localStorage.getItem(KEY);if(t){const d=JSON.parse(t);if(d&&Array.isArray(d.classes))return fix(d)}}catch(e){store=false}return fix(sample())}
 let D=load();
@@ -338,9 +359,10 @@ const tcol=(t,mx)=>mx===4?[1,3,5,6][t-1]:t;
 const riskOf=c=>tpMax(c)===4?(D.settings.risk4??2):D.settings.risk;
 function bab(c,s,ch){const mx=tpMax(c),m=D.tp[c.id]?.[s.id]||{},t=ch.acts.map(a=>m[a.id]).filter(v=>v>=1&&v<=mx).map(Number),k=tpReduce(t);let o=D.tpFinal[c.id]?.[s.id]?.[ch.id];if(o>mx)o=null;return{k,f:o||k,man:!!o,n:t.length}}
 function tpAll(c,s){const f=chaps(c).map(ch=>bab(c,s,ch).f).filter(Boolean);return f.length?f.reduce(sum,0)/f.length:null}
-const G=()=>[...D.settings.grades].sort((a,b)=>b.min-a.min);
-function grade(p){const g=G();for(const x of g)if(p>=x.min)return x.g;return g[g.length-1].g}
-const gIdx=g=>G().findIndex(x=>x.g===g);
+const scaleOf=ex=>{const L=D.settings.scales||[];return(ex&&L.find(s=>s.id===ex.scale))||L[0]||{id:'spm',name:'SPM',grades:D.settings.grades||DEF.grades}};
+const G=ex=>[...scaleOf(ex).grades].sort((a,b)=>b.min-a.min);
+function grade(p,ex){const g=G(ex);for(const x of g)if(p>=x.min)return x.g;return g[g.length-1].g}
+const gIdx=(g,ex)=>G(ex).findIndex(x=>x.g===g);
 function secMax(sec){const m=sec.qs.map(q=>q.max).sort((a,b)=>b-a);return(sec.rule==='best'?m.slice(0,sec.n):m).reduce(sum,0)}
 function qVal(q,mk){if(q.parts&&q.parts.length){const v=q.parts.map(p=>mk[p.id]).filter(x=>x!==''&&x!=null).map(Number);return v.length?{v:v.reduce(sum,0),full:v.length===q.parts.length}:null}
   const x=mk[q.id];return x===''||x==null?null:{v:Number(x),full:true}}
@@ -361,6 +383,12 @@ function itemStats(c,ex){
 function tagGroups(st,k){const G={};st.items.forEach(it=>{if(it.p==null||!it[k])return;const g=G[it[k]]=G[it[k]]||{w:0,m:0,n:0};g.w+=it.p*it.max;g.m+=it.max;g.n++});
   return Object.entries(G).sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ms',{numeric:true})).map(([t,g])=>({t,n:g.n,p:Math.round(g.w/g.m*100)}))}
 function distNote(it){if(!it.opt)return '';const o=it.opt,N=[];o.L.forEach(l=>{if(l===o.key){if(o.U[l]<o.Lw[l])N.push(`skema ${l} lebih dipilih kumpulan bawah, semak skema`);return}if(!o.all[l])N.push(`${l} tidak dipilih sesiapa`);else if(o.U[l]>o.Lw[l])N.push(`${l} menarik kumpulan atas`)});return N.join('; ')}
+const aGrades=ex=>G(ex).filter(x=>/^A/i.test(x.g)).map(x=>x.g);
+function exSum2(c,ex){const R=c.students.map(s=>exCalc(ex,mkOf(c,ex,s.id))).filter(Boolean),g=G(ex),n=R.length,A=aGrades(ex);if(!n)return null;
+  return{n,avg:Math.round(R.reduce((a,r)=>a+r.pct,0)/n),pass:Math.round(R.filter(r=>gIdx(r.grade,ex)<g.length-1).length/n*100),a:R.filter(r=>A.includes(r.grade)).length,gpmp:+(R.reduce((a,r)=>a+gIdx(r.grade,ex),0)/n).toFixed(2)}}
+function tgtEval(c,ex){const T=D.target[c.id]?.[ex.id];if(!T)return[];const A=exSum2(c,ex);
+  return[['avg','Purata',v=>v+'%',1],['pass','Lulus',v=>v+'%',1],['a',`Bilangan ${aGrades(ex).join('/')||'A'}`,v=>v,1],['gpmp','GPMP',v=>Number(v).toFixed(2),-1]].filter(([k])=>T[k]!=null&&T[k]!=='')
+    .map(([k,lab,f,dir])=>{const act=A?A[k]:null;return{k,lab,tgt:f(T[k]),act:act==null?'—':f(act),ok:act!=null&&(dir>0?act>=T[k]:act<=T[k])}})}
 function exLayout(ex){
   const hp=ex.secs.some(s=>s.kind!=='obj'&&s.qs.some(q=>q.parts&&q.parts.length)),R=hp?3:2,rs=hp?' rowspan="2"':'',cols=[];
   ex.secs.forEach(sec=>{if(sec.kind==='obj')cols.push({t:'ans',sec});else exCells({secs:[sec]}).forEach(cl=>cols.push({t:'m',...cl}))});
@@ -379,11 +407,11 @@ function exCalc(ex,mk){
   if(ex.method==='wajaran'){const W=ex.secs.reduce((a,s)=>a+(+s.weight||0),0)||1;pct=secs.reduce((a,s,i)=>a+(s.max?s.score/s.max:0)*(+ex.secs[i].weight||0),0)/W*100}
   else{const M=secs.reduce((a,s)=>a+s.max,0)||1;pct=secs.reduce((a,s)=>a+s.score,0)/M*100}
   const p=Math.round(pct);
-  return{secs,total:secs.reduce((a,s)=>a+s.score,0),max:secs.reduce((a,s)=>a+s.max,0),pct:p,grade:grade(p),done:secs.every(s=>s.done)};
+  return{secs,total:secs.reduce((a,s)=>a+s.score,0),max:secs.reduce((a,s)=>a+s.max,0),pct:p,grade:grade(p,ex),done:secs.every(s=>s.done)};
 }
 const tpChip=(t,mx=6)=>{if(!t)return '<span class="am">—</span>';const k=tcol(t,mx);return `<span class="chip" style="background:var(--t${k});color:${k===1||k>=5?'var(--on)':'var(--ink)'}">TP${t}</span>`};
-function gCol(g){const i=gIdx(g),n=G().length;if(i===n-1)return 't1';const f=i/(n-1);return f<=.12?'t6':f<=.34?'t5':f<=.6?'t4':'t3'}
-const gChip=g=>g?`<span class="chip" style="background:var(--${gCol(g)});color:${['t1','t5','t6'].includes(gCol(g))?'var(--on)':'var(--ink)'}">${esc(g)}</span>`:'<span class="am">—</span>';
+function gCol(g,ex){const i=gIdx(g,ex),n=G(ex).length;if(i===n-1)return 't1';const f=i/(n-1);return f<=.12?'t6':f<=.34?'t5':f<=.6?'t4':'t3'}
+const gChip=(g,ex)=>g?`<span class="chip" style="background:var(--${gCol(g,ex)});color:${['t1','t5','t6'].includes(gCol(g,ex))?'var(--on)':'var(--ink)'}">${esc(g)}</span>`:'<span class="am">—</span>';
 const fig=(l,v,r)=>`<div class="fg${r?' r':''}"><span>${l}</span><b>${v}</b></div>`;
 const rowsOf=(c,fn)=>c.students.map((s,i)=>`<tr data-s="${esc(s.id)}"><td class="no">${i+1}</td><th class="nm" scope="row">${esc(s.name)}</th>${fn(s,i)}</tr>`).join('');
 const cmp=list=>list.map(([k,h,cl])=>`<td data-k="${k}" class="${cl||'num'}">${h}</td>`).join('');
@@ -449,7 +477,7 @@ V.tp={
     if(s==='all')return `<table><thead><tr><th class="no">Bil</th><th class="nm">Nama murid</th>${C.map(ch=>`<th class="cen" title="${esc(ch.title)}">Bab ${esc(ch.no)}</th>`).join('')}<th class="num">Purata</th></tr></thead><tbody>${rowsOf(c,s2=>cmp(this.row(c,s2)))}</tbody></table>`;
     const ch=C.find(x=>x.id===s);
     if(!ch.acts.length)return `<p class="empty">Bab ${esc(ch.no)} belum ada aktiviti. Tambah aktiviti di panel sebelah.</p>`;
-    return `<table><thead><tr><th class="no">Bil</th><th class="nm">Nama murid</th>${ch.acts.map(a=>`<th class="as"><div class="an">${esc(a.name)}</div><div class="am">TP 1–${tpMax(c)}</div><button class="x" data-dela="${esc(a.id)}" aria-label="Padam ${esc(a.name)}">×</button></th>`).join('')}<th class="num">TP kiraan</th><th>TP bab</th></tr></thead>
+    return `<table><thead><tr><th class="no">Bil</th><th class="nm">Nama murid</th>${ch.acts.map(a=>`<th class="as"><div class="an">${esc(a.name)}</div><div class="am">TP 1–${tpMax(c)}</div><button class="lk" data-rub="${esc(a.id)}">${rubOf(a,tpMax(c)).some(Boolean)?'Rubrik ✓':'+ Rubrik'}</button><button class="x" data-dela="${esc(a.id)}" aria-label="Padam ${esc(a.name)}">×</button></th>`).join('')}<th class="num">TP kiraan</th><th>TP bab</th></tr></thead>
     <tbody>${rowsOf(c,(st,i)=>{const m=D.tp[c.id]?.[st.id]||{};return ch.acts.map((a,j)=>`<td class="c"><input id="t-${esc(st.id)}-${esc(a.id)}" data-g="tp" data-s="${esc(st.id)}" data-a="${esc(a.id)}" data-r="${i}" data-c="${j}" inputmode="numeric" autocomplete="off" value="${esc(m[a.id]??'')}" aria-label="${esc(st.name)}, ${esc(a.name)}"></td>`).join('')+cmp(this.row(c,st))})}</tbody>
     <tfoot><tr><td></td><td class="nm">Purata kelas</td>${cmp(this.foot(c))}<td></td><td></td></tr></tfoot></table>`;
   },
@@ -466,7 +494,7 @@ V.tp={
     const C=chaps(c),sel=this.sel(c),R=riskOf(c),ch=C.find(x=>x.id===sel);
     const risk=c.students.map(s=>({s,v:ch?bab(c,s,ch).f:tpAll(c,s)})).filter(x=>x.v!=null&&Math.round(x.v)<=R).sort((a,b)=>a.v-b.v);
     const sh=D.classes.filter(x=>sk(x)===sk(c)).length;
-    return `${ch?`<form class="pan" id="fac"><h2>Tambah aktiviti</h2><p class="hint" style="margin:0">Bab ${esc(ch.no)} · ${esc(ch.title)}</p><label for="acn">Nama aktiviti</label><input type="text" id="acn" placeholder="cth. Kuiz 4.1" required><button class="btn w" type="submit">Tambah lajur</button></form>`:''}
+    return `${ch?`<form class="pan" id="fac"><h2>Tambah aktiviti</h2><p class="hint" style="margin:0">Bab ${esc(ch.no)} · ${esc(ch.title)}</p><label for="acn">Nama aktiviti</label><input type="text" id="acn" placeholder="cth. Kuiz 4.1" required><button class="btn w" type="submit">Tambah lajur</button></form><div class="pan" id="rubp">${rubIdle(c,ch)}</div>`:''}
     <div class="pan"><h2>Bab & aktiviti</h2><ul class="lst">${C.length?C.map(x=>`<li><span>Bab ${esc(x.no)} · ${esc(x.title)}</span><span class="m">${x.acts.length} aktiviti</span></li>`).join(''):'<li class="e">Belum ada bab.</li>'}</ul><button class="btn ghost w" data-chapm>Urus bab & aktiviti</button>${sh>1?`<p class="hint">Senarai bab ini dikongsi oleh ${sh} kelas ${esc(sk(c))}.</p>`:''}</div>
     <div class="pan"><h2>Perlu intervensi</h2><p class="hint" style="margin:0 0 6px">${ch?`Bab ${esc(ch.no)}`:'Purata semua bab'} · TP${R}${R>1?' ke bawah':''}</p><ul class="lst">${risk.length?risk.map(x=>`<li><span>${esc(x.s.name)}</span><span class="m">${ch?'TP'+x.v:x.v.toFixed(1)}</span></li>`).join(''):'<li class="e">Tiada murid.</li>'}</ul></div>`;
   }
@@ -479,16 +507,16 @@ V.exam={
   head(c){
     const ex=this.ex(c);
     if(!ex)return{find:`Belum ada peperiksaan untuk subjek ${esc(sk(c))}. Tekan “+ Peperiksaan” dan tetapkan bahagian, bilangan soalan serta markah setiap soalan.`,pic:'',figs:''};
-    const R=this.rows(c,ex).filter(x=>x.r),g=G(),d=g.map(x=>R.filter(y=>y.r.grade===x.g).length),mx=Math.max(1,...d);
-    const avg=R.length?Math.round(R.reduce((a,x)=>a+x.r.pct,0)/R.length):null,pass=R.filter(x=>gIdx(x.r.grade)<g.length-1).length;
-    const gp=R.length?(R.reduce((a,x)=>a+gIdx(x.r.grade),0)/R.length).toFixed(2):'—';
+    const R=this.rows(c,ex).filter(x=>x.r),g=G(ex),d=g.map(x=>R.filter(y=>y.r.grade===x.g).length),mx=Math.max(1,...d);
+    const avg=R.length?Math.round(R.reduce((a,x)=>a+x.r.pct,0)/R.length):null,pass=R.filter(x=>gIdx(x.r.grade,ex)<g.length-1).length;
+    const gp=R.length?(R.reduce((a,x)=>a+gIdx(x.r.grade,ex),0)/R.length).toFixed(2):'—';
     const qs=itemStats(c,ex).items.filter(x=>x.p!=null).sort((a,b)=>a.p-b.p).map(x=>({lab:x.sec.name.split(' (')[0]+' '+x.lab,p:x.p*100}));
     return{
-      find:R.length?`Purata kelas <b>${avg}%</b>, ${pass}/${R.length} murid lulus${qs.length?`; soalan paling lemah ialah <b class="r">${esc(qs[0].lab)}</b> (${Math.round(qs[0].p)}%)`:''}.`:'Belum ada markah. Isi markah setiap soalan dalam jadual di bawah.',
-      pic:`<div class="cols" role="img" aria-label="Taburan gred: ${g.map((x,i)=>`${esc(x.g)} ${d[i]}`).join(', ')}">${g.map((x,i)=>`<div class="co"><span class="ct">${d[i]}</span><div class="bar"><i style="height:${d[i]/mx*100}%;background:var(--${gCol(x.g)});border-radius:6px 6px 0 0"></i></div><b>${esc(x.g)}</b><small>≥${x.min}</small></div>`).join('')}</div>`,
+      find:R.length?`Purata kelas <b>${avg}%</b>, ${pass}/${R.length} murid lulus${qs.length?`; soalan paling lemah ialah <b class="r">${esc(qs[0].lab)}</b> (${Math.round(qs[0].p)}%)`:''}${(()=>{const ev=tgtEval(c,ex);return ev.length?`; sasaran dicapai <b>${ev.filter(x=>x.ok).length}/${ev.length}</b>`:''})()}.`:'Belum ada markah. Isi markah setiap soalan dalam jadual di bawah.',
+      pic:`<div class="cols" role="img" aria-label="Taburan gred: ${g.map((x,i)=>`${esc(x.g)} ${d[i]}`).join(', ')}">${g.map((x,i)=>`<div class="co"><span class="ct">${d[i]}</span><div class="bar"><i style="height:${d[i]/mx*100}%;background:var(--${gCol(x.g,ex)});border-radius:6px 6px 0 0"></i></div><b>${esc(x.g)}</b><small>≥${x.min}</small></div>`).join('')}</div>`,
       figs:fig('Purata',avg==null?'—':avg+'%')+fig('Lulus',R.length?Math.round(pass/R.length*100)+'%':'—')+fig('GPMP',gp)};
   },
-  sub(c){const E=exams(c),e=this.ex(c),tr=D.ui.ex[sk(c)]==='trend',im=!tr&&!!e&&D.ui.exm[sk(c)]==='item';return `<div class="chips">${E.length?`<button class="cp" data-exsel="trend" aria-pressed="${tr}">Perbandingan &amp; ETR</button>`:''}${E.map(x=>`<button class="cp" data-exsel="${esc(x.id)}" aria-pressed="${!tr&&!!e&&e.id===x.id}">${esc(x.name)}</button>`).join('')}<button class="cp add" data-exm>+ Peperiksaan</button><span class="sp"></span>${!tr&&e?`<button class="cp" data-exmode="marks" aria-pressed="${!im}">Markah</button><button class="cp" data-exmode="item" aria-pressed="${im}">Analisis item</button>`:''}${tr?'<button class="btn ghost pr" data-print="trend">Cetak perbandingan</button>':im?'<button class="btn ghost pr" data-print="item">Cetak analisis item</button>':e?'<button class="btn ghost pr" data-print="exam">Cetak peperiksaan ini</button>':''}</div>`},
+  sub(c){const E=exams(c),e=this.ex(c),tr=D.ui.ex[sk(c)]==='trend',im=!tr&&!!e&&D.ui.exm[sk(c)]==='item';return `<div class="chips">${E.length?`<button class="cp" data-exsel="trend" aria-pressed="${tr}">Perbandingan &amp; ETR</button>`:''}${E.map(x=>`<button class="cp" data-exsel="${esc(x.id)}" aria-pressed="${!tr&&!!e&&e.id===x.id}">${esc(x.name)}</button>`).join('')}<button class="cp add" data-exm>+ Peperiksaan</button><span class="sp"></span>${!tr&&e?`<button class="cp" data-exmode="marks" aria-pressed="${!im}">Markah</button><button class="cp" data-exmode="item" aria-pressed="${im}">Analisis item</button>`:''}${!tr&&!im&&e?'<button class="btn ghost pr" data-xtpl>Template Excel</button><button class="btn ghost pr" data-ximp>Import Excel</button>':''}${tr?'<button class="btn ghost pr" data-print="trend">Cetak perbandingan</button>':im?'<button class="btn ghost pr" data-print="item">Cetak analisis item</button>':e?'<button class="btn ghost pr" data-print="exam">Cetak peperiksaan ini</button>':''}</div>`},
   grid(c){
     const ex=this.ex(c);if(!ex)return '<p class="empty">Tiada peperiksaan lagi.</p>';
     const L=exLayout(ex);
@@ -500,7 +528,7 @@ V.exam={
     <tfoot><tr><td></td><td class="nm">Purata (% markah)</td>${cmp(this.foot(c))}</tr></tfoot></table>`;
   },
   row(c,s){const ex=this.ex(c),r=exCalc(ex,mkOf(c,ex,s.id));
-    return[...ex.secs.map((sec,i)=>['s'+sec.id,r?r.secs[i].score:'—']),['tot',r?`${r.total}<span class="am">/${r.max}</span>`:'—'],['pct',r?r.pct+(r.done?'':'*'):'—'],['gr',r?gChip(r.grade):'—','cen']]},
+    return[...ex.secs.map((sec,i)=>['s'+sec.id,r?r.secs[i].score:'—']),['tot',r?`${r.total}<span class="am">/${r.max}</span>`:'—'],['pct',r?r.pct+(r.done?'':'*'):'—'],['gr',r?gChip(r.grade,ex):'—','cen']]},
   foot(c){const ex=this.ex(c),qs=this.qstat(c,ex),R=this.rows(c,ex).filter(x=>x.r),L=exLayout(ex);
     return[...L.cols.map(col=>{if(col.t==='ans'){const i=ex.secs.indexOf(col.sec),v=R.filter(x=>D.ans[c.id]?.[ex.id]?.[x.s.id]?.[col.sec.id]),p=v.length?Math.round(v.reduce((a,x)=>a+x.r.secs[i].score,0)/v.length/(secMax(col.sec)||1)*100):null;return['fa'+col.sec.id,p==null?'—':p,p!=null&&p<D.settings.low?'num lo':'num']}
       const x=qs.find(y=>y.id===col.id);return['f'+col.id,x.p==null?'—':Math.round(x.p)+(x.n<c.students.length?`<span class="am"> (${x.n})</span>`:''),x.p!=null&&x.p<D.settings.low?'num lo':'num']}),...ex.secs.map((sec,i)=>['fs'+sec.id,R.length?Math.round(R.reduce((a,x)=>a+x.r.secs[i].score,0)/R.length/(secMax(sec)||1)*100):'—']),['ft',''],['fp',R.length?Math.round(R.reduce((a,x)=>a+x.r.pct,0)/R.length):'—'],['fg','','cen']]},
@@ -509,8 +537,10 @@ V.exam={
     const ex=this.ex(c);if(!ex)return `<div class="pan"><h2>Peperiksaan</h2><p>Setiap peperiksaan boleh ada struktur sendiri: bahagian, bilangan soalan, markah setiap soalan, pilih n soalan terbaik dan wajaran.</p><button class="btn w" data-exm>+ Peperiksaan</button></div>`;
     const qs=itemStats(c,ex).items.filter(x=>x.p!=null).sort((a,b)=>a.p-b.p).slice(0,3).map(x=>({lab:x.sec.name.split(' (')[0]+' '+x.lab,p:x.p*100}));
     const inc=this.rows(c,ex).filter(x=>!x.r||!x.r.done);
-    return `<div class="pan"><h2>${esc(ex.name)}</h2><p class="hint" style="margin:0">${fmtD(ex.date)} · ${ex.method==='wajaran'?'Wajaran mengikut bahagian':'Jumlah markah ÷ markah penuh'}</p><ul class="lst" style="margin-top:6px">${ex.secs.map(sec=>`<li><span>${esc(sec.name)}<br><span class="am">${sec.qs.length} soalan${sec.qs.some(q=>q.parts?.length)?', ada anak soalan':''}${sec.rule==='best'?`, jawab ${sec.n} terbaik`:''}</span></span><span class="m">${secMax(sec)} markah${ex.method==='wajaran'?` · ${esc(sec.weight)}%`:''}</span></li>`).join('')}<li><b>Markah penuh</b><b>${ex.secs.map(secMax).reduce(sum,0)}</b></li></ul>
+    return `<div class="pan"><h2>${esc(ex.name)}</h2><p class="hint" style="margin:0">${fmtD(ex.date)} · ${ex.method==='wajaran'?'Wajaran mengikut bahagian':'Jumlah markah ÷ markah penuh'} · skala gred ${esc(scaleOf(ex).name)}</p><ul class="lst" style="margin-top:6px">${ex.secs.map(sec=>`<li><span>${esc(sec.name)}<br><span class="am">${sec.qs.length} soalan${sec.qs.some(q=>q.parts?.length)?', ada anak soalan':''}${sec.rule==='best'?`, jawab ${sec.n} terbaik`:''}</span></span><span class="m">${secMax(sec)} markah${ex.method==='wajaran'?` · ${esc(sec.weight)}%`:''}</span></li>`).join('')}<li><b>Markah penuh</b><b>${ex.secs.map(secMax).reduce(sum,0)}</b></li></ul>
       <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-exm="${esc(ex.id)}">Ubah struktur</button><button class="btn danger sm" data-delex="${esc(ex.id)}">Padam</button></div></div>
+    ${(()=>{const T=D.target[c.id]?.[ex.id]||{},ev=tgtEval(c,ex),AG=aGrades(ex).join('/')||'A';return `<div class="pan"><h2>Sasaran kelas</h2>${ev.length?`<ul class="lst">${ev.map(x=>`<li><span>${esc(x.lab)}<br><span class="am">sasaran ${x.tgt}</span></span><span class="m ${x.ok?'up':'dn'}">${x.act} ${x.ok?'✓ capai':'✗ belum'}</span></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Belum ada sasaran (headcount) bagi peperiksaan ini.</p>'}
+    <form id="ftg"><div class="two"><div><label for="tg-avg">Purata %</label><input type="number" id="tg-avg" min="0" max="100" step="any" value="${esc(T.avg??'')}"></div><div><label for="tg-pass">Lulus %</label><input type="number" id="tg-pass" min="0" max="100" step="any" value="${esc(T.pass??'')}"></div><div><label for="tg-a">Bilangan ${esc(AG)}</label><input type="number" id="tg-a" min="0" step="1" value="${esc(T.a??'')}"></div><div><label for="tg-gp">GPMP</label><input type="number" id="tg-gp" min="0" step="0.01" value="${esc(T.gpmp??'')}"></div></div><button class="btn ghost w" type="submit">Simpan sasaran</button></form></div>`})()}
     <div class="pan"><h2>Soalan paling lemah</h2><ul class="lst">${qs.length?qs.map(x=>`<li><span>${esc(x.lab)}</span><span class="m">${Math.round(x.p)}%</span></li>`).join(''):'<li class="e">Belum ada markah.</li>'}</ul></div>
     <div class="pan"><h2>Belum lengkap</h2><ul class="lst">${inc.length?inc.map(x=>`<li><span>${esc(x.s.name)}</span><span class="m">${x.r?'Separa':'Tiada markah'}</span></li>`).join(''):'<li class="e">Semua markah lengkap.</li>'}</ul></div>`;
   }
@@ -569,7 +599,7 @@ V.trend={
     <tfoot><tr><td></td><td class="nm">Purata kelas</td>${cmp(this.foot(c))}</tr></tfoot></table>`;
   },
   row(c,s){const E=this.list(c),r=this.one(c,s,E);
-    return[...r.rs.map((x,i)=>['x'+E[i].id,x?`${x.pct} ${gChip(x.grade)}`:'<span class="am">TH</span>','cen']),
+    return[...r.rs.map((x,i)=>['x'+E[i].id,x?`${x.pct} ${gChip(x.grade,E[i])}`:'<span class="am">TH</span>','cen']),
       ['ch',r.ch==null?'—':r.ch>=D.settings.drop?`<span class="up">▲ +${r.ch}</span>`:r.ch<=-D.settings.drop?`<span class="dn">▼ ${r.ch}</span>`:(r.ch>0?'+':'')+r.ch],
       ['gap',r.gap==null?'—':r.gap>=0?`<span class="up">Capai +${r.gap}</span>`:`<span class="dn">${r.gap}</span>`]]},
   foot(c){const {E,R}=this.all(c),m=(a,f)=>a.length?Math.round(a.reduce((x,r)=>x+f(r),0)/a.length):null,sg=v=>v==null?'—':(v>0?'+':'')+v;
@@ -606,7 +636,7 @@ function view(){const c=cls();if(D.view==='exam'&&c){if(D.ui.ex[sk(c)]==='trend'
 function render(){
   document.body.classList.toggle('ro',!!RO);
   $('#robar').innerHTML=RO?`<div class="wrap"><span>Arkib sesi <b>${esc(RO)}</b> · baca sahaja. Boleh dilihat, dicetak dan dieksport.</span><button class="btn sm" data-exitro>Kembali ke sesi ${esc(LIVE.year)}</button></div>`:'';
-  $('#yrl').textContent='Sesi '+(D.year||'');
+  $('#yrl').textContent='Sesi '+(D.year||'');$('#lockb').hidden=!lockCfg()||!!RO;
   const c=cls();
   $('#tabs').innerHTML=D.classes.map(x=>`<button class="tab" role="tab" data-cls="${esc(x.id)}" aria-selected="${c&&x.id===c.id}">${esc(x.name)}${x.subject?' · '+esc(x.subject):''}</button>`).join('')+'<button class="tab add" data-addc>+ Kelas</button>';
   document.querySelectorAll('.mod').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===D.view));
@@ -659,7 +689,7 @@ function drawChap(){const d=MD.d;open(`<h2>Bab & aktiviti</h2><p class="hint">Su
   <div class="ai"><button class="btn ghost sm" data-act="addac" data-i="${i}">+ Aktiviti</button></div></div>`).join('')}
   <div class="acts"><button class="btn ghost" data-act="addch">+ Bab baharu</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="savech">Simpan</button></div>`)}
 /* exam editor */
-function toDraft(ex){return{id:ex?.id||null,name:ex?.name||'',date:ex?.date||today(),method:ex?.method||'jumlah',secs:(ex?.secs||[{id:uid(),name:'Bahagian A',rule:'all',n:1,weight:100,qs:Array.from({length:10},()=>({id:uid(),max:1}))}]).map(s=>{const same=s.qs.every(q=>q.max===s.qs[0].max);return{id:s.id,name:s.name,count:s.qs.length,each:same?s.qs[0].max:'',custom:same?'':s.qs.map(q=>q.max).join(', '),rule:s.rule,n:s.n,weight:s.weight,kind:s.kind||'sub',opts:s.opts||4,key:s.key||'',tb:s.tb||'',ta:s.ta||'',qids:s.qs.map(q=>q.id),sub:s.qs.some(q=>q.parts?.length),parts:s.qs.map(q=>q.parts?.length?q.parts.map(p=>`${p.label} ${p.max}`).join(', '):''),pids:s.qs.map(q=>(q.parts||[]).map(p=>p.id))}})}}
+function toDraft(ex){return{id:ex?.id||null,scale:ex?.scale||'',name:ex?.name||'',date:ex?.date||today(),method:ex?.method||'jumlah',secs:(ex?.secs||[{id:uid(),name:'Bahagian A',rule:'all',n:1,weight:100,qs:Array.from({length:10},()=>({id:uid(),max:1}))}]).map(s=>{const same=s.qs.every(q=>q.max===s.qs[0].max);return{id:s.id,name:s.name,count:s.qs.length,each:same?s.qs[0].max:'',custom:same?'':s.qs.map(q=>q.max).join(', '),rule:s.rule,n:s.n,weight:s.weight,kind:s.kind||'sub',opts:s.opts||4,key:s.key||'',tb:s.tb||'',ta:s.ta||'',qids:s.qs.map(q=>q.id),sub:s.qs.some(q=>q.parts?.length),parts:s.qs.map(q=>q.parts?.length?q.parts.map(p=>`${p.label} ${p.max}`).join(', '):''),pids:s.qs.map(q=>(q.parts||[]).map(p=>p.id))}})}}
 function dMax(s){if(s.kind==='obj')return Array(Math.max(0,parseInt(s.count)||0)).fill(Number(s.each)||1);const m=String(s.custom).trim()?String(s.custom).split(/[,;\s]+/).filter(Boolean).map(Number):Array(Math.max(0,parseInt(s.count)||0)).fill(Number(s.each));return m}
 function dQs(s){return dMax(s).map((mx,k)=>{const p=s.sub&&s.kind!=='obj'?parseParts(s.parts[k]):[];return{p,max:p&&p.length?p.reduce((a,x)=>a+x.max,0):mx}})}
 function exSum(){const d=MD.d;const t=d.secs.map(s=>{const m=dQs(s).map(q=>q.max).filter(x=>x>0).sort((a,b)=>b-a);return(s.rule==='best'?m.slice(0,+s.n||0):m).reduce(sum,0)});const w=d.secs.reduce((a,s)=>a+(+s.weight||0),0);
@@ -670,6 +700,7 @@ function examModal(id){const c=cls();MD={k:'ex',sub:sk(c),d:toDraft(id?(D.exams[
 function drawEx(){const d=MD.d;open(`<h2>${d.id?'Ubah peperiksaan':'Peperiksaan baharu'}</h2>
   <div class="two"><div><label for="e-n">Nama peperiksaan</label><input type="text" id="e-n" data-e="name" value="${esc(d.name)}" placeholder="cth. Peperiksaan Akhir Tahun"></div><div><label for="e-d">Tarikh</label><input type="date" id="e-d" data-e="date" value="${esc(d.date)}"></div></div>
   <label for="e-m">Cara pengiraan markah</label><select id="e-m" data-e="method"><option value="jumlah"${d.method==='jumlah'?' selected':''}>Jumlah markah semua bahagian ÷ markah penuh × 100</option><option value="wajaran"${d.method==='wajaran'?' selected':''}>Wajaran: peratus setiap bahagian × wajaran bahagian</option></select>
+  <label for="e-sc">Skala gred</label><select id="e-sc" data-e="scale">${(D.settings.scales||[]).map((x,i)=>`<option value="${esc(x.id)}"${(d.scale||(D.settings.scales[0]||{}).id)===x.id?' selected':''}>${esc(x.name)}${i===0?' (lalai)':''}</option>`).join('')}</select>
   ${d.secs.map((s,i)=>{const ob=s.kind==='obj';return `<div class="blk"><div class="row"><input type="text" data-si="${i}" data-f="name" value="${esc(s.name)}" placeholder="Nama bahagian / kertas" aria-label="Nama bahagian"><select data-si="${i}" data-f="kind" aria-label="Jenis bahagian" style="width:auto;flex:none"><option value="sub"${ob?'':' selected'}>Subjektif / struktur</option><option value="obj"${ob?' selected':''}>Objektif (pilihan jawapan)</option></select><button class="ib" data-act="delsec" data-i="${i}" aria-label="Padam bahagian">×</button></div>
   ${ob?`<div class="g3"><div><label>Bilangan soalan</label><input type="number" min="1" data-si="${i}" data-f="count" value="${esc(s.count)}"></div><div><label>Markah setiap soalan</label><input type="number" min="0" step="any" data-si="${i}" data-f="each" value="${esc(s.each||1)}"></div><div><label>Pilihan jawapan</label><select data-si="${i}" data-f="opts"><option value="4"${+s.opts!==5?' selected':''}>A–D</option><option value="5"${+s.opts===5?' selected':''}>A–E</option></select></div><div><label>Wajaran %</label><input type="number" min="0" step="any" data-si="${i}" data-f="weight" value="${esc(s.weight)}" ${d.method==='wajaran'?'':'disabled'}></div></div>
   <label>Skema jawapan</label><input type="text" data-si="${i}" data-f="key" value="${esc(s.key||'')}" placeholder="cth. ABDCA BCDDA … (ruang diabaikan)" style="font-family:ui-monospace,Menlo,monospace;text-transform:uppercase" autocapitalize="characters" spellcheck="false"><p class="hint" id="kc-${i}">${keyMsg(s)}</p>`
@@ -711,8 +742,10 @@ function bkModal(){open(`<h2>Sandaran</h2><p class="hint">Data hanya ada dalam p
   <div class="acts"><button class="btn ghost" data-act="copy">Salin</button><button class="btn ghost" data-act="dlbk">Muat turun fail</button></div>
   <h3>Pulihkan</h3><p class="hint">Tampal sandaran atau pilih fail .json. Data semasa akan diganti.</p><textarea id="rj" rows="3" placeholder="Tampal JSON sandaran di sini"></textarea><label for="rf">Atau pilih fail</label><input type="file" id="rf" accept=".json,application/json">
   <div class="acts"><span class="sp"></span><button class="btn ghost" data-act="close">Tutup</button><button class="btn" data-act="restore">Pulihkan</button></div>`)}
+function scBlk(x,first){return `<div class="blk" data-scid="${esc(x.id)}"><div class="row"><input type="text" data-scn value="${esc(x.name)}" aria-label="Nama skala" placeholder="Nama skala, cth. UASA">${first?'<span class="am" style="flex:none">lalai</span>':'<button class="ib" data-act="delscale" aria-label="Padam skala">×</button>'}</div><textarea data-scg rows="7" aria-label="Gred dan peratus minimum" placeholder="A 85&#10;B 70&#10;C 55">${esc([...(x.grades||[])].sort((a,b)=>b.min-a.min).map(y=>`${y.g} ${y.min}`).join('\n'))}</textarea></div>`}
 function setModal(){const S=D.settings,num=(id,lab,v,st,mn,mx,h)=>`<div><label for="${id}">${lab}</label><input type="number" id="${id}" value="${v}" step="${st}" min="${mn}" max="${mx}">${h?`<p class="hint">${h}</p>`:''}</div>`;
   open(`<h2>Tetapan</h2>
+  <h3>Keselamatan</h3><p class="hint" style="margin:0">${lockCfg()?`Kunci PIN aktif pada peranti ini${lockCfg().idle?`, kunci automatik selepas ${lockCfg().idle} minit tidak digunakan`:''}.`:'Kunci PIN belum ditetapkan pada peranti ini.'}</p><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="pinm">${lockCfg()?'Urus PIN':'Tetapkan PIN'}</button></div>
   <h3>Umum</h3>
   <div class="two"><div><label for="sch">Nama sekolah (untuk cetakan)</label><input type="text" id="sch" value="${esc(S.school||'')}"></div><div><label for="tch">Nama guru</label><input type="text" id="tch" value="${esc(S.teacher||'')}"></div></div>
   <h3>Penghantaran buku</h3>
@@ -723,7 +756,7 @@ function setModal(){const S=D.settings,num=(id,lab,v,st,mn,mx,h)=>`<div><label f
   <div class="two"><div><label for="d6">Huraian TP1–TP6 (satu setiap baris)</label><textarea id="d6" rows="6" style="font-family:Inter,sans-serif">${esc(descOf(6).join('\n'))}</textarea></div><div><label for="d4">Huraian TP1–TP4 (satu setiap baris)</label><textarea id="d4" rows="6" style="font-family:Inter,sans-serif" placeholder="Isi mengikut dokumen standard kurikulum terkini">${esc(descOf(4).join('\n'))}</textarea></div></div>
   <p class="hint">Skala TP ditetapkan bagi setiap kelas dalam Senarai murid → Kelas.</p>
   <h3>Peperiksaan &amp; gred</h3>
-  <div class="two"><div><label for="gd">Skala gred (gred dan peratus minimum, satu setiap baris, terbaik dahulu)</label><textarea id="gd" rows="10">${esc(G().map(x=>`${x.g} ${x.min}`).join('\n'))}</textarea><p class="hint">Lalai: skala SPM. Gred terakhir dikira gagal. GPMP: gred pertama = 0, seterusnya 1, 2 dan seterusnya.</p></div>
+  <div class="two"><div><label>Skala gred (gred dan peratus minimum, satu setiap baris, terbaik dahulu)</label><div id="scl">${(S.scales||[]).map((x,i)=>scBlk(x,i===0)).join('')}</div><button class="btn ghost sm" data-act="addscale" style="margin-top:8px">+ Skala gred</button><p class="hint">Skala pertama ialah lalai. Setiap peperiksaan boleh memilih skala sendiri dalam “Ubah struktur”. Gred terakhir dikira gagal. GPMP: gred pertama = 0, seterusnya 1, 2 dan seterusnya.</p></div>
   <div>${num('st-low','Soalan dianggap lemah jika purata di bawah (%)',S.low,1,1,100,'Ditanda merah dalam jadual markah, cetakan dan rumusan bab/aras.')}</div></div>
   <h3>Analisis item</h3>
   <div class="g3">${num('st-grp','Kumpulan atas & bawah (% murid)',S.igrp,1,10,50,'Lazim 27%.')}${num('st-plo','p: sukar jika di bawah',S.pLo,.01,0,1)}${num('st-phi','p: mudah jika melebihi',S.pHi,.01,0,1)}
@@ -732,6 +765,15 @@ function setModal(){const S=D.settings,num=(id,lab,v,st,mn,mx,h)=>`<div><label f
   <div class="two">${num('st-drop','Tanda naik/merosot jika berubah sekurang-kurangnya (mata %)',S.drop,1,1,100)}${num('st-etr','Tambahan lalai bagi “Isi ETR automatik” (mata %)',S.etrAdd,1,0,100)}</div>
   <div class="acts"><button class="btn danger" data-act="wipe">Padam semua data</button><button class="btn ghost" data-act="setdef">Kembalikan nilai lalai</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="saveset">Simpan</button></div>`)}
 
+const rubOf=(a,mx)=>(a&&a.rub&&a.rub[mx])||[];
+function findAct(c,aid){for(const ch of chaps(c))for(const a of ch.acts)if(a.id===aid)return{ch,a};return null}
+function rubIdle(c,ch){const mx=tpMax(c);return `<h2>Rubrik</h2><p class="hint" style="margin:0">Pilih petak TP untuk melihat rubrik aktiviti itu semasa mengisi.</p><ul class="lst">${ch.acts.map(a=>`<li><span>${esc(a.name)}</span><button class="lk" data-rub="${esc(a.id)}">${rubOf(a,mx).some(Boolean)?'Ubah rubrik':'Tulis rubrik'}</button></li>`).join('')||'<li class="e">Tiada aktiviti.</li>'}</ul>`}
+function rubShow(c,aid,val){const f=findAct(c,aid),p=$('#rubp');if(!f||!p)return;const mx=tpMax(c),R=rubOf(f.a,mx),DS=descOf(mx);
+  p.innerHTML=`<h2>Rubrik: ${esc(f.a.name)}</h2><ol class="rb">${Array.from({length:mx},(_,i)=>`<li class="${+val===i+1?'on':''}"><b>TP${i+1}</b> ${R[i]?esc(R[i]):`<span class="am">${DS[i]?esc(DS[i]):'Belum ditulis'}</span>`}</li>`).join('')}</ol><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-rub="${esc(aid)}">${R.some(Boolean)?'Ubah rubrik':'Tulis rubrik'}</button><button class="btn ghost sm" data-rubidle>Semua aktiviti</button></div>`}
+function rubModal(aid){if(RO)return toast('Arkib: baca sahaja');const c=cls(),f=findAct(c,aid);if(!f)return;const mx=tpMax(c),R=rubOf(f.a,mx),DS=descOf(mx);MD={k:'rub',aid,mx};
+  open(`<h2>Rubrik: ${esc(f.a.name)}</h2><p class="hint">Bab ${esc(f.ch.no)} · skala TP1–TP${mx}. Dikongsi oleh semua kelas ${esc(sk(c))} yang menggunakan skala sama. Dipaparkan semasa mengisi TP dan dicetak bersama rekod TP bab.</p>
+  ${Array.from({length:mx},(_,i)=>`<label for="rb${i}">TP${i+1}${DS[i]?` <span class="am" style="display:inline;font-weight:400">· ${esc(DS[i])}</span>`:''}</label><textarea id="rb${i}" rows="2" style="font-family:Inter,sans-serif;min-height:64px" placeholder="Apa yang murid tunjukkan pada tahap ini">${esc(R[i]||'')}</textarea>`).join('')}
+  <div class="acts"><button class="btn ghost" data-act="rubcopy">Simpan &amp; salin ke aktiviti lain Bab ${esc(f.ch.no)} yang belum ada rubrik</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="rubsave">Simpan</button></div>`)}
 function noteModal(kid,sid){
   const c=cls(),k=books(c).find(x=>x.id===kid),s=c.students.find(x=>x.id===sid);if(!k||!s||RO)return;
   MD={k:'note',kid,sid};const v=bst(c,k,s);
@@ -765,6 +807,32 @@ function newYearModal(){const ny=/^\d{4}$/.test(D.year)?String(+D.year+1):'';
   <p class="hint">Subjek kekal sama. Jika tingkatan baharu perlukan bab berbeza, ubah subjek kelas kemudian (cth. “Sejarah T5”) dan tambah bab baharu.</p>
   <h3>Salin daripada sesi ${esc(D.year)}</h3><label class="ck"><input type="checkbox" id="nyb" checked> Senarai bab &amp; aktiviti (tanpa TP)</label><label class="ck"><input type="checkbox" id="nye" checked> Struktur peperiksaan (tanpa markah)</label>
   <div class="acts"><button class="btn ghost" data-act="dlbk">Muat turun sandaran dahulu</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="nygo">Arkibkan &amp; mula</button></div>`)}
+
+/* ---------- PIN ---------- */
+const LK='rekodGuru.lock';
+function lockCfg(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(_){return null}}
+function setLockCfg(v){try{if(v)localStorage.setItem(LK,JSON.stringify(v));else localStorage.removeItem(LK);return true}catch(_){return false}}
+const pinAlg=()=>window.crypto&&crypto.subtle?'pbkdf2':'fnv';
+async function hashPin(pin,salt,alg){pin=String(pin||'');
+  if(alg==='pbkdf2'&&window.crypto&&crypto.subtle){const te=new TextEncoder(),k=await crypto.subtle.importKey('raw',te.encode(pin),'PBKDF2',false,['deriveBits']);
+    const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode(salt),iterations:150000,hash:'SHA-256'},k,256);return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
+  let h=2166136261>>>0;const str=salt+':'+pin;for(let r=0;r<30000;r++)for(let i=0;i<str.length;i++){h^=str.charCodeAt(i)+r;h=Math.imul(h,16777619)>>>0}return h.toString(16)}
+let LOCKED=false,lkBuf='',lkFails=0,lkUntil=0,lastAct=Date.now();
+function lockNow(){if(!lockCfg())return;LOCKED=true;if(!ov.hidden)close();document.body.classList.add('locked');['#head','#grid','#side','#sub','#tabs'].forEach(x=>$(x).innerHTML='');$('#qr').hidden=true;$('#q').value='';lkBuf='';drawLock()}
+function drawLock(msg=''){const L=lockCfg(),n=L?L.len:4,el=$('#lock');el.hidden=false;
+  el.innerHTML=`<div class="lk-card" role="dialog" aria-modal="true" aria-label="Masukkan PIN"><h2>Buku Rekod <span style="color:var(--red)">Guru</span></h2><p class="hint">Masukkan PIN untuk membuka</p><div class="dots" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<lkBuf.length?'f':''}"></i>`).join('')}</div><p class="lk-err" role="alert">${msg}</p><div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-lkforgot style="font:600 13px Inter,sans-serif">Lupa PIN</button><button data-k="0">0</button><button data-k="del" aria-label="Padam satu digit">⌫</button></div></div>`}
+async function lkPress(k){if(!LOCKED)return;if(Date.now()<lkUntil)return drawLock(`Terlalu banyak cubaan. Cuba lagi dalam ${Math.ceil((lkUntil-Date.now())/1000)} saat.`);const L=lockCfg();if(!L)return;
+  if(k==='del'){lkBuf=lkBuf.slice(0,-1);return drawLock()}if(!/^\d$/.test(k)||lkBuf.length>=L.len)return;lkBuf+=k;drawLock();
+  if(lkBuf.length===L.len){const h=await hashPin(lkBuf,L.salt,L.alg);lkBuf='';
+    if(h===L.hash){LOCKED=false;lkFails=0;$('#lock').hidden=true;$('#lock').innerHTML='';document.body.classList.remove('locked');lastAct=Date.now();render()}
+    else{lkFails++;if(lkFails>=5){lkUntil=Date.now()+30000;lkFails=0;drawLock('PIN salah 5 kali. Tunggu 30 saat.')}else drawLock(`PIN salah (${lkFails}/5)`);$('#lock .lk-card')?.classList.add('shake')}}}
+function forgotPin(){$('#lock').innerHTML=`<div class="lk-card" role="dialog" aria-modal="true"><h2>Lupa PIN?</h2><p style="text-align:left;font-size:15px">PIN tidak boleh dipulihkan. Satu-satunya cara ialah <b>memadam semua data dalam pelayar ini</b> bersama PIN, kemudian memulihkan data daripada fail sandaran (jika ada) melalui butang Sandaran.</p><label for="lkw" style="text-align:left">Taip PADAM untuk mengesahkan</label><input type="text" id="lkw" autocomplete="off"><div class="acts"><button class="btn ghost" data-lkback>Kembali</button><span class="sp"></span><button class="btn red" data-lkwipe>Padam data &amp; PIN</button></div></div>`;$('#lkw').focus()}
+function pinModal(){const L=lockCfg();open(`<h2>Kunci PIN</h2><p class="hint">PIN menghalang orang lain membuka sistem ini pada peranti dan pelayar ini. PIN tidak disimpan dalam fail sandaran.</p>
+  ${L?'<label for="pc">PIN semasa</label><input type="password" inputmode="numeric" id="pc" maxlength="6" autocomplete="off">':''}
+  <div class="two"><div><label for="p1">PIN ${L?'baharu (kosongkan jika tidak tukar)':'(4–6 digit)'}</label><input type="password" inputmode="numeric" id="p1" maxlength="6" autocomplete="new-password"></div><div><label for="p2">Ulang PIN</label><input type="password" inputmode="numeric" id="p2" maxlength="6" autocomplete="new-password"></div></div>
+  <label for="pidle">Kunci automatik selepas tidak digunakan</label><select id="pidle">${[[0,'Tidak'],[5,'5 minit'],[10,'10 minit'],[15,'15 minit'],[30,'30 minit'],[60,'1 jam']].map(([v,t])=>`<option value="${v}"${(L?L.idle:10)===v?' selected':''}>${t}</option>`).join('')}</select>
+  <p class="hint">Butang <b>Kunci</b> di bahagian atas mengunci serta-merta. Jika PIN dilupakan, data dalam pelayar ini perlu dipadam dan dipulihkan daripada sandaran, jadi pastikan sandaran dibuat secara berkala.</p>
+  <div class="acts">${L?'<button class="btn danger" data-act="pinoff">Buang PIN</button>':''}<span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="pinsave">${L?'Simpan':'Tetapkan PIN'}</button></div>`)}
 
 /* ---------- exports ---------- */
 function xlsxExport(){
@@ -816,25 +884,25 @@ function report(kind,sid){
   if(kind==='tpbab'){const ch=chaps(c).find(x=>x.id===V.tp.sel(c));if(!ch)return null;const mx=tpMax(c),R=riskOf(c),d=Array(mx).fill(0);S.forEach(s=>{const f=bab(c,s,ch).f;if(f)d[f-1]++});
     return{t:`Rekod TP Bab ${ch.no}: ${ch.title}`,land:ch.acts.length>7,b:`<table><thead><tr><th style="width:3em">Bil</th><th>Nama murid</th>${ch.acts.map(a=>`<th>${esc(a.name)}</th>`).join('')}<th>TP bab</th></tr></thead>
     <tbody>${pRows(c,s=>{const m=D.tp[c.id]?.[s.id]||{},r=bab(c,s,ch);return ch.acts.map(a=>`<td>${m[a.id]??''}</td>`).join('')+`<td${r.f&&r.f<=R?' class="r"':''}><b>${r.f?'TP'+r.f:''}</b>${r.man?'*':''}</td>`})}</tbody></table>
-    <h2>Taburan TP bab</h2>${distT(d.map((x,i)=>`TP${i+1}`),d,d.reduce(sum,0))}<p class="nt">Skala TP1–TP${mx}. * TP ditetapkan secara manual oleh guru. Merah: TP${R}${R>1?' ke bawah':''}, perlu intervensi.</p>`}}
+    <h2>Taburan TP bab</h2>${distT(d.map((x,i)=>`TP${i+1}`),d,d.reduce(sum,0))}<p class="nt">Skala TP1–TP${mx}. * TP ditetapkan secara manual oleh guru. Merah: TP${R}${R>1?' ke bawah':''}, perlu intervensi.</p>${(()=>{const W=ch.acts.filter(a=>rubOf(a,mx).some(Boolean));return W.length?`<h2>Rubrik pentaksiran</h2><table style="font-size:8.5pt"><thead><tr><th>Aktiviti</th>${Array.from({length:mx},(_,i)=>`<th>TP${i+1}</th>`).join('')}</tr></thead><tbody>${W.map(a=>`<tr><td class="n"><b>${esc(a.name)}</b></td>${Array.from({length:mx},(_,i)=>`<td class="n">${esc(rubOf(a,mx)[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''})()}`}}
   if(kind==='tpall'){const C=chaps(c),mx=tpMax(c),R=riskOf(c);
     const dist=C.map(ch=>{const d=Array(mx).fill(0);S.forEach(s=>{const f=bab(c,s,ch).f;if(f)d[f-1]++});const k=d.reduce(sum,0);return{ch,d,k,avg:k?(d.reduce((a,v,i)=>a+v*(i+1),0)/k).toFixed(1):'—'}});
     return{t:'Rekod TP Semua Bab',land:C.length>7,b:`<table><thead><tr><th style="width:3em">Bil</th><th>Nama murid</th>${C.map(ch=>`<th>Bab ${esc(ch.no)}</th>`).join('')}<th>Purata TP</th></tr></thead>
     <tbody>${pRows(c,s=>C.map(ch=>{const f=bab(c,s,ch).f;return `<td${f&&f<=R?' class="r"':''}>${f?'TP'+f:''}</td>`}).join('')+(()=>{const a=tpAll(c,s);return `<td><b>${a==null?'':a.toFixed(1)}</b></td>`})())}</tbody></table>
     <h2>Taburan TP mengikut bab</h2><table><thead><tr><th>Bab</th><th>Tajuk</th>${Array.from({length:mx},(_,i)=>`<th>TP${i+1}</th>`).join('')}<th>Purata</th></tr></thead><tbody>${dist.map(x=>`<tr><td>${esc(x.ch.no)}</td><td class="n">${esc(x.ch.title)}</td>${x.d.map(v=>`<td>${v}</td>`).join('')}<td><b>${x.avg}</b></td></tr>`).join('')}</tbody></table>
     <p class="nt">Skala TP1–TP${mx}. TP bab dikira daripada TP aktiviti (${{purata:'purata dibundarkan',terkini:'aktiviti terakhir',tertinggi:'TP tertinggi',mod:'TP paling kerap'}[D.settings.tpMethod]}) atau ditetapkan manual oleh guru.</p>`}}
-  if(kind==='exam'){const ex=V.exam.ex(c);if(!ex)return null;const L=exLayout(ex),g=G();
+  if(kind==='exam'){const ex=V.exam.ex(c);if(!ex)return null;const L=exLayout(ex),g=G(ex);
     const RW=S.map(s=>{const m=mkOf(c,ex,s.id);return{s,m,r:exCalc(ex,m)}}),ok=RW.filter(x=>x.r);
-    const gd=g.map(x=>ok.filter(y=>y.r.grade===x.g).length),avg=ok.length?Math.round(ok.reduce((a,x)=>a+x.r.pct,0)/ok.length):null,pass=ok.filter(x=>gIdx(x.r.grade)<g.length-1).length;
+    const gd=g.map(x=>ok.filter(y=>y.r.grade===x.g).length),avg=ok.length?Math.round(ok.reduce((a,x)=>a+x.r.pct,0)/ok.length):null,pass=ok.filter(x=>gIdx(x.r.grade,ex)<g.length-1).length;
     const qs=V.exam.qstat(c,ex),fs=L.cols.length>26?7.5:L.cols.length>16?8.5:10,hasA=(x,sec)=>D.ans[c.id]?.[ex.id]?.[x.s.id]?.[sec.id];
     const cell=(x,col)=>{if(col.t==='ans'){const i=ex.secs.indexOf(col.sec);return x.r&&hasA(x,col.sec)?`${x.r.secs[i].score}/${secMax(col.sec)}`:''}return x.m[col.id]??''};
     const fcell=col=>{if(col.t==='ans'){const i=ex.secs.indexOf(col.sec),v=ok.filter(x=>hasA(x,col.sec));return v.length?Math.round(v.reduce((a,x)=>a+x.r.secs[i].score,0)/v.length/(secMax(col.sec)||1)*100):''}const x=qs.find(y=>y.id===col.id);return x&&x.p!=null?Math.round(x.p):''};
-    return{t:`${ex.name}`,land:true,b:`<p style="margin:0">Tarikh: ${fmtD(ex.date)} ${ex.date?ex.date.slice(0,4):''} &nbsp;·&nbsp; Markah penuh: ${ex.secs.map(secMax).reduce(sum,0)} &nbsp;·&nbsp; Kiraan: ${ex.method==='wajaran'?'wajaran bahagian ('+ex.secs.map(x=>`${esc(x.name)} ${esc(x.weight)}%`).join(', ')+')':'jumlah markah ÷ markah penuh × 100'}</p>
+    return{t:`${ex.name}`,land:true,b:`<p style="margin:0">Tarikh: ${fmtD(ex.date)} ${ex.date?ex.date.slice(0,4):''} &nbsp;·&nbsp; Markah penuh: ${ex.secs.map(secMax).reduce(sum,0)} &nbsp;·&nbsp; Kiraan: ${ex.method==='wajaran'?'wajaran bahagian ('+ex.secs.map(x=>`${esc(x.name)} ${esc(x.weight)}%`).join(', ')+')':'jumlah markah ÷ markah penuh × 100'} &nbsp;·&nbsp; Skala gred: ${esc(scaleOf(ex).name)}</p>
     <table style="font-size:${fs}pt"><thead><tr><th rowspan="${L.R}">Bil</th><th rowspan="${L.R}">Nama murid</th>${L.r1}<th colspan="${ex.secs.length}">Jumlah bahagian</th><th rowspan="${L.R}">Jumlah</th><th rowspan="${L.R}">%</th><th rowspan="${L.R}">Gred</th></tr><tr>${L.r2}</tr>${L.hp?`<tr>${L.r3}</tr>`:''}</thead>
-    <tbody>${RW.map((x,i)=>`<tr><td>${i+1}</td><td class="n">${esc(x.s.name)}</td>${L.cols.map(col=>`<td>${cell(x,col)}</td>`).join('')}${ex.secs.map((sec,j)=>`<td>${x.r?x.r.secs[j].score:''}</td>`).join('')}<td><b>${x.r?x.r.total:''}</b></td><td><b>${x.r?x.r.pct+(x.r.done?'':'*'):''}</b></td><td${x.r&&gIdx(x.r.grade)===g.length-1?' class="r"':''}><b>${x.r?esc(x.r.grade):'TH'}</b></td></tr>`).join('')}</tbody>
+    <tbody>${RW.map((x,i)=>`<tr><td>${i+1}</td><td class="n">${esc(x.s.name)}</td>${L.cols.map(col=>`<td>${cell(x,col)}</td>`).join('')}${ex.secs.map((sec,j)=>`<td>${x.r?x.r.secs[j].score:''}</td>`).join('')}<td><b>${x.r?x.r.total:''}</b></td><td><b>${x.r?x.r.pct+(x.r.done?'':'*'):''}</b></td><td${x.r&&gIdx(x.r.grade,ex)===g.length-1?' class="r"':''}><b>${x.r?esc(x.r.grade):'TH'}</b></td></tr>`).join('')}</tbody>
     <tfoot><tr><td></td><td class="n">Purata (% markah)</td>${L.cols.map(col=>{const v=fcell(col);return `<td${v!==''&&v<D.settings.low?' class="r"':''}>${v}</td>`}).join('')}${ex.secs.map((sec,j)=>`<td>${ok.length?Math.round(ok.reduce((a,x)=>a+x.r.secs[j].score,0)/ok.length/(secMax(sec)||1)*100):''}</td>`).join('')}<td></td><td>${avg??''}</td><td></td></tr></tfoot></table>
-    <h2>Analisis gred</h2>${distT(g.map(x=>x.g),gd,ok.length)}
-    <p class="nt">Murid ambil: ${ok.length}/${n} &nbsp;·&nbsp; Purata: ${avg??'—'}% &nbsp;·&nbsp; Lulus: ${pass} (${ok.length?Math.round(pass/ok.length*100):0}%) &nbsp;·&nbsp; GPMP: ${ok.length?(ok.reduce((a,x)=>a+gIdx(x.r.grade),0)/ok.length).toFixed(2):'—'}</p>
+    <h2>Analisis gred</h2>${distT(g.map(x=>x.g),gd,ok.length)}${(()=>{const ev=tgtEval(c,ex);return ev.length?`<h2>Sasaran (headcount) vs pencapaian</h2><table style="width:auto;min-width:50%"><thead><tr><th>Perkara</th><th>Sasaran</th><th>Pencapaian</th><th>Status</th></tr></thead><tbody>${ev.map(x=>`<tr><td class="n">${esc(x.lab)}</td><td>${x.tgt}</td><td>${x.act}</td><td${x.ok?'':' class="r"'}><b>${x.ok?'Capai':'Belum capai'}</b></td></tr>`).join('')}</tbody></table>`:''})()}
+    <p class="nt">Murid ambil: ${ok.length}/${n} &nbsp;·&nbsp; Purata: ${avg??'—'}% &nbsp;·&nbsp; Lulus: ${pass} (${ok.length?Math.round(pass/ok.length*100):0}%) &nbsp;·&nbsp; GPMP: ${ok.length?(ok.reduce((a,x)=>a+gIdx(x.r.grade,ex),0)/ok.length).toFixed(2):'—'}</p>
     <p class="nt">* markah belum lengkap. TH = tiada markah. Bahagian objektif dicetak sebagai skor. Baris purata menunjukkan peratus purata markah bagi setiap soalan; merah jika di bawah ${D.settings.low}%.</p>`}}
   if(kind==='item'){const ex=V.exam.ex(c);if(!ex)return null;const st=itemStats(c,ex);if(st.n<2)return null;const C=chaps(c);
     const bt=t=>{const ch=C.find(x=>String(x.no)===String(t));return `Bab ${esc(t)}${ch?': '+esc(ch.title):''}`};
@@ -856,12 +924,42 @@ async function doPrint(kind,sid){
   f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('Cetakan disekat oleh pelayar')}setTimeout(()=>f.remove(),60000)};
   f.srcdoc=html;document.body.appendChild(f);
 }
+function marksTpl(c){if(!window.XLSX)return toast('Pustaka Excel belum dimuatkan. Semak sambungan internet.');const ex=V.exam.ex(c);if(!ex)return;const L=exLayout(ex);
+  const lab=col=>col.t==='ans'?`${col.sec.name}: jawapan (${col.sec.qs.length} soalan, A–${'ABCDE'[(col.sec.opts||4)-1]})`:`${col.sec.name} ${col.lab} (/${col.max})`;
+  const head=['Bil','Nama Murid','ID (jangan ubah)',...L.cols.map(lab)],keys=['','','#',...L.cols.map(col=>col.t==='ans'?'ans:'+col.sec.id:'q:'+col.id)];
+  const rows=c.students.map((s,i)=>{const m=D.marks[c.id]?.[ex.id]?.[s.id]||{},A=D.ans[c.id]?.[ex.id]?.[s.id]||{};return[i+1,s.name,s.id,...L.cols.map(col=>col.t==='ans'?(A[col.sec.id]||''):(m[col.id]??''))]});
+  const ws=XLSX.utils.aoa_to_sheet([head,keys,...rows]);ws['!rows']=[{hpt:48},{hidden:true}];ws['!cols']=[{wch:5},{wch:34},{wch:12,hidden:true},...L.cols.map(col=>({wch:col.t==='ans'?Math.max(24,col.sec.qs.length+4):12}))];
+  const info=[['Peperiksaan',ex.name],['Kelas',c.name],['Subjek',sk(c)],['Tarikh',ex.date||''],[],['Cara mengisi'],
+    ['1. Isi markah dalam helaian “Markah”, satu baris bagi setiap murid. Jangan ubah tajuk lajur, lajur ID atau baris tersembunyi (baris 2).'],
+    ['2. Sel kosong bermaksud tiada markah. Markah melebihi markah penuh akan ditolak semasa import.'],
+    ['3. Bahagian objektif: taip jawapan murid sebagai satu rentetan, cth. ABCDA…, guna - bagi soalan tidak dijawab.'],
+    ['4. Simpan fail, kemudian dalam sistem pilih peperiksaan ini dan tekan Import Excel.'],[],['Lajur','Markah penuh'],...L.cols.map(col=>[lab(col),col.t==='ans'?secMax(col.sec):col.max])];
+  const wsi=XLSX.utils.aoa_to_sheet(info);wsi['!cols']=[{wch:62},{wch:16}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Markah');XLSX.utils.book_append_sheet(wb,wsi,'Arahan');
+  saveFile(`Markah ${ex.name} ${c.name}.xlsx`.replace(/[^\w\s().,&+-]/g,'-'),new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})))}
+function marksImpModal(){if(RO)return;const c=cls(),ex=V.exam.ex(c);if(!ex)return;MD={k:'xm',ex:ex.id,rows:null};
+  open(`<h2>Import markah dari Excel</h2><p class="hint">${esc(ex.name)} · ${esc(c.name)}. Guna fail daripada butang “Template Excel” supaya lajur dan murid dipadankan dengan tepat.</p>
+  <label for="xf">Fail Excel</label><input type="file" id="xf" accept=".xlsx,.xls,.csv"><label class="ck"><input type="checkbox" id="xclr"> Sel kosong dalam fail memadam markah sedia ada</label>
+  <div id="xpv" class="prev"></div><div class="acts"><button class="btn ghost" data-xtpl>Muat turun template</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="xmgo" id="xbtn" disabled>Import</button></div>`)}
+function parseMarks(aoa){const c=cls(),ex=V.exam.ex(c),L=exLayout(ex),cols=L.cols.map(col=>({col,key:col.t==='ans'?'ans:'+col.sec.id:'q:'+col.id}));
+  const hk=aoa.findIndex(r=>r.some(v=>/^(q|ans):/.test(String(v))));let idx,start,hdr;
+  if(hk>-1){const r=aoa[hk].map(v=>String(v));idx=cols.map(x=>r.indexOf(x.key));start=hk+1;hdr=aoa[hk-1]||[]}
+  else{const hr=Math.max(0,aoa.findIndex(r=>r.some(v=>/nama/i.test(String(v)))));hdr=aoa[hr]||[];const off=hdr.findIndex(v=>/^ID/i.test(String(v)))>-1?3:2;idx=cols.map((x,i)=>off+i);start=hr+1}
+  const ni=Math.max(0,hdr.findIndex(v=>/nama/i.test(String(v)))),ii=hdr.findIndex(v=>/^ID/i.test(String(v)));
+  const out={ok:[],blank:[],bad:[],miss:[],stu:0};
+  for(const r of aoa.slice(start)){const nm=String(r[ni]??'').trim(),id=ii>-1?String(r[ii]??'').trim():'';if(!nm&&!id)continue;
+    const s=c.students.find(x=>x.id===id)||c.students.find(x=>x.name.toLowerCase()===nm.toLowerCase());if(!s){out.miss.push(nm||id);continue}out.stu++;
+    cols.forEach((x,j)=>{if(idx[j]<0)return;let v=r[idx[j]];v=v==null?'':String(v).trim();if(v===''){out.blank.push([s.id,x]);return}
+      if(x.col.t==='ans'){const nv=normAns(v),Lt='ABCDE'.slice(0,x.col.sec.opts||4);if(nv.length>x.col.sec.qs.length||new RegExp(`[^${Lt}-]`).test(nv))out.bad.push(`${s.name}: ${x.col.sec.name}`);else out.ok.push([s.id,x,nv])}
+      else{const n=Number(v.replace(',','.'));if(!isFinite(n)||n<0||n>x.col.max)out.bad.push(`${s.name}: ${x.col.sec.name} ${x.col.lab} (${v})`);else out.ok.push([s.id,x,n])}})}
+  return out}
 const tplBytes=()=>Uint8Array.from(atob(TPL),ch=>ch.charCodeAt(0));
 
 /* ---------- events ---------- */
 ov.addEventListener('click',async e=>{
   if(e.target===ov)return close();
   if(e.target.closest('[data-tpl]'))return saveFile('Template_Senarai_Murid.xlsx',tplBytes());
+  if(e.target.closest('[data-xtpl]'))return marksTpl(cls());
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,c=cls();
   if(a==='close')return close();
   if(a==='ntp'){const t=$('#ntx');t.value=b.dataset.t;return t.focus()}
@@ -907,7 +1005,7 @@ ov.addEventListener('click',async e=>{
       const n=parseInt(s.n)||1;if(s.rule==='best'&&(n<1||n>qs.length))return toast(`n terbaik bagi ${nm} mesti 1 hingga ${qs.length}`);
       const tb=parseTag(s.tb,qs.length),ta=parseTag(s.ta,qs.length);if(!tb||!ta)return toast(`Semak format tag ${nm}, contoh: 1-5:1, 6-10:2`);qs.forEach((q,k)=>{q.bab=tb[k]||'';q.aras=(ta[k]||'').toUpperCase()});
       secs.push({id:s.id,name:s.name.trim()||'Bahagian',kind:'sub',tb:s.tb||'',ta:s.ta||'',rule:s.rule,n,weight:Number(s.weight)||0,qs})}
-    snap();const L=D.exams[MD.sub]=D.exams[MD.sub]||[],ex={id:d.id||uid(),name:d.name.trim(),date:d.date,method:d.method,secs};
+    snap();const L=D.exams[MD.sub]=D.exams[MD.sub]||[],ex={id:d.id||uid(),name:d.name.trim(),date:d.date,method:d.method,scale:d.scale||'',secs};
     const i=L.findIndex(x=>x.id===ex.id);if(i>-1)L[i]=ex;else L.push(ex);D.ui.ex[MD.sub]=ex.id;save();close();render();return toast('Peperiksaan disimpan')}
   if(a==='parsep'){const t=$('#ip').value.replace(/\r/g,'').split('\n').filter(l=>l.trim()).map(l=>l.split('\t'));return preview(parseRows(t))}
   if(a==='doimp'){const rows=MD.rows,sub=$('#isub').value.trim();snap();let added=0,made=0;
@@ -918,8 +1016,23 @@ ov.addEventListener('click',async e=>{
   if(a==='copy'){const t=$('#bj');try{await navigator.clipboard.writeText(t.value);toast('Disalin')}catch(_){t.select();try{document.execCommand('copy');toast('Disalin')}catch(__){toast('Pilih teks dan salin secara manual')}}return}
   if(a==='dlbk')return saveFile(`sandaran-rekod-guru-${today()}.json`,JSON.stringify(D));
   if(a==='restore'){try{const d=JSON.parse($('#rj').value);if(!d||!Array.isArray(d.classes))throw 0;snap();D=fix(d);if(!cls())D.cur=D.classes[0]?.id||null;else D.cur=cls().id;save();close();render();toast('Data dipulihkan')}catch(_){toast('Sandaran tidak sah')}return}
-  if(a==='saveset'){const g=$('#gd').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\S+)\s+([\d.]+)$/);return m?{g:m[1],min:Number(m[2])}:null});
-    if(!g.length||g.some(x=>!x))return toast('Format gred: “A+ 90”, satu setiap baris');
+  if(a==='addscale'){$('#scl').insertAdjacentHTML('beforeend',scBlk({id:uid(),name:'',grades:[]},false));return ov.querySelector('#scl .blk:last-child [data-scn]').focus()}
+  if(a==='delscale'){return b.closest('.blk').remove()}
+  if(a==='pinm')return pinModal();
+  if(a==='pinsave'||a==='pinoff'){const L=lockCfg();if(L){const h=await hashPin($('#pc').value,L.salt,L.alg);if(h!==L.hash)return toast('PIN semasa salah')}
+    if(a==='pinoff'){setLockCfg(null);close();render();return toast('PIN dibuang')}
+    const p1=$('#p1').value,p2=$('#p2').value,idle=Number($('#pidle').value);
+    if(L&&!p1){L.idle=idle;setLockCfg(L);close();render();return toast('Tetapan kunci disimpan')}
+    if(!/^\d{4,6}$/.test(p1))return toast('PIN mesti 4 hingga 6 digit');if(p1!==p2)return toast('Ulangan PIN tidak sama');
+    const salt=uid()+uid(),alg=pinAlg(),hash=await hashPin(p1,salt,alg);if(!setLockCfg({v:1,salt,alg,hash,len:p1.length,idle}))return toast('PIN tidak dapat disimpan dalam pelayar ini');lastAct=Date.now();close();render();return toast('PIN ditetapkan')}
+  if(a==='rubsave'||a==='rubcopy'){const f=findAct(c,MD.aid),mx=MD.mx,vals=Array.from({length:mx},(_,i)=>$('#rb'+i).value.trim());if(!f)return close();snap();f.a.rub=f.a.rub||{};f.a.rub[mx]=vals;let n=0;
+    if(a==='rubcopy')f.ch.acts.forEach(x=>{if(x!==f.a&&!rubOf(x,mx).some(Boolean)){x.rub=x.rub||{};x.rub[mx]=[...vals];n++}});save();close();render();return toast(a==='rubcopy'?`Rubrik disimpan dan disalin ke ${n} aktiviti`:'Rubrik disimpan')}
+  if(a==='xmgo'){const P=MD.rows,ex=(D.exams[sk(c)]||[]).find(x=>x.id===MD.ex);if(!P||!ex)return;const clr=$('#xclr').checked;snap();
+    const put=(sid,x,v)=>{if(x.col.t==='ans'){const m=nest(D.ans,c.id,ex.id,sid);if(v===null)delete m[x.col.sec.id];else m[x.col.sec.id]=v}else{const m=nest(D.marks,c.id,ex.id,sid);if(v===null)delete m[x.col.id];else m[x.col.id]=v}};
+    P.ok.forEach(([sid,x,v])=>put(sid,x,v));let cl=0;if(clr)P.blank.forEach(([sid,x])=>{put(sid,x,null);cl++});save();close();render();return toast(`${P.ok.length} sel diimport bagi ${P.stu} murid${cl?`, ${cl} sel dikosongkan`:''}`)}
+  if(a==='saveset'){const scales=[];for(const el of ov.querySelectorAll('#scl .blk')){const nm=el.querySelector('[data-scn]').value.trim()||'Skala',gs=el.querySelector('[data-scg]').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\S+)\s+([\d.]+)$/);return m?{g:m[1],min:Number(m[2])}:null});
+      if(gs.length<2||gs.some(x=>!x))return toast(`Skala “${nm}”: sekurang-kurangnya dua gred, format “A+ 90” satu setiap baris`);scales.push({id:el.dataset.scid,name:nm,grades:gs})}
+    if(!scales.length)return toast('Perlu sekurang-kurangnya satu skala gred');const g=scales[0].grades;
     const nv=id=>Number($(id).value),V2={often:nv('#st-often'),low:nv('#st-low'),igrp:nv('#st-grp'),pLo:nv('#st-plo'),pHi:nv('#st-phi'),dLo:nv('#st-dlo'),dMid:nv('#st-dmid'),dHi:nv('#st-dhi'),drop:nv('#st-drop'),etrAdd:nv('#st-etr')};
     if(Object.values(V2).some(v=>!isFinite(v)))return toast('Semak semua nilai nombor');
     if(V2.often<1)return toast('“Kerap tidak hantar” mesti sekurang-kurangnya 1');
@@ -928,7 +1041,7 @@ ov.addEventListener('click',async e=>{
     if(!(V2.dLo<V2.dMid&&V2.dMid<V2.dHi))return toast('Had D mesti lemah < baik < sangat baik');
     if(!(V2.low>0&&V2.low<=100)||!(V2.drop>0)||V2.etrAdd<0)return toast('Semak had soalan lemah, perubahan dan ETR');
     snap();const ln=id=>$(id).value.split('\n').map(x=>x.trim());
-    D.settings={...D.settings,...V2,presets:ln('#st-pre').filter(Boolean).slice(0,12),risk4:Number($('#rs4').value),desc6:ln('#d6').slice(0,6),desc4:ln('#d4').slice(0,4),school:$('#sch').value.trim(),teacher:$('#tch').value.trim(),tpMethod:$('#mt').value,risk:Number($('#rs').value),grades:g};save();close();render();return toast('Tetapan disimpan')}
+    D.settings={...D.settings,...V2,presets:ln('#st-pre').filter(Boolean).slice(0,12),risk4:Number($('#rs4').value),desc6:ln('#d6').slice(0,6),desc4:ln('#d4').slice(0,4),scales,school:$('#sch').value.trim(),teacher:$('#tch').value.trim(),tpMethod:$('#mt').value,risk:Number($('#rs').value),grades:g};save();close();render();return toast('Tetapan disimpan')}
   if(a==='setdef')return ask('Semua tetapan kecuali nama sekolah, nama guru dan huraian TP akan dikembalikan kepada nilai lalai.',()=>{snap();const S=D.settings;D.settings={...JSON.parse(JSON.stringify(DEF)),school:S.school,teacher:S.teacher,desc6:S.desc6,desc4:S.desc4};save();render();toast('Nilai lalai dikembalikan')},'Ya, kembalikan')
   if(a==='wipe')return ask('Semua kelas, murid, rekod dan tetapan dalam pelayar ini akan dipadam. Buat sandaran dahulu jika perlu.',()=>{snap();D=fix({classes:[],cur:null});save();render();toast('Semua data dipadam. Tekan Buat asal untuk batalkan.')});
 });
@@ -944,6 +1057,12 @@ ov.addEventListener('change',e=>{
   const t=e.target;
   if(MD&&MD.k==='ex'&&(t.dataset.e==='method'||['rule','sub','kind'].includes(t.dataset.f))){if(t.dataset.e)MD.d.method=t.value;else MD.d.secs[+t.dataset.si][t.dataset.f]=t.type==='checkbox'?t.checked:t.value;return drawEx()}
   if(MD&&MD.k==='ex'&&t.dataset.si!=null&&MD.d.secs[+t.dataset.si].sub&&['count','custom'].includes(t.dataset.f))return drawEx();
+  if(t.id==='xf'&&t.files[0]){const f=t.files[0],r=new FileReader();r.onload=()=>{try{let aoa;
+      if(window.XLSX){const wb=XLSX.read(new Uint8Array(r.result),{type:'array'});const nm=wb.SheetNames.find(n=>/markah/i.test(n))||wb.SheetNames[0];aoa=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:'',raw:true})}
+      else if(/\.csv$/i.test(f.name))aoa=new TextDecoder().decode(r.result).replace(/\r/g,'').split('\n').map(l=>l.split(/[,;\t]/));else throw 0;
+      const P=MD.rows=parseMarks(aoa);
+      $('#xpv').innerHTML=`<b>${P.stu} murid dipadankan · ${P.ok.length} sel sah · ${P.blank.length} sel kosong</b>${P.bad.length?`<p style="color:var(--red);margin:6px 0 0">${P.bad.length} sel tidak sah akan diabaikan: ${esc(P.bad.slice(0,5).join('; '))}${P.bad.length>5?'…':''}</p>`:''}${P.miss.length?`<p style="margin:6px 0 0">${P.miss.length} baris tidak dipadankan dengan murid: ${esc(P.miss.slice(0,5).join(', '))}${P.miss.length>5?'…':''}</p>`:''}`;
+      $('#xbtn').disabled=!(P.ok.length||P.blank.length)}catch(_){toast('Fail tidak dapat dibaca')}};r.readAsArrayBuffer(f)}
   if(t.id==='rf'&&t.files[0]){const r=new FileReader();r.onload=()=>{$('#rj').value=r.result;toast('Fail dibaca. Tekan Pulihkan.')};r.readAsText(t.files[0])}
   if(t.id==='if'&&t.files[0]){const f=t.files[0],r=new FileReader();
     r.onload=()=>{try{let aoa;if(window.XLSX){const wb=XLSX.read(new Uint8Array(r.result),{type:'array'});const nm=wb.SheetNames.find(n=>/senarai/i.test(n))||wb.SheetNames[0];aoa=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:''})}
@@ -964,6 +1083,10 @@ document.addEventListener('click',e=>{
   if(q('[data-imp]'))return importModal();
   if(!c)return;
   if(x=q('[data-print]'))return doPrint(x.dataset.print);
+  if(q('[data-xtpl]'))return marksTpl(c);
+  if(q('[data-ximp]'))return marksImpModal();
+  if(x=q('[data-rub]'))return rubModal(x.dataset.rub);
+  if(q('[data-rubidle]')){const ch=chaps(c).find(y=>y.id===V.tp.sel(c));if(ch&&$('#rubp'))$('#rubp').innerHTML=rubIdle(c,ch);return}
   if(q('[data-notemode]')){NOTEMODE=!NOTEMODE;render();return toast(NOTEMODE?'Mod catatan hidup: klik petak untuk tulis catatan':'Mod catatan dimatikan')}
   if(x=q('[data-prof]'))return profileModal(c.id,x.dataset.prof);
   if(x=q('[data-tpsel]')){D.ui.tp[sk(c)]=x.dataset.tpsel;save();return render()}
@@ -996,7 +1119,8 @@ G0.addEventListener('keydown',e=>{
   if(el.matches('input[data-g]')){const d={Enter:[e.shiftKey?-1:1,0],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];if(!d)return;e.preventDefault();if(!move(el,...d))el.blur()}
 });
 G0.addEventListener('contextmenu',e=>{const b=e.target.closest('button.bs');if(b&&!RO){e.preventDefault();noteModal(b.dataset.bk,b.dataset.s)}});
-G0.addEventListener('input',e=>{if(e.target.matches('input[data-g]'))paint(e.target)});
+G0.addEventListener('input',e=>{if(e.target.matches('input[data-g]'))paint(e.target);if(e.target.matches('input[data-g=tp]'))rubShow(cls(),e.target.dataset.a,e.target.value.trim())});
+G0.addEventListener('focusin',e=>{const el=e.target;if(el.matches('input[data-g=tp]'))rubShow(cls(),el.dataset.a,el.value.trim())});
 G0.addEventListener('change',e=>{
   const el=e.target,c=cls();
   if(el.matches('input[data-g]')){const v=el.dataset.g==='ans'?normAns(el.value):el.value.trim().replace(',','.');if(v===cur(el))return;
@@ -1020,6 +1144,8 @@ document.addEventListener('submit',e=>{
   if(f.id==='fac'){const n=$('#acn').value.trim(),ch=(D.chap[sk(c)]||[]).find(y=>y.id===V.tp.sel(c));if(!n||!ch)return;snap();ch.acts.push({id:uid(),name:n});save();render();$('#acn')?.focus();return toast('Aktiviti ditambah')}
   if(f.id==='fetr'){const ex=exams(c).find(x=>x.id===$('#eb').value),add=Number($('#ea').value)||0,ow=$('#eo').checked;if(!ex)return;snap();let n=0;const m=nest(D.etr,c.id);
     c.students.forEach(s=>{const r=exCalc(ex,mkOf(c,ex,s.id));if(!r||(m[s.id]!=null&&!ow))return;m[s.id]=Math.min(100,Math.round(r.pct+add));n++});save();render();return toast(`ETR diisi bagi ${n} murid`)}
+  if(f.id==='ftg'){const ex=V.exam.ex(c);if(!ex)return;const g=id=>{const v=$(id).value.trim();return v===''?null:Number(v)};const T={avg:g('#tg-avg'),pass:g('#tg-pass'),a:g('#tg-a'),gpmp:g('#tg-gp')};
+    if(Object.values(T).some(v=>v!=null&&!isFinite(v)))return toast('Semak nilai sasaran');snap();const m=nest(D.target,c.id);if(Object.values(T).every(v=>v==null))delete m[ex.id];else m[ex.id]=T;save();render();return toast('Sasaran disimpan')}
   if(f.id==='fs'){const n=$('#sn').value.trim();if(!n)return;snap();c.students.push({id:uid(),name:n,sex:$('#sx').value});save();render();$('#sn')?.focus();return toast('Murid ditambah')}
 });
 $('#undo').addEventListener('click',()=>{if(!undo.length)return;D=JSON.parse(undo.pop());$('#undo').disabled=!undo.length;save();render();toast('Perubahan terakhir dibatalkan')});
@@ -1046,7 +1172,17 @@ let dip=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('#inst').hidden=false});
 $('#inst').addEventListener('click',async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(_){}dip=null;$('#inst').hidden=true});
 window.addEventListener('appinstalled',()=>{$('#inst').hidden=true;toast('Aplikasi dipasang')});
-render();
+/* PIN lock */
+$('#lockb').addEventListener('click',()=>lockNow());
+$('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)return lkPress(b.dataset.k);
+  if(e.target.closest('[data-lkforgot]'))return forgotPin();if(e.target.closest('[data-lkback]'))return drawLock();
+  if(e.target.closest('[data-lkwipe]')){if($('#lkw').value.trim().toUpperCase()!=='PADAM')return toast('Taip PADAM untuk mengesahkan');
+    try{localStorage.removeItem(KEY)}catch(_){}setLockCfg(null);D=fix({classes:[],cur:null});undo.length=0;$('#undo').disabled=true;LOCKED=false;$('#lock').hidden=true;$('#lock').innerHTML='';document.body.classList.remove('locked');save();render();return toast('Data dan PIN dipadam. Pulihkan daripada sandaran melalui butang Sandaran.')}});
+document.addEventListener('keydown',e=>{if(!LOCKED||e.target.id==='lkw')return;if(/^\d$/.test(e.key)){e.preventDefault();lkPress(e.key)}else if(e.key==='Backspace'){e.preventDefault();lkPress('del')}},true);
+['pointerdown','keydown','wheel','touchstart'].forEach(t=>document.addEventListener(t,()=>{if(!LOCKED)lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{const L=lockCfg();if(L&&!LOCKED&&L.idle&&Date.now()-lastAct>L.idle*60000)lockNow()},15000);
+document.addEventListener('visibilitychange',()=>{const L=lockCfg();if(document.visibilityState==='visible'&&L&&!LOCKED&&L.idle&&Date.now()-lastAct>L.idle*60000)lockNow()});
+if(lockCfg())lockNow();else render();
 }
 </script>
 </body>
