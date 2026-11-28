@@ -86,6 +86,15 @@ h1{font-size:clamp(30px,4.6vw,46px);font-weight:800;text-wrap:balance}
 .cp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cp.add{border-style:dashed;color:var(--blue)}
 .chips .sp{flex:1}
+td.c input.ans{width:min(26em,62vw);text-align:left;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
+.pl{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.pl-g{background:color-mix(in srgb,var(--t5) 18%,transparent);color:var(--blue)}
+.pl-w{background:color-mix(in srgb,var(--amb) 28%,transparent);color:light-dark(#6e4d00,#f2b84b)}
+.pl-b{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.pl-n{background:var(--rule);color:var(--ink)}
+.op{display:inline-block;font:13px ui-monospace,Menlo,monospace;padding:1px 4px;border-radius:4px;white-space:nowrap}
+.op.k{background:color-mix(in srgb,var(--t5) 22%,transparent);font-weight:700}
+.it .nm{min-width:150px}
 .brand small{font:600 13px Inter,sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}
 .srch{position:relative;flex:1 1 200px;max-width:300px}
 .srch input{width:100%;font:16px Inter,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card);color:var(--ink)}
@@ -233,7 +242,7 @@ const DESC=['Tahu','Tahu & faham','Boleh buat','Beradab','Terpuji','Mithali'];
 const MO=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
 const BST={H:'Hantar',L:'Lewat',K:'Tidak lengkap',T:'Tidak hantar'};
 const CYC=['','H','L','K','T'];
-const DEF={tpMethod:'purata',risk:2,risk4:2,desc6:[...DESC],desc4:['','','',''],grades:[['A+',90],['A',80],['A-',70],['B+',65],['B',60],['C+',55],['C',50],['D',45],['E',40],['G',0]].map(([g,min])=>({g,min}))};
+const DEF={tpMethod:'purata',risk:2,risk4:2,igrp:27,pLo:.3,pHi:.8,dLo:.2,dMid:.3,dHi:.4,low:50,drop:10,etrAdd:10,often:2,presets:['MC','Buku hilang','Buku tertinggal','Tidak hadir','Aktiviti sekolah'],desc6:[...DESC],desc4:['','','',''],grades:[['A+',90],['A',80],['A-',70],['B+',65],['B',60],['C+',55],['C',50],['D',45],['E',40],['G',0]].map(([g,min])=>({g,min}))};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -248,7 +257,18 @@ function parseParts(str){const t=String(str||'').split(/[,;]/).map(x=>x.trim()).
   for(let i=0;i<t.length;i++){const m=t[i].match(/^(.*?)[\s:=]*(\d+(?:\.\d+)?)$/);if(!m||!(+m[2]>0))return null;out.push({label:m[1].trim()||String.fromCharCode(97+i),max:+m[2]})}return out}
 function plab(l){l=String(l).trim();let m;if(/^[a-z]$/i.test(l))return `(${l})`;if(m=l.match(/^\(?([a-z])\)?\s*\(?([ivx]+)\)?$/i))return `(${m[1]})(${m[2]})`;return l}
 function mkQ(id,max,spec){const p=spec?parseParts(spec):null;return p&&p.length?{id,max:p.reduce((a,x)=>a+x.max,0),parts:p.map((x,j)=>({id:id+'p'+j,label:x.label,max:x.max}))}:{id,max}}
-const exCells=ex=>ex.secs.flatMap(sec=>sec.qs.flatMap((q,qi)=>q.parts&&q.parts.length?q.parts.map(p=>({id:p.id,max:p.max,lab:`S${qi+1}${plab(p.label)}`,sec})):[{id:q.id,max:q.max,lab:`S${qi+1}`,sec}]));
+const exCells=(ex,all)=>ex.secs.flatMap(sec=>(!all&&sec.kind==='obj')?[]:sec.qs.flatMap((q,qi)=>q.parts&&q.parts.length?q.parts.map(p=>({id:p.id,max:p.max,lab:`S${qi+1}${plab(p.label)}`,sec,qi,bab:q.bab||'',aras:q.aras||''})):[{id:q.id,max:q.max,lab:`S${qi+1}`,sec,qi,bab:q.bab||'',aras:q.aras||''}]));
+function parseTag(str,n){const out=Array(n).fill(''),t=String(str||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean);
+  for(const tok of t){const m=tok.match(/^(\d+)\s*(?:-\s*(\d+))?\s*[:=]\s*(.+)$/);if(m){const a=+m[1],b=+(m[2]||m[1]);if(a<1||b>n||a>b)return null;for(let i=a;i<=b;i++)out[i-1]=m[3].trim()}else if(t.length===1)out.fill(tok);else return null}return out}
+function applyTags(sec){const b=parseTag(sec.tb,sec.qs.length)||[],a=parseTag(sec.ta,sec.qs.length)||[];sec.qs.forEach((q,i)=>{q.bab=b[i]||'';q.aras=(a[i]||'').toUpperCase()})}
+const cleanKey=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'');
+const normAns=v=>String(v||'').toUpperCase().replace(/\s+/g,'').replace(/[._]/g,'-');
+const f2=v=>v==null?'—':v.toFixed(2);
+const n2=v=>Number(v).toFixed(2);
+const pCat=p=>{const S=D.settings;return p==null?'—':p<S.pLo?'Sukar':p<=S.pHi?'Sederhana':'Mudah'};
+const dCat=d=>{const S=D.settings;return d==null?'—':d<0?'Negatif':d<S.dLo?'Lemah':d<S.dMid?'Sederhana':d<S.dHi?'Baik':'Sangat baik'};
+const actOf=(p,d)=>{const S=D.settings;return p==null||d==null?'—':d<S.dLo?'Semak / buang':(d<S.dMid||p<S.pLo||p>S.pHi)?'Baiki':'Terima'};
+function guide(){const S=D.settings;return `Indeks kesukaran p = purata markah item ÷ markah penuh: di bawah ${n2(S.pLo)} sukar; ${n2(S.pLo)}–${n2(S.pHi)} sederhana; melebihi ${n2(S.pHi)} mudah.<br>Indeks diskriminasi D = p kumpulan atas − p kumpulan bawah (${S.igrp}% murid teratas dan terbawah): ${n2(S.dHi)} ke atas sangat baik; ${n2(S.dMid)} hingga bawah ${n2(S.dHi)} baik; ${n2(S.dLo)} hingga bawah ${n2(S.dMid)} sederhana; di bawah ${n2(S.dLo)} lemah; negatif bermasalah.<br>Tindakan: Terima (D ≥ ${n2(S.dMid)} dan p ${n2(S.pLo)}–${n2(S.pHi)}); Baiki (D ${n2(S.dLo)} hingga bawah ${n2(S.dMid)}, atau p di luar julat sederhana); Semak / buang (D di bawah ${n2(S.dLo)}).`}
 function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
 function sample(){
   const r=rng(7);
@@ -266,21 +286,24 @@ function sample(){
     bookNote:{c1:{k3:{s6:'MC 2 hari'},k2:{s9:'Buku hilang'}}},
     tp:{c1:{}},tpFinal:{c1:{s6:{b1:2}}},
     exams:{Sejarah:[{id:'e0',name:'Ujian Diagnostik (TOV)',date:'2026-01-30',method:'jumlah',secs:[{id:'p0',name:'Bahagian A',rule:'all',n:1,weight:100,qs:[1,2,3,4,5].map(i=>({id:'t'+i,max:20}))}]},{id:'e1',name:'Ujian Pertengahan Tahun',date:'2026-06-12',method:'jumlah',secs:[
-      {id:'p1',name:'Kertas 1 (objektif)',rule:'all',n:1,weight:40,qs:[{id:'q1',max:40}]},
-      {id:'p2',name:'Bahagian A',rule:'all',n:4,weight:30,qs:[['qa1','a 2, b 3, c 5'],['qa2','a(i) 2, a(ii) 2, b 6'],['qa3',''],['qa4','a 4, b 6']].map(([id,sp])=>mkQ(id,10,sp))},
-      {id:'p3',name:'Bahagian B',rule:'best',n:3,weight:30,qs:[1,2,3,4,5].map(i=>mkQ('qb'+i,20,'a 4, b 6, c 10'))}]}]},
-    marks:{c1:{e1:{},e0:{}}},etr:{c1:{}},year:'2026'};
+      {id:'p1',name:'Kertas 1 (objektif)',kind:'obj',opts:4,key:'DDDBBDBADCBAADDBAAAABBADCDBBCDAADCDACCBC',tb:'1-14:1, 15-28:2, 29-40:3',ta:'1-20:R, 21-32:S, 33-40:T',rule:'all',n:1,weight:40,qs:Array.from({length:40},(_,i)=>({id:'o'+(i+1),max:1}))},
+      {id:'p2',name:'Bahagian A',tb:'1-2:1, 3:2, 4:3',ta:'1:R, 2-3:S, 4:T',rule:'all',n:4,weight:30,qs:[['qa1','a 2, b 3, c 5'],['qa2','a(i) 2, a(ii) 2, b 6'],['qa3',''],['qa4','a 4, b 6']].map(([id,sp])=>mkQ(id,10,sp))},
+      {id:'p3',name:'Bahagian B',tb:'1-2:2, 3-5:3',ta:'T',rule:'best',n:3,weight:30,qs:[1,2,3,4,5].map(i=>mkQ('qb'+i,20,'a 4, b 6, c 10'))}]}]},
+    marks:{c1:{e1:{},e0:{}}},etr:{c1:{}},ans:{},year:'2026'};
   D.books.c1.forEach((k,j)=>st.forEach((s,i)=>{if(j===3&&i>=8)return;const x=r(),a=AB[i];nest(D.bookSt.c1,k.id)[s.id]=x<a+.12?'H':x<a+.2?'L':x<a+.27?'K':'T'}));
   st.forEach((s,i)=>D.chap.Sejarah.forEach(ch=>ch.acts.forEach((a,j)=>{if(ch.id==='b3'&&j===1&&i>5)return;nest(D.tp.c1,s.id)[a.id]=clamp(Math.round(1+AB[i]*5+(r()-.5)*1.4),1,6)})));
   const E=D.exams.Sejarah.find(x=>x.id==='e1');
   st.forEach((s,i)=>{const m=nest(D.marks.c1.e1,s.id),f=()=>clamp(AB[i]+(r()-.5)*.25,0,1),put=q=>{if(q.parts)q.parts.forEach(p=>m[p.id]=Math.round(p.max*f()));else m[q.id]=Math.round(q.max*f())};
-    put(E.secs[0].qs[0]);E.secs[1].qs.forEach(put);[0,1,3].forEach(k=>put(E.secs[2].qs[(i+k)%5]))});
+    E.secs[1].qs.forEach(put);[0,1,3].forEach(k=>put(E.secs[2].qs[(i+k)%5]))});
+  {const K=E.secs[0].key,A=nest(D.ans,'c1','e1');st.forEach((s,i)=>{let a='';for(let q=0;q<40;q++){const df=q<20?.15:q<32?0:-.22,rt=K[q];
+    if(r()<clamp(AB[i]+df+.05,.05,.98))a+=rt;else{const L='ABCD'.replace(rt,'');a+=q===36&&AB[i]>.6?L[0]:r()<.65?L[q%3]:L[Math.floor(r()*3)]}}A[s.id]={p1:a}})}
+  Object.values(D.exams).forEach(L=>L.forEach(ex=>ex.secs.forEach(applyTags)));
   st.forEach((s,i)=>{const m=nest(D.marks.c1.e0,s.id);let t=0;[1,2,3,4,5].forEach(k=>{const v=Math.round(20*clamp(AB[i]-.08+(r()-.5)*.25,0,1));m['t'+k]=v;t+=v});D.etr.c1[s.id]=Math.min(100,t+12)});
   return D;
 }
 function fix(d){d.settings={...JSON.parse(JSON.stringify(DEF)),...(d.settings||{})};d.ui=d.ui||{};d.ui.tp=d.ui.tp||{};d.ui.ex=d.ui.ex||{};
-  for(const k of['books','bookSt','bookNote','chap','tp','tpFinal','exams','marks','etr'])d[k]=d[k]||{};d.classes=d.classes||[];d.view=d.view||'buku';d.archive=d.archive||[];d.year=d.year||String(new Date().getFullYear());return d}
-const YK=['classes','books','bookSt','bookNote','chap','tp','tpFinal','exams','marks','etr'];
+  for(const k of['books','bookSt','bookNote','chap','tp','tpFinal','exams','marks','etr','ans'])d[k]=d[k]||{};d.ui.exm=d.ui.exm||{};d.classes=d.classes||[];d.view=d.view||'buku';d.archive=d.archive||[];d.year=d.year||String(new Date().getFullYear());return d}
+const YK=['classes','books','bookSt','bookNote','chap','tp','tpFinal','exams','marks','etr','ans'];
 let store=true,saved=null,RO=null,LIVE=null,NOTEMODE=false;
 function load(){try{const t=localStorage.getItem(KEY);if(t){const d=JSON.parse(t);if(d&&Array.isArray(d.classes))return fix(d)}}catch(e){store=false}return fix(sample())}
 let D=load();
@@ -321,6 +344,31 @@ const gIdx=g=>G().findIndex(x=>x.g===g);
 function secMax(sec){const m=sec.qs.map(q=>q.max).sort((a,b)=>b-a);return(sec.rule==='best'?m.slice(0,sec.n):m).reduce(sum,0)}
 function qVal(q,mk){if(q.parts&&q.parts.length){const v=q.parts.map(p=>mk[p.id]).filter(x=>x!==''&&x!=null).map(Number);return v.length?{v:v.reduce(sum,0),full:v.length===q.parts.length}:null}
   const x=mk[q.id];return x===''||x==null?null:{v:Number(x),full:true}}
+function mkOf(c,ex,sid){const base=D.marks[c.id]?.[ex.id]?.[sid]||{};if(!ex.secs.some(x=>x.kind==='obj'))return base;const A=D.ans[c.id]?.[ex.id]?.[sid];if(!A)return base;
+  const m={...base};ex.secs.forEach(sec=>{if(sec.kind!=='obj')return;const a=A[sec.id];if(!a)return;sec.qs.forEach((q,i)=>{const ch=a[i]||'';m[q.id]=ch&&ch===(sec.key||'')[i]?q.max:0})});return m}
+function itemStats(c,ex){
+  const S=c.students.map(s=>{const m=mkOf(c,ex,s.id);return{s,m,a:D.ans[c.id]?.[ex.id]?.[s.id]||{},r:exCalc(ex,m)}}).filter(x=>x.r);
+  const n=S.length,g=n>=2?Math.min(Math.floor(n/2),Math.max(1,Math.round(n*D.settings.igrp/100))):0,so=[...S].sort((a,b)=>b.r.pct-a.r.pct),U=so.slice(0,g),Lw=g?so.slice(n-g):[];
+  const mean=a=>a.length?a.reduce(sum,0)/a.length:null;
+  const items=exCells(ex,true).map(cl=>{const val=x=>{const v=x.m[cl.id];return v===''||v==null?null:Number(v)/cl.max};
+    const p=mean(S.map(val).filter(v=>v!=null)),pu=mean(U.map(val).filter(v=>v!=null)),pl=mean(Lw.map(val).filter(v=>v!=null)),Dv=pu!=null&&pl!=null?pu-pl:null;
+    let opt=null;
+    if(cl.sec.kind==='obj'){const L='ABCDE'.slice(0,cl.sec.opts||4).split(''),cnt=grp=>{const o={'-':0};L.forEach(k=>o[k]=0);grp.forEach(x=>{const a=x.a[cl.sec.id];if(!a)return;const ch=a[cl.qi]||'-';o[L.includes(ch)?ch:'-']++});return o};
+      opt={key:(cl.sec.key||'')[cl.qi],L,all:cnt(S),U:cnt(U),Lw:cnt(Lw)}}
+    return{...cl,n:S.filter(x=>val(x)!=null).length,p,D:Dv,pc:pCat(p),dc:dCat(Dv),act:actOf(p,Dv),opt}});
+  return{n,g,items};
+}
+function tagGroups(st,k){const G={};st.items.forEach(it=>{if(it.p==null||!it[k])return;const g=G[it[k]]=G[it[k]]||{w:0,m:0,n:0};g.w+=it.p*it.max;g.m+=it.max;g.n++});
+  return Object.entries(G).sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ms',{numeric:true})).map(([t,g])=>({t,n:g.n,p:Math.round(g.w/g.m*100)}))}
+function distNote(it){if(!it.opt)return '';const o=it.opt,N=[];o.L.forEach(l=>{if(l===o.key){if(o.U[l]<o.Lw[l])N.push(`skema ${l} lebih dipilih kumpulan bawah, semak skema`);return}if(!o.all[l])N.push(`${l} tidak dipilih sesiapa`);else if(o.U[l]>o.Lw[l])N.push(`${l} menarik kumpulan atas`)});return N.join('; ')}
+function exLayout(ex){
+  const hp=ex.secs.some(s=>s.kind!=='obj'&&s.qs.some(q=>q.parts&&q.parts.length)),R=hp?3:2,rs=hp?' rowspan="2"':'',cols=[];
+  ex.secs.forEach(sec=>{if(sec.kind==='obj')cols.push({t:'ans',sec});else exCells({secs:[sec]}).forEach(cl=>cols.push({t:'m',...cl}))});
+  const r1=ex.secs.map(sec=>`<th colspan="${sec.kind==='obj'?1:sec.qs.reduce((a,q)=>a+(q.parts?.length||1),0)}">${esc(sec.name)}${sec.rule==='best'?` <span class="am">(${sec.n} terbaik)</span>`:''}</th>`).join('');
+  const r2=ex.secs.map(sec=>sec.kind==='obj'?`<th class="q"${rs}>Jawapan<div class="am">${sec.qs.length} soalan, A–${'ABCDE'[(sec.opts||4)-1]}</div></th>`:sec.qs.map((q,i)=>q.parts?.length?`<th class="q" colspan="${q.parts.length}">S${i+1}<div class="am">/${esc(q.max)}</div></th>`:`<th class="q"${rs}>S${i+1}<div class="am">/${esc(q.max)}</div></th>`).join('')).join('')+ex.secs.map(sec=>`<th class="q"${rs}>${esc(sec.name.split(' (')[0])}<div class="am">/${secMax(sec)}</div></th>`).join('');
+  const r3=hp?ex.secs.map(sec=>sec.kind==='obj'?'':sec.qs.map(q=>(q.parts||[]).map(p=>`<th class="q">${esc(plab(p.label))}<div class="am">/${esc(p.max)}</div></th>`).join('')).join('')).join(''):'';
+  return{hp,R,cols,r1,r2,r3};
+}
 function exCalc(ex,mk){
   mk=mk||{};let any=false;
   const secs=ex.secs.map(sec=>{const got=sec.qs.map(q=>qVal(q,mk)).filter(Boolean),vals=got.map(g=>g.v);if(got.length)any=true;
@@ -350,7 +398,7 @@ V.buku={
     const cnt=ks.map(k=>{const o={H:0,L:0,K:0,T:0,'':0};c.students.forEach(s=>o[bst(c,k,s)]++);return o});
     const last=ks[ks.length-1],lc=cnt[cnt.length-1],out=lc['']+lc.T;
     const marked=cnt.reduce((a,o)=>a+n-o[''],0),ok=cnt.reduce((a,o)=>a+o.H+o.L,0);
-    const often=c.students.filter(s=>ks.filter(k=>bst(c,k,s)==='T').length>=2).length;
+    const often=c.students.filter(s=>ks.filter(k=>bst(c,k,s)==='T').length>=D.settings.often).length;
     const show=ks.slice(-8),sc=cnt.slice(-8);
     const seg=(o,k,v)=>o[k]?`<i style="height:${o[k]/Math.max(n,1)*100}%;background:var(${v})" title="${BST[k]||'Belum'}: ${o[k]}"></i>`:'';
     return{
@@ -366,7 +414,7 @@ V.buku={
     <tbody>${rowsOf(c,(s,i)=>ks.map((k,j)=>{const v=bst(c,k,s),nt=bnote(c,k,s);return `<td class="cen"><button class="bs s${v}${nt?' nt':''}"${nt?` title="${esc(nt)}"`:''} id="k-${esc(s.id)}-${esc(k.id)}" data-bk="${esc(k.id)}" data-s="${esc(s.id)}" data-r="${i}" data-c="${j}" aria-label="${esc(s.name)}, ${esc(k.title)}: ${BST[v]||'belum ditanda'}${nt?'. Catatan: '+esc(nt):''}">${v||'·'}</button></td>`}).join('')+cmp(this.row(c,s)))}</tbody>
     <tfoot><tr><td></td><td class="nm">Sudah hantar</td>${cmp(this.foot(c))}<td></td><td></td></tr></tfoot></table>`;
   },
-  row(c,s){const ks=books(c),t=ks.filter(k=>bst(c,k,s)==='T').length,l=ks.filter(k=>['L','K'].includes(bst(c,k,s))).length;return[['t',t||'—',t>=2?'num lo':'num'],['l',l||'—']]},
+  row(c,s){const ks=books(c),t=ks.filter(k=>bst(c,k,s)==='T').length,l=ks.filter(k=>['L','K'].includes(bst(c,k,s))).length;return[['t',t||'—',t>=D.settings.often?'num lo':'num'],['l',l||'—']]},
   foot(c){return books(c).map(k=>['f'+k.id,c.students.filter(s=>['H','L'].includes(bst(c,k,s))).length+'/'+c.students.length,'cen'])},
   hint:'Klik petak untuk tukar status, atau pilih petak dan tekan H (hantar), L (lewat), K (tidak lengkap), T (tidak hantar). Padam untuk kosongkan. Untuk catatan (cth. MC, buku hilang): hidupkan Mod catatan, klik kanan petak, atau tekan N. Petak bertitik ada catatan.',
   side(c){
@@ -374,9 +422,9 @@ V.buku={
     let out='';
     if(last){const miss=c.students.filter(s=>['','T'].includes(bst(c,last,s))),inc=c.students.filter(s=>bst(c,last,s)==='K');
       out=`<div class="pan"><h2>Belum hantar</h2><p class="hint" style="margin:0 0 6px">${esc(last.title)} · ${fmtD(last.date)}</p><ul class="lst">${miss.length?miss.map(s=>`<li><span>${esc(s.name)}</span><span class="m">${bnote(c,last,s)?esc(bnote(c,last,s)):bst(c,last,s)==='T'?'Tidak hantar':'Belum ditanda'}</span></li>`).join(''):'<li class="e">Semua sudah hantar.</li>'}${inc.map(s=>`<li><span>${esc(s.name)}</span><span class="m">Tidak lengkap</span></li>`).join('')}</ul>${miss.length+inc.length?'<button class="btn ghost w" data-wa>Salin senarai untuk WhatsApp</button>':''}</div>`}
-    const often=c.students.map(s=>({s,t:ks.filter(k=>bst(c,k,s)==='T').length})).filter(x=>x.t>=2).sort((a,b)=>b.t-a.t);
+    const often=c.students.map(s=>({s,t:ks.filter(k=>bst(c,k,s)==='T').length})).filter(x=>x.t>=D.settings.often).sort((a,b)=>b.t-a.t);
     return `<form class="pan" id="fk"><h2>Tambah semakan</h2><label for="kt">Perkara disemak</label><input type="text" id="kt" placeholder="cth. Buku latihan Bab 4" required><label for="kd">Tarikh</label><input type="date" id="kd" value="${today()}"><button class="btn w" type="submit">Tambah lajur</button></form>${out}
-    <div class="pan"><h2>Kerap tidak hantar</h2><ul class="lst">${often.length?often.map(x=>`<li><span>${esc(x.s.name)}</span><span class="m">${x.t} kali</span></li>`).join(''):'<li class="e">Tiada murid tidak hantar dua kali atau lebih.</li>'}</ul></div>${(()=>{const L=[];[...ks].reverse().forEach(k=>c.students.forEach(s=>{const t=bnote(c,k,s);if(t)L.push(`<li><span>${esc(s.name)}<br><span class="am">${esc(k.title)}</span></span><span class="m">${esc(t)}</span></li>`)}));return L.length?`<div class="pan"><h2>Catatan</h2><ul class="lst">${L.slice(0,10).join('')}</ul>${L.length>10?`<p class="hint">${L.length-10} catatan lagi dalam cetakan.</p>`:''}</div>`:''})()}`;
+    <div class="pan"><h2>Kerap tidak hantar</h2><ul class="lst">${often.length?often.map(x=>`<li><span>${esc(x.s.name)}</span><span class="m">${x.t} kali</span></li>`).join(''):`<li class="e">Tiada murid tidak hantar ${D.settings.often} kali atau lebih.</li>`}</ul></div>${(()=>{const L=[];[...ks].reverse().forEach(k=>c.students.forEach(s=>{const t=bnote(c,k,s);if(t)L.push(`<li><span>${esc(s.name)}<br><span class="am">${esc(k.title)}</span></span><span class="m">${esc(t)}</span></li>`)}));return L.length?`<div class="pan"><h2>Catatan</h2><ul class="lst">${L.slice(0,10).join('')}</ul>${L.length>10?`<p class="hint">${L.length-10} catatan lagi dalam cetakan.</p>`:''}</div>`:''})()}`;
   }
 };
 V.tp={
@@ -426,40 +474,40 @@ V.tp={
 V.exam={
   title:'Peperiksaan',
   ex(c){const E=exams(c),s=D.ui.ex[sk(c)];return E.find(e=>e.id===s)||E[E.length-1]||null},
-  rows(c,ex){return c.students.map(s=>({s,r:exCalc(ex,D.marks[c.id]?.[ex.id]?.[s.id])}))},
-  qstat(c,ex){return exCells(ex).map(cl=>{const v=c.students.map(s=>D.marks[c.id]?.[ex.id]?.[s.id]?.[cl.id]).filter(x=>x!==''&&x!=null).map(Number);return{id:cl.id,lab:`${cl.sec.name} ${cl.lab}`,n:v.length,p:v.length?v.reduce(sum,0)/v.length/cl.max*100:null}})},
+  rows(c,ex){return c.students.map(s=>({s,r:exCalc(ex,mkOf(c,ex,s.id))}))},
+  qstat(c,ex){return exCells(ex).map(cl=>{const v=c.students.map(s=>mkOf(c,ex,s.id)[cl.id]).filter(x=>x!==''&&x!=null).map(Number);return{id:cl.id,lab:`${cl.sec.name} ${cl.lab}`,n:v.length,p:v.length?v.reduce(sum,0)/v.length/cl.max*100:null}})},
   head(c){
     const ex=this.ex(c);
     if(!ex)return{find:`Belum ada peperiksaan untuk subjek ${esc(sk(c))}. Tekan “+ Peperiksaan” dan tetapkan bahagian, bilangan soalan serta markah setiap soalan.`,pic:'',figs:''};
     const R=this.rows(c,ex).filter(x=>x.r),g=G(),d=g.map(x=>R.filter(y=>y.r.grade===x.g).length),mx=Math.max(1,...d);
     const avg=R.length?Math.round(R.reduce((a,x)=>a+x.r.pct,0)/R.length):null,pass=R.filter(x=>gIdx(x.r.grade)<g.length-1).length;
     const gp=R.length?(R.reduce((a,x)=>a+gIdx(x.r.grade),0)/R.length).toFixed(2):'—';
-    const qs=this.qstat(c,ex).filter(x=>x.p!=null).sort((a,b)=>a.p-b.p);
+    const qs=itemStats(c,ex).items.filter(x=>x.p!=null).sort((a,b)=>a.p-b.p).map(x=>({lab:x.sec.name.split(' (')[0]+' '+x.lab,p:x.p*100}));
     return{
       find:R.length?`Purata kelas <b>${avg}%</b>, ${pass}/${R.length} murid lulus${qs.length?`; soalan paling lemah ialah <b class="r">${esc(qs[0].lab)}</b> (${Math.round(qs[0].p)}%)`:''}.`:'Belum ada markah. Isi markah setiap soalan dalam jadual di bawah.',
       pic:`<div class="cols" role="img" aria-label="Taburan gred: ${g.map((x,i)=>`${esc(x.g)} ${d[i]}`).join(', ')}">${g.map((x,i)=>`<div class="co"><span class="ct">${d[i]}</span><div class="bar"><i style="height:${d[i]/mx*100}%;background:var(--${gCol(x.g)});border-radius:6px 6px 0 0"></i></div><b>${esc(x.g)}</b><small>≥${x.min}</small></div>`).join('')}</div>`,
       figs:fig('Purata',avg==null?'—':avg+'%')+fig('Lulus',R.length?Math.round(pass/R.length*100)+'%':'—')+fig('GPMP',gp)};
   },
-  sub(c){const E=exams(c),e=this.ex(c),tr=D.ui.ex[sk(c)]==='trend';return `<div class="chips">${E.length?`<button class="cp" data-exsel="trend" aria-pressed="${tr}">Perbandingan &amp; ETR</button>`:''}${E.map(x=>`<button class="cp" data-exsel="${esc(x.id)}" aria-pressed="${!tr&&!!e&&e.id===x.id}">${esc(x.name)}</button>`).join('')}<button class="cp add" data-exm>+ Peperiksaan</button><span class="sp"></span>${tr?'<button class="btn ghost pr" data-print="trend">Cetak perbandingan</button>':e?'<button class="btn ghost pr" data-print="exam">Cetak peperiksaan ini</button>':''}</div>`},
+  sub(c){const E=exams(c),e=this.ex(c),tr=D.ui.ex[sk(c)]==='trend',im=!tr&&!!e&&D.ui.exm[sk(c)]==='item';return `<div class="chips">${E.length?`<button class="cp" data-exsel="trend" aria-pressed="${tr}">Perbandingan &amp; ETR</button>`:''}${E.map(x=>`<button class="cp" data-exsel="${esc(x.id)}" aria-pressed="${!tr&&!!e&&e.id===x.id}">${esc(x.name)}</button>`).join('')}<button class="cp add" data-exm>+ Peperiksaan</button><span class="sp"></span>${!tr&&e?`<button class="cp" data-exmode="marks" aria-pressed="${!im}">Markah</button><button class="cp" data-exmode="item" aria-pressed="${im}">Analisis item</button>`:''}${tr?'<button class="btn ghost pr" data-print="trend">Cetak perbandingan</button>':im?'<button class="btn ghost pr" data-print="item">Cetak analisis item</button>':e?'<button class="btn ghost pr" data-print="exam">Cetak peperiksaan ini</button>':''}</div>`},
   grid(c){
     const ex=this.ex(c);if(!ex)return '<p class="empty">Tiada peperiksaan lagi.</p>';
-    const hp=ex.secs.some(s=>s.qs.some(q=>q.parts&&q.parts.length)),R=hp?3:2,cells=exCells(ex),rs=hp?' rowspan="2"':'';
-    const r1=ex.secs.map(sec=>`<th colspan="${sec.qs.reduce((a,q)=>a+(q.parts?.length||1),0)}">${esc(sec.name)}${sec.rule==='best'?` <span class="am">(${sec.n} terbaik)</span>`:''}</th>`).join('');
-    const r2=ex.secs.map(sec=>sec.qs.map((q,i)=>q.parts?.length?`<th class="q" colspan="${q.parts.length}">S${i+1}<div class="am">/${esc(q.max)}</div></th>`:`<th class="q"${rs}>S${i+1}<div class="am">/${esc(q.max)}</div></th>`).join('')).join('')+ex.secs.map(sec=>`<th class="q"${rs}>${esc(sec.name.split(' (')[0])}<div class="am">/${secMax(sec)}</div></th>`).join('');
-    const r3=hp?ex.secs.map(sec=>sec.qs.map(q=>(q.parts||[]).map(p=>`<th class="q">${esc(plab(p.label))}<div class="am">/${esc(p.max)}</div></th>`).join('')).join('')).join(''):'';
-    const body=rowsOf(c,(s,i)=>{const m=D.marks[c.id]?.[ex.id]?.[s.id]||{};return cells.map((cl,j)=>`<td class="c"><input id="m-${esc(s.id)}-${esc(cl.id)}" data-g="ex" data-s="${esc(s.id)}" data-q="${esc(cl.id)}" data-r="${i}" data-c="${j}" inputmode="decimal" autocomplete="off" value="${esc(m[cl.id]??'')}" aria-label="${esc(s.name)}, ${esc(cl.sec.name)} ${esc(cl.lab)}, markah penuh ${esc(cl.max)}"></td>`).join('')+cmp(this.row(c,s))});
-    return `<table><thead><tr class="g"><th class="no" rowspan="${R}">Bil</th><th class="nm" rowspan="${R}">Nama murid</th>${r1}<th colspan="${ex.secs.length}">Jumlah bahagian</th><th class="num" rowspan="${R}">Jumlah</th><th class="num" rowspan="${R}">%</th><th class="cen" rowspan="${R}">Gred</th></tr>
-    <tr${hp?' class="g"':''}>${r2}</tr>${hp?`<tr>${r3}</tr>`:''}</thead><tbody>${body}</tbody>
+    const L=exLayout(ex);
+    const body=rowsOf(c,(s,i)=>{const m=D.marks[c.id]?.[ex.id]?.[s.id]||{},A=D.ans[c.id]?.[ex.id]?.[s.id]||{};return L.cols.map((col,j)=>col.t==='ans'
+      ?`<td class="c"><input class="ans" id="a-${esc(s.id)}-${esc(col.sec.id)}" data-g="ans" data-s="${esc(s.id)}" data-sec="${esc(col.sec.id)}" data-r="${i}" data-c="${j}" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(A[col.sec.id]||'')}" aria-label="${esc(s.name)}, jawapan ${esc(col.sec.name)}"></td>`
+      :`<td class="c"><input id="m-${esc(s.id)}-${esc(col.id)}" data-g="ex" data-s="${esc(s.id)}" data-q="${esc(col.id)}" data-r="${i}" data-c="${j}" inputmode="decimal" autocomplete="off" value="${esc(m[col.id]??'')}" aria-label="${esc(s.name)}, ${esc(col.sec.name)} ${esc(col.lab)}, markah penuh ${esc(col.max)}"></td>`).join('')+cmp(this.row(c,s))});
+    return `<table><thead><tr class="g"><th class="no" rowspan="${L.R}">Bil</th><th class="nm" rowspan="${L.R}">Nama murid</th>${L.r1}<th colspan="${ex.secs.length}">Jumlah bahagian</th><th class="num" rowspan="${L.R}">Jumlah</th><th class="num" rowspan="${L.R}">%</th><th class="cen" rowspan="${L.R}">Gred</th></tr>
+    <tr${L.hp?' class="g"':''}>${L.r2}</tr>${L.hp?`<tr>${L.r3}</tr>`:''}</thead><tbody>${body}</tbody>
     <tfoot><tr><td></td><td class="nm">Purata (% markah)</td>${cmp(this.foot(c))}</tr></tfoot></table>`;
   },
-  row(c,s){const ex=this.ex(c),r=exCalc(ex,D.marks[c.id]?.[ex.id]?.[s.id]);
+  row(c,s){const ex=this.ex(c),r=exCalc(ex,mkOf(c,ex,s.id));
     return[...ex.secs.map((sec,i)=>['s'+sec.id,r?r.secs[i].score:'—']),['tot',r?`${r.total}<span class="am">/${r.max}</span>`:'—'],['pct',r?r.pct+(r.done?'':'*'):'—'],['gr',r?gChip(r.grade):'—','cen']]},
-  foot(c){const ex=this.ex(c),qs=this.qstat(c,ex),R=this.rows(c,ex).filter(x=>x.r);
-    return[...qs.map(x=>['f'+x.id,x.p==null?'—':Math.round(x.p)+(x.n<c.students.length?`<span class="am"> (${x.n})</span>`:''),x.p!=null&&x.p<50?'num lo':'num']),...ex.secs.map((sec,i)=>['fs'+sec.id,R.length?Math.round(R.reduce((a,x)=>a+x.r.secs[i].score,0)/R.length/(secMax(sec)||1)*100):'—']),['ft',''],['fp',R.length?Math.round(R.reduce((a,x)=>a+x.r.pct,0)/R.length):'—'],['fg','','cen']]},
-  hint:'Isi markah setiap soalan atau anak soalan; Enter untuk turun. Markah soalan beranak ialah jumlah anak-anaknya. Bahagian “n terbaik” hanya mengira n markah tertinggi, jadi biarkan soalan yang tidak dijawab kosong. * = markah belum lengkap. Purata di bawah dalam % markah penuh soalan; merah jika bawah 50%.',
+  foot(c){const ex=this.ex(c),qs=this.qstat(c,ex),R=this.rows(c,ex).filter(x=>x.r),L=exLayout(ex);
+    return[...L.cols.map(col=>{if(col.t==='ans'){const i=ex.secs.indexOf(col.sec),v=R.filter(x=>D.ans[c.id]?.[ex.id]?.[x.s.id]?.[col.sec.id]),p=v.length?Math.round(v.reduce((a,x)=>a+x.r.secs[i].score,0)/v.length/(secMax(col.sec)||1)*100):null;return['fa'+col.sec.id,p==null?'—':p,p!=null&&p<D.settings.low?'num lo':'num']}
+      const x=qs.find(y=>y.id===col.id);return['f'+col.id,x.p==null?'—':Math.round(x.p)+(x.n<c.students.length?`<span class="am"> (${x.n})</span>`:''),x.p!=null&&x.p<D.settings.low?'num lo':'num']}),...ex.secs.map((sec,i)=>['fs'+sec.id,R.length?Math.round(R.reduce((a,x)=>a+x.r.secs[i].score,0)/R.length/(secMax(sec)||1)*100):'—']),['ft',''],['fp',R.length?Math.round(R.reduce((a,x)=>a+x.r.pct,0)/R.length):'—'],['fg','','cen']]},
+  hint:()=>`Isi markah setiap soalan atau anak soalan; Enter untuk turun. Markah soalan beranak ialah jumlah anak-anaknya. Bahagian “n terbaik” hanya mengira n markah tertinggi, jadi biarkan soalan yang tidak dijawab kosong. * = markah belum lengkap. Purata di bawah dalam % markah penuh soalan; merah jika bawah ${D.settings.low}%. Bahagian objektif: taip jawapan murid (cth. ABCDA…, - untuk tidak jawab) atau tampal dari Excel/OMR; markah dikira daripada skema.`,
   side(c){
     const ex=this.ex(c);if(!ex)return `<div class="pan"><h2>Peperiksaan</h2><p>Setiap peperiksaan boleh ada struktur sendiri: bahagian, bilangan soalan, markah setiap soalan, pilih n soalan terbaik dan wajaran.</p><button class="btn w" data-exm>+ Peperiksaan</button></div>`;
-    const qs=this.qstat(c,ex).filter(x=>x.p!=null).sort((a,b)=>a.p-b.p).slice(0,3);
+    const qs=itemStats(c,ex).items.filter(x=>x.p!=null).sort((a,b)=>a.p-b.p).slice(0,3).map(x=>({lab:x.sec.name.split(' (')[0]+' '+x.lab,p:x.p*100}));
     const inc=this.rows(c,ex).filter(x=>!x.r||!x.r.done);
     return `<div class="pan"><h2>${esc(ex.name)}</h2><p class="hint" style="margin:0">${fmtD(ex.date)} · ${ex.method==='wajaran'?'Wajaran mengikut bahagian':'Jumlah markah ÷ markah penuh'}</p><ul class="lst" style="margin-top:6px">${ex.secs.map(sec=>`<li><span>${esc(sec.name)}<br><span class="am">${sec.qs.length} soalan${sec.qs.some(q=>q.parts?.length)?', ada anak soalan':''}${sec.rule==='best'?`, jawab ${sec.n} terbaik`:''}</span></span><span class="m">${secMax(sec)} markah${ex.method==='wajaran'?` · ${esc(sec.weight)}%`:''}</span></li>`).join('')}<li><b>Markah penuh</b><b>${ex.secs.map(secMax).reduce(sum,0)}</b></li></ul>
       <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-exm="${esc(ex.id)}">Ubah struktur</button><button class="btn danger sm" data-delex="${esc(ex.id)}">Padam</button></div></div>
@@ -467,10 +515,37 @@ V.exam={
     <div class="pan"><h2>Belum lengkap</h2><ul class="lst">${inc.length?inc.map(x=>`<li><span>${esc(x.s.name)}</span><span class="m">${x.r?'Separa':'Tiada markah'}</span></li>`).join(''):'<li class="e">Semua markah lengkap.</li>'}</ul></div>`;
   }
 };
+V.item={
+  title:'Analisis item',
+  head(c){const ex=V.exam.ex(c),st=itemStats(c,ex),I=st.items.filter(x=>x.p!=null);
+    if(st.n<2||!I.length)return{find:'Analisis item memerlukan markah sekurang-kurangnya dua murid.',pic:'',figs:''};
+    const PC=['Mudah','Sederhana','Sukar'],PK=['--t3','--t5','--amb'],DC=['Sangat baik','Baik','Sederhana','Lemah','Negatif'],DK=['--t6','--t5','--t3','--t2','--red'];
+    const pc=PC.map(k=>I.filter(x=>x.pc===k).length),ID=I.filter(x=>x.D!=null),dc=DC.map(k=>ID.filter(x=>x.dc===k).length),bad=I.filter(x=>x.act==='Semak / buang').length;
+    const mp=I.reduce((a,x)=>a+x.p,0)/I.length,md=ID.length?ID.reduce((a,x)=>a+x.D,0)/ID.length:null;
+    const bar=(lab,arr,keys,cols,tot)=>`<div class="hr"><div class="lb"><b>${lab}</b></div><div class="sbar">${arr.map((v,i)=>v?`<i style="width:${v/tot*100}%;background:var(${cols[i]})" title="${keys[i]}: ${v}"></i>`:'').join('')}</div><div class="v">${tot}</div></div>`;
+    return{find:`${I.length} item dianalisis bagi ${st.n} murid: <b>${pc[1]}</b> sederhana, ${pc[0]} mudah, ${pc[2]} sukar${bad?`; <b class="r">${bad} item</b> berdiskriminasi lemah atau negatif dan perlu disemak`:''}.`,
+      pic:`<div><div class="hb">${bar('Kesukaran (p)',pc,PC,PK,I.length)}${bar('Diskriminasi (D)',dc,DC,DK,ID.length||1)}</div><div class="leg">${PC.map((k,i)=>`<span style="--c:var(${PK[i]})">${k} ${pc[i]}</span>`).join('')}</div><div class="leg">${DC.map((k,i)=>`<span style="--c:var(${DK[i]})">${k} ${dc[i]}</span>`).join('')}</div></div>`,
+      figs:fig('Purata p',mp.toFixed(2))+fig('Purata D',md==null?'—':md.toFixed(2))+fig('Perlu disemak',bad,1)}},
+  sub:c=>V.exam.sub(c),
+  grid(c){const ex=V.exam.ex(c),st=itemStats(c,ex);if(!st.items.length)return '<p class="empty">Tiada item.</p>';
+    const PL={Mudah:'n',Sederhana:'g',Sukar:'w'},DL={'Sangat baik':'g',Baik:'g',Sederhana:'w',Lemah:'b',Negatif:'b'},AL={Terima:'g',Baiki:'w','Semak / buang':'b'};
+    const pill=(t,m)=>t==='—'?'—':`<span class="pl pl-${m[t]||'n'}">${t}</span>`;
+    const opt=it=>it.opt?`${it.opt.L.map(l=>`<span class="op${l===it.opt.key?' k':''}" title="${l===it.opt.key?'Skema':'Pengganggu'} ${l}: atas ${it.opt.U[l]}, bawah ${it.opt.Lw[l]}, semua ${it.opt.all[l]}">${l} ${it.opt.U[l]}/${it.opt.Lw[l]}</span>`).join(' ')}${distNote(it)?`<div class="am" style="white-space:normal">${esc(distNote(it))}</div>`:''}`:'<span class="am">—</span>';
+    const C=chaps(c),bl=t=>{if(!t)return '—';const ch=C.find(x=>String(x.no)===String(t));return `<span title="${ch?esc(ch.title):''}">Bab ${esc(t)}</span>`};
+    return `<table class="it"><thead><tr><th class="nm">Item</th><th>Bab</th><th>Aras</th><th class="num">Markah</th><th class="num">Dijawab</th><th class="num">p</th><th>Kesukaran</th><th class="num">D</th><th>Diskriminasi</th><th>Tindakan</th><th>Pilihan (atas/bawah)</th></tr></thead>
+    <tbody>${st.items.map(it=>`<tr><th class="nm" scope="row">${esc(it.sec.name.split(' (')[0])} ${esc(it.lab)}</th><td>${bl(it.bab)}</td><td>${esc(it.aras||'—')}</td><td class="num">${esc(it.max)}</td><td class="num">${it.n}</td><td class="num">${f2(it.p)}</td><td>${pill(it.pc,PL)}</td><td class="num">${f2(it.D)}</td><td>${pill(it.dc,DL)}</td><td>${pill(it.act,AL)}</td><td>${opt(it)}</td></tr>`).join('')}</tbody></table>`},
+  hint:()=>`p = purata markah item ÷ markah penuh (0 sukar – 1 mudah). D = p kumpulan atas − p kumpulan bawah (${D.settings.igrp}% murid teratas dan terbawah mengikut jumlah peratus). Pilihan objektif dipaparkan sebagai bilangan kumpulan atas/bawah; huruf berlatar ialah skema. Ambang boleh diubah dalam Tetapan.`,
+  side(c){const ex=V.exam.ex(c),st=itemStats(c,ex),C=chaps(c);
+    const bl=t=>{const ch=C.find(x=>String(x.no)===String(t));return `Bab ${esc(t)}${ch?' · '+esc(ch.title):''}`};
+    const list=(rows,lab)=>rows.length?`<div class="hb">${rows.map(r=>`<div class="hr" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 3em"><div class="lb">${lab(r.t)} <span class="am">(${r.n} item)</span></div><div class="sbar"><i style="width:${r.p}%;background:var(${r.p<D.settings.low?'--red':'--t5'})"></i></div><div class="v">${r.p}%</div></div>`).join('')}</div>`:'<p class="hint">Belum ditag. Tambah tag dalam “Ubah struktur”.</p>';
+    const bad=st.items.filter(x=>x.act==='Semak / buang');
+    return `<div class="pan"><h2>Mengikut bab</h2>${list(tagGroups(st,'bab'),bl)}</div><div class="pan"><h2>Mengikut aras</h2>${list(tagGroups(st,'aras'),t=>esc(t))}</div>
+    <div class="pan"><h2>Perlu disemak</h2><ul class="lst">${bad.length?bad.map(x=>`<li><span>${esc(x.sec.name.split(' (')[0])} ${esc(x.lab)}</span><span class="m">D ${f2(x.D)}</span></li>`).join(''):'<li class="e">Tiada.</li>'}</ul><p class="hint">Kumpulan atas dan bawah: ${st.g} murid setiap satu (${D.settings.igrp}% daripada ${st.n}).</p><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-exm="${esc(ex.id)}">Ubah struktur &amp; tag</button></div></div>`}
+};
 V.trend={
   title:'Perbandingan peperiksaan & ETR',
-  list(c){return exams(c).filter(ex=>c.students.some(s=>exCalc(ex,D.marks[c.id]?.[ex.id]?.[s.id])))},
-  one(c,s,E){const rs=E.map(ex=>exCalc(ex,D.marks[c.id]?.[ex.id]?.[s.id])),got=rs.filter(Boolean),last=got[got.length-1],prev=got[got.length-2],etr=D.etr[c.id]?.[s.id];
+  list(c){return exams(c).filter(ex=>c.students.some(s=>exCalc(ex,mkOf(c,ex,s.id))))},
+  one(c,s,E){const rs=E.map(ex=>exCalc(ex,mkOf(c,ex,s.id))),got=rs.filter(Boolean),last=got[got.length-1],prev=got[got.length-2],etr=D.etr[c.id]?.[s.id];
     return{s,rs,last,ch:last&&prev?last.pct-prev.pct:null,etr:etr??null,gap:etr!=null&&last?last.pct-etr:null}},
   all(c){const E=this.list(c);return{E,R:c.students.map(s=>this.one(c,s,E))}},
   head(c){
@@ -478,13 +553,13 @@ V.trend={
     if(!E.length)return{find:'Belum ada markah peperiksaan untuk dibandingkan. Isi markah sekurang-kurangnya satu peperiksaan dahulu.',pic:'',figs:''};
     const av=E.map((ex,i)=>{const v=R.map(r=>r.rs[i]).filter(Boolean);return v.length?Math.round(v.reduce((a,x)=>a+x.pct,0)/v.length):null});
     const et=R.filter(r=>r.etr!=null),etAvg=et.length?Math.round(et.reduce((a,r)=>a+r.etr,0)/et.length):null;
-    const wg=R.filter(r=>r.gap!=null),hit=wg.filter(r=>r.gap>=0).length,drop=R.filter(r=>r.ch!=null&&r.ch<=-10).length,chs=R.filter(r=>r.ch!=null);
+    const wg=R.filter(r=>r.gap!=null),hit=wg.filter(r=>r.gap>=0).length,drop=R.filter(r=>r.ch!=null&&r.ch<=-D.settings.drop).length,chs=R.filter(r=>r.ch!=null);
     const a0=av[0],a1=av[av.length-1],mc=chs.length?Math.round(chs.reduce((a,r)=>a+r.ch,0)/chs.length):null;
     const cols=[...E.map((ex,i)=>({v:av[i],l:ex.name,d:fmtD(ex.date),c:'--t5'})),...(etAvg!=null?[{v:etAvg,l:'ETR (sasaran)',d:'purata',c:'--amb'}]:[])];
     return{
-      find:`${E.length>1?`Purata kelas ${a1>=a0?'naik':'turun'} daripada <b>${a0}%</b> (${esc(E[0].name)}) kepada <b>${a1}%</b> (${esc(E[E.length-1].name)})`:`Purata kelas <b>${a1}%</b> bagi ${esc(E[0].name)}`}${wg.length?`; <b>${hit}/${wg.length}</b> murid sudah mencapai ETR`:''}${drop?`; <b class="r">${drop} murid merosot</b> 10 mata atau lebih`:''}.`,
+      find:`${E.length>1?`Purata kelas ${a1>=a0?'naik':'turun'} daripada <b>${a0}%</b> (${esc(E[0].name)}) kepada <b>${a1}%</b> (${esc(E[E.length-1].name)})`:`Purata kelas <b>${a1}%</b> bagi ${esc(E[0].name)}`}${wg.length?`; <b>${hit}/${wg.length}</b> murid sudah mencapai ETR`:''}${drop?`; <b class="r">${drop} murid merosot</b> ${D.settings.drop} mata atau lebih`:''}.`,
       pic:`<div class="cols" role="img" aria-label="Purata kelas setiap peperiksaan">${cols.map(x=>`<div class="co"><span class="ct">${x.v==null?'—':x.v+'%'}</span><div class="bar"><i style="height:${x.v||0}%;background:var(${x.c});border-radius:6px 6px 0 0"></i></div><b>${esc(x.l)}</b><small>${x.d}</small></div>`).join('')}</div>`,
-      figs:fig('Capai ETR',wg.length?`${hit}/${wg.length}`:'—')+fig('Purata perubahan',mc==null?'—':(mc>0?'+':'')+mc)+fig('Merosot ≥10',drop,1)};
+      figs:fig('Capai ETR',wg.length?`${hit}/${wg.length}`:'—')+fig('Purata perubahan',mc==null?'—':(mc>0?'+':'')+mc)+fig(`Merosot ≥${D.settings.drop}`,drop,1)};
   },
   sub:c=>V.exam.sub(c),
   grid(c){
@@ -495,20 +570,20 @@ V.trend={
   },
   row(c,s){const E=this.list(c),r=this.one(c,s,E);
     return[...r.rs.map((x,i)=>['x'+E[i].id,x?`${x.pct} ${gChip(x.grade)}`:'<span class="am">TH</span>','cen']),
-      ['ch',r.ch==null?'—':r.ch>=10?`<span class="up">▲ +${r.ch}</span>`:r.ch<=-10?`<span class="dn">▼ ${r.ch}</span>`:(r.ch>0?'+':'')+r.ch],
+      ['ch',r.ch==null?'—':r.ch>=D.settings.drop?`<span class="up">▲ +${r.ch}</span>`:r.ch<=-D.settings.drop?`<span class="dn">▼ ${r.ch}</span>`:(r.ch>0?'+':'')+r.ch],
       ['gap',r.gap==null?'—':r.gap>=0?`<span class="up">Capai +${r.gap}</span>`:`<span class="dn">${r.gap}</span>`]]},
   foot(c){const {E,R}=this.all(c),m=(a,f)=>a.length?Math.round(a.reduce((x,r)=>x+f(r),0)/a.length):null,sg=v=>v==null?'—':(v>0?'+':'')+v;
     const me=m(R.filter(r=>r.etr!=null),r=>r.etr);
     return[...E.map((ex,i)=>{const v=m(R.filter(r=>r.rs[i]),r=>r.rs[i].pct);return['fx'+ex.id,v==null?'—':v+'%','cen']}),['fch',sg(m(R.filter(r=>r.ch!=null),r=>r.ch))],['fet',me==null?'—':me+'%'],['fgap',sg(m(R.filter(r=>r.gap!=null),r=>r.gap))]]},
-  hint:'ETR ialah sasaran peratus murid bagi peperiksaan akhir. Perubahan dikira antara dua peperiksaan terakhir yang ada markah; ±10 mata ditanda. TH = tiada markah. Boleh tampal lajur ETR dari Excel.',
+  hint:()=>`ETR ialah sasaran peratus murid bagi peperiksaan akhir. Perubahan dikira antara dua peperiksaan terakhir yang ada markah; ±${D.settings.drop} mata ditanda. TH = tiada markah. Boleh tampal lajur ETR dari Excel.`,
   side(c){
-    const {E,R}=this.all(c),drop=R.filter(r=>r.ch!=null&&r.ch<=-10).sort((a,b)=>a.ch-b.ch),miss=R.filter(r=>r.gap!=null&&r.gap<0).sort((a,b)=>a.gap-b.gap);
+    const {E,R}=this.all(c),drop=R.filter(r=>r.ch!=null&&r.ch<=-D.settings.drop).sort((a,b)=>a.ch-b.ch),miss=R.filter(r=>r.gap!=null&&r.gap<0).sort((a,b)=>a.gap-b.gap);
     return `<form class="pan" id="fetr"><h2>Isi ETR automatik</h2><p class="hint" style="margin:0">ETR = markah peperiksaan asas + tambahan, maksimum 100.</p>
     <label for="eb">Peperiksaan asas (TOV)</label><select id="eb">${E.map(ex=>`<option value="${esc(ex.id)}">${esc(ex.name)}</option>`).join('')}</select>
-    <label for="ea">Tambahan (mata peratus)</label><input type="number" id="ea" value="10" min="0" max="100" step="any">
+    <label for="ea">Tambahan (mata peratus)</label><input type="number" id="ea" value="${D.settings.etrAdd}" min="0" max="100" step="any">
     <label class="ck"><input type="checkbox" id="eo"> Ganti ETR yang sudah diisi</label>
     <button class="btn w" type="submit"${E.length?'':' disabled'}>Isi ETR</button></form>
-    <div class="pan"><h2>Merosot 10 mata atau lebih</h2><ul class="lst">${drop.length?drop.map(r=>`<li><span>${esc(r.s.name)}</span><span class="m dn">${r.ch}</span></li>`).join(''):'<li class="e">Tiada.</li>'}</ul></div>
+    <div class="pan"><h2>Merosot ${D.settings.drop} mata atau lebih</h2><ul class="lst">${drop.length?drop.map(r=>`<li><span>${esc(r.s.name)}</span><span class="m dn">${r.ch}</span></li>`).join(''):'<li class="e">Tiada.</li>'}</ul></div>
     <div class="pan"><h2>Belum capai ETR</h2><ul class="lst">${miss.length?miss.map(r=>`<li><span>${esc(r.s.name)}</span><span class="m">${r.last.pct}% / ${r.etr}%</span></li>`).join(''):'<li class="e">Tiada.</li>'}</ul></div>`;
   }
 };
@@ -527,7 +602,7 @@ V.murid={
 };
 
 /* ---------- render ---------- */
-function view(){const c=cls();return D.view==='exam'&&c&&D.ui.ex[sk(c)]==='trend'?V.trend:V[D.view]}
+function view(){const c=cls();if(D.view==='exam'&&c){if(D.ui.ex[sk(c)]==='trend')return V.trend;if(D.ui.exm[sk(c)]==='item'&&V.exam.ex(c))return V.item}return V[D.view]}
 function render(){
   document.body.classList.toggle('ro',!!RO);
   $('#robar').innerHTML=RO?`<div class="wrap"><span>Arkib sesi <b>${esc(RO)}</b> · baca sahaja. Boleh dilihat, dicetak dan dieksport.</span><button class="btn sm" data-exitro>Kembali ke sesi ${esc(LIVE.year)}</button></div>`:'';
@@ -553,6 +628,7 @@ function paint(el){
   const c=cls();let t=null,bad=false;const v=el.value.trim();
   if(el.dataset.g==='tp'){const mx=tpMax(c);if(v!==''){const n=Number(v);if(Number.isInteger(n)&&n>=1&&n<=mx)t=n;else bad=true}
     el.style.background=t?`color-mix(in srgb,var(--t${tcol(t,mx)}) 32%,transparent)`:''}
+  else if(el.dataset.g==='ans'){const sec=V.exam.ex(c).secs.find(x=>x.id===el.dataset.sec),L='ABCDE'.slice(0,sec.opts||4),nv=normAns(v);if(nv&&(nv.length>sec.qs.length||new RegExp(`[^${L}-]`).test(nv)))bad=true;el.title=bad?`Huruf A–${L.slice(-1)} atau - sahaja, maksimum ${sec.qs.length} soalan`:`${nv.replace(/-/g,'').length}/${sec.qs.length} dijawab`}
   else if(el.dataset.g==='etr'){if(v!==''){const n=Number(v);if(!isFinite(n)||n<0||n>100)bad=true}}
   else if(el.dataset.g==='ex'){const q=qOf(c,el.dataset.q);if(v!==''){const n=Number(v);if(!isFinite(n)||n<0||n>q.max)bad=true}el.title=bad?`Markah 0 hingga ${q.max}`:''}
   el.classList.toggle('bad',bad);return !bad;
@@ -561,12 +637,13 @@ const paintAll=()=>$('#grid').querySelectorAll('input[data-g]').forEach(paint);
 function qOf(c,id){return exCells(V.exam.ex(c)).find(x=>x.id===id)}
 function setCell(el,raw){
   const c=cls(),v=String(raw).trim().replace(',','.');el.value=v;if(!paint(el))return false;
+  if(el.dataset.g==='ans'){const nv=normAns(v);el.value=nv;const ex=V.exam.ex(c),m=nest(D.ans,c.id,ex.id,el.dataset.s);if(nv==='')delete m[el.dataset.sec];else m[el.dataset.sec]=nv;return true}
   if(el.dataset.g==='etr'){const m=nest(D.etr,c.id);if(v==='')delete m[el.dataset.s];else m[el.dataset.s]=Number(v);return true}
   if(el.dataset.g==='tp'){const m=nest(D.tp,c.id,el.dataset.s);if(v==='')delete m[el.dataset.a];else m[el.dataset.a]=Number(v)}
   else{const ex=V.exam.ex(c),m=nest(D.marks,c.id,ex.id,el.dataset.s);if(v==='')delete m[el.dataset.q];else m[el.dataset.q]=Number(v)}
   return true;
 }
-function cur(el){const c=cls();if(el.dataset.g==='etr')return String(D.etr[c.id]?.[el.dataset.s]??'');if(el.dataset.g==='tp')return String(D.tp[c.id]?.[el.dataset.s]?.[el.dataset.a]??'');const ex=V.exam.ex(c);return String(D.marks[c.id]?.[ex.id]?.[el.dataset.s]?.[el.dataset.q]??'')}
+function cur(el){const c=cls();if(el.dataset.g==='ans'){const ex=V.exam.ex(c);return D.ans[c.id]?.[ex.id]?.[el.dataset.s]?.[el.dataset.sec]||''}if(el.dataset.g==='etr')return String(D.etr[c.id]?.[el.dataset.s]??'');if(el.dataset.g==='tp')return String(D.tp[c.id]?.[el.dataset.s]?.[el.dataset.a]??'');const ex=V.exam.ex(c);return String(D.marks[c.id]?.[ex.id]?.[el.dataset.s]?.[el.dataset.q]??'')}
 
 /* ---------- modals ---------- */
 const ov=$('#ov');let MD=null;
@@ -582,21 +659,26 @@ function drawChap(){const d=MD.d;open(`<h2>Bab & aktiviti</h2><p class="hint">Su
   <div class="ai"><button class="btn ghost sm" data-act="addac" data-i="${i}">+ Aktiviti</button></div></div>`).join('')}
   <div class="acts"><button class="btn ghost" data-act="addch">+ Bab baharu</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="savech">Simpan</button></div>`)}
 /* exam editor */
-function toDraft(ex){return{id:ex?.id||null,name:ex?.name||'',date:ex?.date||today(),method:ex?.method||'jumlah',secs:(ex?.secs||[{id:uid(),name:'Bahagian A',rule:'all',n:1,weight:100,qs:Array.from({length:10},()=>({id:uid(),max:1}))}]).map(s=>{const same=s.qs.every(q=>q.max===s.qs[0].max);return{id:s.id,name:s.name,count:s.qs.length,each:same?s.qs[0].max:'',custom:same?'':s.qs.map(q=>q.max).join(', '),rule:s.rule,n:s.n,weight:s.weight,qids:s.qs.map(q=>q.id),sub:s.qs.some(q=>q.parts?.length),parts:s.qs.map(q=>q.parts?.length?q.parts.map(p=>`${p.label} ${p.max}`).join(', '):''),pids:s.qs.map(q=>(q.parts||[]).map(p=>p.id))}})}}
-function dMax(s){const m=String(s.custom).trim()?String(s.custom).split(/[,;\s]+/).filter(Boolean).map(Number):Array(Math.max(0,parseInt(s.count)||0)).fill(Number(s.each));return m}
-function dQs(s){return dMax(s).map((mx,k)=>{const p=s.sub?parseParts(s.parts[k]):[];return{p,max:p&&p.length?p.reduce((a,x)=>a+x.max,0):mx}})}
+function toDraft(ex){return{id:ex?.id||null,name:ex?.name||'',date:ex?.date||today(),method:ex?.method||'jumlah',secs:(ex?.secs||[{id:uid(),name:'Bahagian A',rule:'all',n:1,weight:100,qs:Array.from({length:10},()=>({id:uid(),max:1}))}]).map(s=>{const same=s.qs.every(q=>q.max===s.qs[0].max);return{id:s.id,name:s.name,count:s.qs.length,each:same?s.qs[0].max:'',custom:same?'':s.qs.map(q=>q.max).join(', '),rule:s.rule,n:s.n,weight:s.weight,kind:s.kind||'sub',opts:s.opts||4,key:s.key||'',tb:s.tb||'',ta:s.ta||'',qids:s.qs.map(q=>q.id),sub:s.qs.some(q=>q.parts?.length),parts:s.qs.map(q=>q.parts?.length?q.parts.map(p=>`${p.label} ${p.max}`).join(', '):''),pids:s.qs.map(q=>(q.parts||[]).map(p=>p.id))}})}}
+function dMax(s){if(s.kind==='obj')return Array(Math.max(0,parseInt(s.count)||0)).fill(Number(s.each)||1);const m=String(s.custom).trim()?String(s.custom).split(/[,;\s]+/).filter(Boolean).map(Number):Array(Math.max(0,parseInt(s.count)||0)).fill(Number(s.each));return m}
+function dQs(s){return dMax(s).map((mx,k)=>{const p=s.sub&&s.kind!=='obj'?parseParts(s.parts[k]):[];return{p,max:p&&p.length?p.reduce((a,x)=>a+x.max,0):mx}})}
 function exSum(){const d=MD.d;const t=d.secs.map(s=>{const m=dQs(s).map(q=>q.max).filter(x=>x>0).sort((a,b)=>b-a);return(s.rule==='best'?m.slice(0,+s.n||0):m).reduce(sum,0)});const w=d.secs.reduce((a,s)=>a+(+s.weight||0),0);
   return `Markah penuh: ${t.reduce(sum,0)} (${t.map((x,i)=>`${esc(d.secs[i].name||'Bahagian')} ${x}`).join(' + ')})${d.method==='wajaran'?` · jumlah wajaran ${w}%${w!==100?' (sepatutnya 100%)':''}`:''}`}
+function keyMsg(s){const k=cleanKey(s.key),n=parseInt(s.count)||0,L='ABCDE'.slice(0,+s.opts||4),bad=k.split('').some(ch=>!L.includes(ch));return `${k.length}/${n} jawapan dalam skema${k.length!==n?' · bilangan belum sama':''}${bad?` · ada huruf di luar A–${L.slice(-1)}`:''}`}
+function tagMsg(s){const n=dMax(s).length;if(!String(s.tb||'').trim()&&!String(s.ta||'').trim())return 'Tag pilihan, untuk analisis item mengikut bab dan aras. Format: 1-5:1, 6-10:2 (soalan:nilai). Satu nilai sahaja = semua soalan.';const b=parseTag(s.tb,n),a=parseTag(s.ta,n);if(!b||!a)return 'Format tag tidak sah. Contoh: 1-5:1, 6-10:2';return `${b.filter(Boolean).length}/${n} soalan bertag bab · ${a.filter(Boolean).length}/${n} bertag aras`}
 function examModal(id){const c=cls();MD={k:'ex',sub:sk(c),d:toDraft(id?(D.exams[sk(c)]||[]).find(e=>e.id===id):null)};drawEx()}
 function drawEx(){const d=MD.d;open(`<h2>${d.id?'Ubah peperiksaan':'Peperiksaan baharu'}</h2>
   <div class="two"><div><label for="e-n">Nama peperiksaan</label><input type="text" id="e-n" data-e="name" value="${esc(d.name)}" placeholder="cth. Peperiksaan Akhir Tahun"></div><div><label for="e-d">Tarikh</label><input type="date" id="e-d" data-e="date" value="${esc(d.date)}"></div></div>
   <label for="e-m">Cara pengiraan markah</label><select id="e-m" data-e="method"><option value="jumlah"${d.method==='jumlah'?' selected':''}>Jumlah markah semua bahagian ÷ markah penuh × 100</option><option value="wajaran"${d.method==='wajaran'?' selected':''}>Wajaran: peratus setiap bahagian × wajaran bahagian</option></select>
-  ${d.secs.map((s,i)=>`<div class="blk"><div class="row"><input type="text" data-si="${i}" data-f="name" value="${esc(s.name)}" placeholder="Nama bahagian / kertas" aria-label="Nama bahagian"><button class="ib" data-act="delsec" data-i="${i}" aria-label="Padam bahagian">×</button></div>
-  <div class="g3"><div><label>Bilangan soalan</label><input type="number" min="1" data-si="${i}" data-f="count" value="${esc(s.count)}"></div><div><label>Markah setiap soalan</label><input type="number" min="0" step="any" data-si="${i}" data-f="each" value="${esc(s.each)}"></div><div><label>Peraturan</label><select data-si="${i}" data-f="rule"><option value="all"${s.rule==='all'?' selected':''}>Jawab semua</option><option value="best"${s.rule==='best'?' selected':''}>Kira n terbaik</option></select></div>
+  ${d.secs.map((s,i)=>{const ob=s.kind==='obj';return `<div class="blk"><div class="row"><input type="text" data-si="${i}" data-f="name" value="${esc(s.name)}" placeholder="Nama bahagian / kertas" aria-label="Nama bahagian"><select data-si="${i}" data-f="kind" aria-label="Jenis bahagian" style="width:auto;flex:none"><option value="sub"${ob?'':' selected'}>Subjektif / struktur</option><option value="obj"${ob?' selected':''}>Objektif (pilihan jawapan)</option></select><button class="ib" data-act="delsec" data-i="${i}" aria-label="Padam bahagian">×</button></div>
+  ${ob?`<div class="g3"><div><label>Bilangan soalan</label><input type="number" min="1" data-si="${i}" data-f="count" value="${esc(s.count)}"></div><div><label>Markah setiap soalan</label><input type="number" min="0" step="any" data-si="${i}" data-f="each" value="${esc(s.each||1)}"></div><div><label>Pilihan jawapan</label><select data-si="${i}" data-f="opts"><option value="4"${+s.opts!==5?' selected':''}>A–D</option><option value="5"${+s.opts===5?' selected':''}>A–E</option></select></div><div><label>Wajaran %</label><input type="number" min="0" step="any" data-si="${i}" data-f="weight" value="${esc(s.weight)}" ${d.method==='wajaran'?'':'disabled'}></div></div>
+  <label>Skema jawapan</label><input type="text" data-si="${i}" data-f="key" value="${esc(s.key||'')}" placeholder="cth. ABDCA BCDDA … (ruang diabaikan)" style="font-family:ui-monospace,Menlo,monospace;text-transform:uppercase" autocapitalize="characters" spellcheck="false"><p class="hint" id="kc-${i}">${keyMsg(s)}</p>`
+  :`<div class="g3"><div><label>Bilangan soalan</label><input type="number" min="1" data-si="${i}" data-f="count" value="${esc(s.count)}"></div><div><label>Markah setiap soalan</label><input type="number" min="0" step="any" data-si="${i}" data-f="each" value="${esc(s.each)}"></div><div><label>Peraturan</label><select data-si="${i}" data-f="rule"><option value="all"${s.rule==='all'?' selected':''}>Jawab semua</option><option value="best"${s.rule==='best'?' selected':''}>Kira n terbaik</option></select></div>
   <div><label>n terbaik</label><input type="number" min="1" data-si="${i}" data-f="n" value="${esc(s.n)}" ${s.rule==='best'?'':'disabled'}></div><div><label>Wajaran %</label><input type="number" min="0" step="any" data-si="${i}" data-f="weight" value="${esc(s.weight)}" ${d.method==='wajaran'?'':'disabled'}></div></div>
   <label>Markah berbeza setiap soalan (pilihan)</label><input type="text" data-si="${i}" data-f="custom" value="${esc(s.custom)}" placeholder="cth. 2, 2, 3, 5, 8 — mengatasi dua medan di atas">
   <label class="ck"><input type="checkbox" data-si="${i}" data-f="sub" ${s.sub?'checked':''}> Ada anak soalan (struktur, subjektif, esei)</label>
-  ${s.sub?`<p class="hint">Tulis anak soalan dan markahnya, dipisahkan koma: <b>a 2, b 3, c 5</b> atau <b>a(i) 2, a(ii) 3, b 5</b>. Jika hanya markah ditulis (2, 3, 5), label a, b, c diberi automatik. Kosongkan bagi soalan tanpa anak.</p>${dQs(s).map((q,k)=>`<div class="pq"><span>S${k+1}</span><input type="text" data-si="${i}" data-pk="${k}" value="${esc(s.parts[k]||'')}" placeholder="cth. a 2, b 3, c 5" aria-label="Anak soalan S${k+1}"><span class="am" id="pt-${i}-${k}">${q.p===null?'Semak':'/'+q.max}</span></div>`).join('')}`:''}</div>`).join('')}
+  ${s.sub?`<p class="hint">Tulis anak soalan dan markahnya, dipisahkan koma: <b>a 2, b 3, c 5</b> atau <b>a(i) 2, a(ii) 3, b 5</b>. Jika hanya markah ditulis (2, 3, 5), label a, b, c diberi automatik. Kosongkan bagi soalan tanpa anak.</p>${dQs(s).map((q,k)=>`<div class="pq"><span>S${k+1}</span><input type="text" data-si="${i}" data-pk="${k}" value="${esc(s.parts[k]||'')}" placeholder="cth. a 2, b 3, c 5" aria-label="Anak soalan S${k+1}"><span class="am" id="pt-${i}-${k}">${q.p===null?'Semak':'/'+q.max}</span></div>`).join('')}`:''}`}
+  <div class="two"><div><label>Tag bab mengikut soalan</label><input type="text" data-si="${i}" data-f="tb" value="${esc(s.tb||'')}" placeholder="cth. 1-5:1, 6-10:2"></div><div><label>Tag aras mengikut soalan</label><input type="text" data-si="${i}" data-f="ta" value="${esc(s.ta||'')}" placeholder="cth. 1-6:R, 7-9:S, 10:T"></div></div><p class="hint" id="tg-${i}">${tagMsg(s)}</p></div>`}).join('')}
   <div class="acts"><button class="btn ghost" data-act="addsec">+ Bahagian</button></div><p class="sum" id="exsum">${exSum()}</p>
   <div class="acts"><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="saveex">Simpan</button></div>`)}
 /* import */
@@ -629,14 +711,26 @@ function bkModal(){open(`<h2>Sandaran</h2><p class="hint">Data hanya ada dalam p
   <div class="acts"><button class="btn ghost" data-act="copy">Salin</button><button class="btn ghost" data-act="dlbk">Muat turun fail</button></div>
   <h3>Pulihkan</h3><p class="hint">Tampal sandaran atau pilih fail .json. Data semasa akan diganti.</p><textarea id="rj" rows="3" placeholder="Tampal JSON sandaran di sini"></textarea><label for="rf">Atau pilih fail</label><input type="file" id="rf" accept=".json,application/json">
   <div class="acts"><span class="sp"></span><button class="btn ghost" data-act="close">Tutup</button><button class="btn" data-act="restore">Pulihkan</button></div>`)}
-function setModal(){const S=D.settings;open(`<h2>Tetapan</h2>
+function setModal(){const S=D.settings,num=(id,lab,v,st,mn,mx,h)=>`<div><label for="${id}">${lab}</label><input type="number" id="${id}" value="${v}" step="${st}" min="${mn}" max="${mx}">${h?`<p class="hint">${h}</p>`:''}</div>`;
+  open(`<h2>Tetapan</h2>
+  <h3>Umum</h3>
   <div class="two"><div><label for="sch">Nama sekolah (untuk cetakan)</label><input type="text" id="sch" value="${esc(S.school||'')}"></div><div><label for="tch">Nama guru</label><input type="text" id="tch" value="${esc(S.teacher||'')}"></div></div>
+  <h3>Penghantaran buku</h3>
+  <div class="two">${num('st-often','“Kerap tidak hantar” jika tidak hantar sekurang-kurangnya (kali)',S.often,1,1,20)}<div><label for="st-pre">Pilihan catatan pantas (satu setiap baris)</label><textarea id="st-pre" rows="5" style="font-family:Inter,sans-serif">${esc((S.presets||[]).join('\n'))}</textarea></div></div>
+  <h3>Tahap penguasaan (TP)</h3>
   <label for="mt">Cara kira TP bab daripada aktiviti</label><select id="mt">${[['purata','Purata TP aktiviti (dibundarkan)'],['terkini','TP aktiviti terakhir'],['tertinggi','TP tertinggi'],['mod','TP paling kerap (mod)']].map(([v,t])=>`<option value="${v}"${S.tpMethod===v?' selected':''}>${t}</option>`).join('')}</select>
   <div class="two"><div><label for="rs">Paras intervensi (skala TP1–TP6)</label><select id="rs">${[1,2,3].map(t=>`<option value="${t}"${S.risk===t?' selected':''}>TP${t}${t>1?' ke bawah':''}</option>`).join('')}</select></div><div><label for="rs4">Paras intervensi (skala TP1–TP4)</label><select id="rs4">${[1,2].map(t=>`<option value="${t}"${(S.risk4??2)===t?' selected':''}>TP${t}${t>1?' ke bawah':''}</option>`).join('')}</select></div></div>
   <div class="two"><div><label for="d6">Huraian TP1–TP6 (satu setiap baris)</label><textarea id="d6" rows="6" style="font-family:Inter,sans-serif">${esc(descOf(6).join('\n'))}</textarea></div><div><label for="d4">Huraian TP1–TP4 (satu setiap baris)</label><textarea id="d4" rows="6" style="font-family:Inter,sans-serif" placeholder="Isi mengikut dokumen standard kurikulum terkini">${esc(descOf(4).join('\n'))}</textarea></div></div>
-  <p class="hint">Skala TP ditetapkan bagi setiap kelas dalam Senarai murid → Kelas. Huraian dipaparkan pada legenda, profil dan cetakan.</p>
-  <label for="gd">Skala gred peperiksaan (gred dan peratus minimum, satu setiap baris, terbaik dahulu)</label><textarea id="gd" rows="10">${esc(G().map(x=>`${x.g} ${x.min}`).join('\n'))}</textarea><p class="hint">Lalai mengikut skala gred SPM. GPMP dikira dengan nilai gred mengikut kedudukan: gred pertama = 0, seterusnya 1, 2 dan seterusnya.</p>
-  <div class="acts"><button class="btn danger" data-act="wipe">Padam semua data</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="saveset">Simpan</button></div>`)}
+  <p class="hint">Skala TP ditetapkan bagi setiap kelas dalam Senarai murid → Kelas.</p>
+  <h3>Peperiksaan &amp; gred</h3>
+  <div class="two"><div><label for="gd">Skala gred (gred dan peratus minimum, satu setiap baris, terbaik dahulu)</label><textarea id="gd" rows="10">${esc(G().map(x=>`${x.g} ${x.min}`).join('\n'))}</textarea><p class="hint">Lalai: skala SPM. Gred terakhir dikira gagal. GPMP: gred pertama = 0, seterusnya 1, 2 dan seterusnya.</p></div>
+  <div>${num('st-low','Soalan dianggap lemah jika purata di bawah (%)',S.low,1,1,100,'Ditanda merah dalam jadual markah, cetakan dan rumusan bab/aras.')}</div></div>
+  <h3>Analisis item</h3>
+  <div class="g3">${num('st-grp','Kumpulan atas & bawah (% murid)',S.igrp,1,10,50,'Lazim 27%.')}${num('st-plo','p: sukar jika di bawah',S.pLo,.01,0,1)}${num('st-phi','p: mudah jika melebihi',S.pHi,.01,0,1)}
+  ${num('st-dlo','D: lemah jika di bawah',S.dLo,.01,-1,1,'Juga had “Semak / buang”.')}${num('st-dmid','D: baik bermula',S.dMid,.01,-1,1,'Juga had minimum “Terima”.')}${num('st-dhi','D: sangat baik bermula',S.dHi,.01,-1,1)}</div>
+  <h3>Perbandingan &amp; ETR</h3>
+  <div class="two">${num('st-drop','Tanda naik/merosot jika berubah sekurang-kurangnya (mata %)',S.drop,1,1,100)}${num('st-etr','Tambahan lalai bagi “Isi ETR automatik” (mata %)',S.etrAdd,1,0,100)}</div>
+  <div class="acts"><button class="btn danger" data-act="wipe">Padam semua data</button><button class="btn ghost" data-act="setdef">Kembalikan nilai lalai</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="saveset">Simpan</button></div>`)}
 
 function noteModal(kid,sid){
   const c=cls(),k=books(c).find(x=>x.id===kid),s=c.students.find(x=>x.id===sid);if(!k||!s||RO)return;
@@ -644,7 +738,7 @@ function noteModal(kid,sid){
   open(`<h2>${esc(s.name)}</h2><p class="hint">${esc(k.title)} · ${fmtD(k.date)}</p>
   <label>Status</label><div class="rad" role="radiogroup">${['H','L','K','T',''].map(x=>`<label><input type="radio" name="nst" value="${x}"${v===x?' checked':''}> ${x?BST[x]:'Belum ditanda'}</label>`).join('')}</div>
   <label for="ntx">Catatan</label><input type="text" id="ntx" value="${esc(bnote(c,k,s))}" placeholder="cth. MC 2 hari" maxlength="120">
-  <div class="row" style="margin-top:8px">${['MC','Buku hilang','Buku tertinggal','Tidak hadir','Aktiviti sekolah'].map(t=>`<button class="cp" data-act="ntp" data-t="${t}">${t}</button>`).join('')}</div>
+  <div class="row" style="margin-top:8px">${(D.settings.presets||[]).map(t=>`<button class="cp" data-act="ntp" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
   <div class="acts"><button class="btn ghost danger" data-act="ntclr">Kosongkan catatan</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="ntsave">Simpan</button></div>`);
   $('#ntx').focus();
 }
@@ -684,7 +778,8 @@ function xlsxExport(){
   {const L=[];ks.forEach(k=>S.forEach(s=>{const t=bnote(c,k,s);if(t)L.push([s.name,k.title,fmtD(k.date),BST[bst(c,k,s)]||'',t])}));if(L.length)add('Catatan Buku',[['Nama Murid','Semakan','Tarikh','Status','Catatan'],...L])}
   const C=chaps(c);if(C.length){add('TP Bab',[['Bil','Nama Murid',...C.map(ch=>`Bab ${ch.no} ${ch.title}`),'Purata TP'],...S.map((s,i)=>{const a=tpAll(c,s);return[i+1,s.name,...C.map(ch=>bab(c,s,ch).f||''),a==null?'':Math.round(a*10)/10]})]);
     C.forEach(ch=>{if(ch.acts.length)add(`Bab ${ch.no}`,[['Bil','Nama Murid',...ch.acts.map(a=>a.name),'TP Bab'],...S.map((s,i)=>[i+1,s.name,...ch.acts.map(a=>D.tp[c.id]?.[s.id]?.[a.id]??''),bab(c,s,ch).f||''])])})}
-  exams(c).forEach(ex=>add(ex.name,[['Bil','Nama Murid',...exCells(ex).map(cl=>`${cl.sec.name} ${cl.lab} (/${cl.max})`),...ex.secs.map(sec=>`${sec.name} (/${secMax(sec)})`),'Jumlah','Peratus','Gred'],...S.map((s,i)=>{const m=D.marks[c.id]?.[ex.id]?.[s.id]||{},r=exCalc(ex,m);return[i+1,s.name,...exCells(ex).map(cl=>m[cl.id]??''),...ex.secs.map((sec,j)=>r?r.secs[j].score:''),r?r.total:'',r?r.pct:'',r?r.grade:'']})]));
+  exams(c).forEach(ex=>add(ex.name,[['Bil','Nama Murid',...exCells(ex).map(cl=>`${cl.sec.name} ${cl.lab} (/${cl.max})`),...ex.secs.filter(x=>x.kind==='obj').map(x=>`${x.name} (jawapan)`),...ex.secs.map(sec=>`${sec.name} (/${secMax(sec)})`),'Jumlah','Peratus','Gred'],...S.map((s,i)=>{const m=mkOf(c,ex,s.id)||{},r=exCalc(ex,m);return[i+1,s.name,...exCells(ex).map(cl=>m[cl.id]??''),...ex.secs.filter(x=>x.kind==='obj').map(x=>D.ans[c.id]?.[ex.id]?.[s.id]?.[x.id]||''),...ex.secs.map((sec,j)=>r?r.secs[j].score:''),r?r.total:'',r?r.pct:'',r?r.grade:'']})]));
+  exams(c).forEach(ex=>{const st=itemStats(c,ex);if(st.n>=2)add('Item '+ex.name,[['Item','Bab','Aras','Markah penuh','Dijawab','p','Kesukaran','D','Diskriminasi','Tindakan','Pilihan (atas/bawah/semua)'],...st.items.map(it=>[`${it.sec.name} ${it.lab}`,it.bab,it.aras,it.max,it.n,it.p==null?'':+it.p.toFixed(2),it.pc,it.D==null?'':+it.D.toFixed(2),it.dc,it.act,it.opt?it.opt.L.map(l=>`${l}${l===it.opt.key?'*':''} ${it.opt.U[l]}/${it.opt.Lw[l]}/${it.opt.all[l]}`).join('  '):''])])});
   {const {E,R}=V.trend.all(c);if(E.length)add('Perbandingan & ETR',[['Bil','Nama Murid',...E.map(ex=>ex.name+' (%)'),'Perubahan','ETR %','Jurang ETR'],...R.map((r,i)=>[i+1,r.s.name,...r.rs.map(x=>x?x.pct:''),r.ch??'',r.etr??'',r.gap??''])])}
   saveFile(`Rekod ${c.name} ${sk(c)}${RO?' (arkib '+RO+')':''}.xlsx`.replace(/[\\\/:*?"<>|]/g,'-'),new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})));
 }
@@ -698,7 +793,7 @@ function rptDoc(title,c,body,land){const S=D.settings;
 table{border-collapse:collapse;width:100%;margin-top:6px}th,td{border:1px solid #555;padding:3px 4px;text-align:center;vertical-align:middle}
 th{background:#e6ecf8;font-weight:bold}td.n{text-align:left}thead{display:table-header-group}tr{page-break-inside:avoid}
 tfoot td{background:#f2f2f2;font-weight:bold}small{font-weight:normal;color:#333}.r{color:#b00000;font-weight:bold}
-h2,h3{font-size:11pt;margin:14px 0 2px}p{margin:4px 0}.nt{font-size:9pt;margin:6px 0 0}
+h2,h3{font-size:11pt;margin:14px 0 2px}.am{display:block;font-size:7.5pt;font-weight:normal;color:#333}p{margin:4px 0}.nt{font-size:9pt;margin:6px 0 0}
 .sig{display:flex;gap:36px;margin-top:34px;page-break-inside:avoid}.sig div{flex:1;border-top:1px solid #000;padding-top:4px;font-size:9pt}
 </style></head><body><div class="hd">${S.school?`<p><b>${esc(S.school)}</b></p>`:''}<h1>${esc(title)}</h1><p>Kelas: <b>${esc(c.name)}</b> &nbsp;·&nbsp; Subjek: <b>${esc(sk(c))}</b> &nbsp;·&nbsp; Bilangan murid: ${c.students.length} &nbsp;·&nbsp; Dicetak: ${new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'})}</p></div>
 ${body}<div class="sig"><div>Disediakan oleh:<br>${esc(S.teacher||'')}</div><div>Disemak oleh:</div><div>Tarikh:</div></div></body></html>`}
@@ -710,14 +805,14 @@ function report(kind,sid){
   if(kind==='murid')return{t:'Senarai Murid',b:`<table><thead><tr><th style="width:3em">Bil</th><th>Nama murid</th><th style="width:6em">Jantina</th></tr></thead><tbody>${pRows(c,s=>`<td>${esc(s.sex||'')}</td>`)}</tbody></table>`};
   if(kind==='buku'){const ks=books(c);
     return{t:'Rekod Penghantaran Buku',land:ks.length>6,b:`<table><thead><tr><th style="width:3em">Bil</th><th>Nama murid</th>${ks.map(k=>`<th>${esc(k.title)}<br><small>${fmtD(k.date)}</small></th>`).join('')}<th>Tidak hantar</th><th>Lewat / tak lengkap</th></tr></thead>
-    <tbody>${pRows(c,s=>ks.map(k=>{const v=bst(c,k,s);return `<td${v==='T'?' class="r"':''}>${v}${bnote(c,k,s)?'*':''}</td>`}).join('')+(()=>{const t=ks.filter(k=>bst(c,k,s)==='T').length,l=ks.filter(k=>['L','K'].includes(bst(c,k,s))).length;return `<td${t>=2?' class="r"':''}>${t||''}</td><td>${l||''}</td>`})())}</tbody>
+    <tbody>${pRows(c,s=>ks.map(k=>{const v=bst(c,k,s);return `<td${v==='T'?' class="r"':''}>${v}${bnote(c,k,s)?'*':''}</td>`}).join('')+(()=>{const t=ks.filter(k=>bst(c,k,s)==='T').length,l=ks.filter(k=>['L','K'].includes(bst(c,k,s))).length;return `<td${t>=D.settings.often?' class="r"':''}>${t||''}</td><td>${l||''}</td>`})())}</tbody>
     <tfoot><tr><td></td><td class="n">Sudah hantar</td>${ks.map(k=>`<td>${S.filter(s=>['H','L'].includes(bst(c,k,s))).length}/${n}</td>`).join('')}<td></td><td></td></tr></tfoot></table>
     <p class="nt">H = Hantar &nbsp; L = Lewat &nbsp; K = Tidak lengkap &nbsp; T = Tidak hantar &nbsp; Kosong = belum ditanda &nbsp; * = ada catatan</p>${(()=>{const L=[];ks.forEach(k=>S.forEach(s=>{const t=bnote(c,k,s);if(t)L.push(`<tr><td class="n">${esc(s.name)}</td><td class="n">${esc(k.title)}</td><td>${esc(BST[bst(c,k,s)]||'')}</td><td class="n">${esc(t)}</td></tr>`)}));return L.length?`<h2>Catatan</h2><table><thead><tr><th>Nama murid</th><th>Semakan</th><th>Status</th><th>Catatan</th></tr></thead><tbody>${L.join('')}</tbody></table>`:''})()}`}}
   if(kind==='trend'){const {E,R}=V.trend.all(c);if(!E.length)return null;
     return{t:'Perbandingan Peperiksaan & ETR',land:E.length>4,b:`<table><thead><tr><th style="width:3em">Bil</th><th>Nama murid</th>${E.map(ex=>`<th>${esc(ex.name)}<br><small>${fmtD(ex.date)}</small></th>`).join('')}<th>Perubahan</th><th>ETR %</th><th>Jurang ETR</th></tr></thead>
-    <tbody>${R.map((r,i)=>`<tr><td>${i+1}</td><td class="n">${esc(r.s.name)}</td>${r.rs.map(x=>`<td>${x?`${x.pct} (${esc(x.grade)})`:'TH'}</td>`).join('')}<td${r.ch!=null&&r.ch<=-10?' class="r"':''}>${r.ch==null?'':(r.ch>0?'+':'')+r.ch}</td><td>${r.etr??''}</td><td${r.gap!=null&&r.gap<0?' class="r"':''}>${r.gap==null?'':r.gap>=0?'Capai (+'+r.gap+')':r.gap}</td></tr>`).join('')}</tbody>
+    <tbody>${R.map((r,i)=>`<tr><td>${i+1}</td><td class="n">${esc(r.s.name)}</td>${r.rs.map(x=>`<td>${x?`${x.pct} (${esc(x.grade)})`:'TH'}</td>`).join('')}<td${r.ch!=null&&r.ch<=-D.settings.drop?' class="r"':''}>${r.ch==null?'':(r.ch>0?'+':'')+r.ch}</td><td>${r.etr??''}</td><td${r.gap!=null&&r.gap<0?' class="r"':''}>${r.gap==null?'':r.gap>=0?'Capai (+'+r.gap+')':r.gap}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td></td><td class="n">Purata kelas</td>${V.trend.foot(c).map(x=>`<td>${x[1]}</td>`).join('')}</tr></tfoot></table>
-    <p class="nt">Nilai dalam kurungan ialah gred. TH = tiada markah. Perubahan dikira antara dua peperiksaan terakhir yang ada markah. Merah: merosot 10 mata atau lebih, atau belum capai ETR.</p>`}}
+    <p class="nt">Nilai dalam kurungan ialah gred. TH = tiada markah. Perubahan dikira antara dua peperiksaan terakhir yang ada markah. Merah: merosot ${D.settings.drop} mata atau lebih, atau belum capai ETR.</p>`}}
   if(kind==='tpbab'){const ch=chaps(c).find(x=>x.id===V.tp.sel(c));if(!ch)return null;const mx=tpMax(c),R=riskOf(c),d=Array(mx).fill(0);S.forEach(s=>{const f=bab(c,s,ch).f;if(f)d[f-1]++});
     return{t:`Rekod TP Bab ${ch.no}: ${ch.title}`,land:ch.acts.length>7,b:`<table><thead><tr><th style="width:3em">Bil</th><th>Nama murid</th>${ch.acts.map(a=>`<th>${esc(a.name)}</th>`).join('')}<th>TP bab</th></tr></thead>
     <tbody>${pRows(c,s=>{const m=D.tp[c.id]?.[s.id]||{},r=bab(c,s,ch);return ch.acts.map(a=>`<td>${m[a.id]??''}</td>`).join('')+`<td${r.f&&r.f<=R?' class="r"':''}><b>${r.f?'TP'+r.f:''}</b>${r.man?'*':''}</td>`})}</tbody></table>
@@ -728,20 +823,29 @@ function report(kind,sid){
     <tbody>${pRows(c,s=>C.map(ch=>{const f=bab(c,s,ch).f;return `<td${f&&f<=R?' class="r"':''}>${f?'TP'+f:''}</td>`}).join('')+(()=>{const a=tpAll(c,s);return `<td><b>${a==null?'':a.toFixed(1)}</b></td>`})())}</tbody></table>
     <h2>Taburan TP mengikut bab</h2><table><thead><tr><th>Bab</th><th>Tajuk</th>${Array.from({length:mx},(_,i)=>`<th>TP${i+1}</th>`).join('')}<th>Purata</th></tr></thead><tbody>${dist.map(x=>`<tr><td>${esc(x.ch.no)}</td><td class="n">${esc(x.ch.title)}</td>${x.d.map(v=>`<td>${v}</td>`).join('')}<td><b>${x.avg}</b></td></tr>`).join('')}</tbody></table>
     <p class="nt">Skala TP1–TP${mx}. TP bab dikira daripada TP aktiviti (${{purata:'purata dibundarkan',terkini:'aktiviti terakhir',tertinggi:'TP tertinggi',mod:'TP paling kerap'}[D.settings.tpMethod]}) atau ditetapkan manual oleh guru.</p>`}}
-  if(kind==='exam'){const ex=V.exam.ex(c);if(!ex)return null;const cells=exCells(ex),hp=ex.secs.some(x=>x.qs.some(q=>q.parts&&q.parts.length)),R=hp?3:2,rs=hp?' rowspan="2"':'';
-    const r1=ex.secs.map(sec=>`<th colspan="${sec.qs.reduce((a,q)=>a+(q.parts?.length||1),0)}">${esc(sec.name)}${sec.rule==='best'?` <small>(${sec.n} terbaik)</small>`:''}</th>`).join('');
-    const r2=ex.secs.map(sec=>sec.qs.map((q,i)=>`<th${q.parts?.length?` colspan="${q.parts.length}"`:rs}>S${i+1}<br><small>/${esc(q.max)}</small></th>`).join('')).join('')+ex.secs.map(sec=>`<th${rs}>${esc(sec.name.split(' (')[0])}<br><small>/${secMax(sec)}</small></th>`).join('');
-    const r3=hp?ex.secs.map(sec=>sec.qs.map(q=>(q.parts||[]).map(p=>`<th>${esc(plab(p.label))}<br><small>/${esc(p.max)}</small></th>`).join('')).join('')).join(''):'';
-    const RW=S.map(s=>{const m=D.marks[c.id]?.[ex.id]?.[s.id]||{};return{s,m,r:exCalc(ex,m)}}),ok=RW.filter(x=>x.r),g=G();
+  if(kind==='exam'){const ex=V.exam.ex(c);if(!ex)return null;const L=exLayout(ex),g=G();
+    const RW=S.map(s=>{const m=mkOf(c,ex,s.id);return{s,m,r:exCalc(ex,m)}}),ok=RW.filter(x=>x.r);
     const gd=g.map(x=>ok.filter(y=>y.r.grade===x.g).length),avg=ok.length?Math.round(ok.reduce((a,x)=>a+x.r.pct,0)/ok.length):null,pass=ok.filter(x=>gIdx(x.r.grade)<g.length-1).length;
-    const qs=V.exam.qstat(c,ex),fs=6+cells.length>26?7.5:cells.length>16?8.5:10;
+    const qs=V.exam.qstat(c,ex),fs=L.cols.length>26?7.5:L.cols.length>16?8.5:10,hasA=(x,sec)=>D.ans[c.id]?.[ex.id]?.[x.s.id]?.[sec.id];
+    const cell=(x,col)=>{if(col.t==='ans'){const i=ex.secs.indexOf(col.sec);return x.r&&hasA(x,col.sec)?`${x.r.secs[i].score}/${secMax(col.sec)}`:''}return x.m[col.id]??''};
+    const fcell=col=>{if(col.t==='ans'){const i=ex.secs.indexOf(col.sec),v=ok.filter(x=>hasA(x,col.sec));return v.length?Math.round(v.reduce((a,x)=>a+x.r.secs[i].score,0)/v.length/(secMax(col.sec)||1)*100):''}const x=qs.find(y=>y.id===col.id);return x&&x.p!=null?Math.round(x.p):''};
     return{t:`${ex.name}`,land:true,b:`<p style="margin:0">Tarikh: ${fmtD(ex.date)} ${ex.date?ex.date.slice(0,4):''} &nbsp;·&nbsp; Markah penuh: ${ex.secs.map(secMax).reduce(sum,0)} &nbsp;·&nbsp; Kiraan: ${ex.method==='wajaran'?'wajaran bahagian ('+ex.secs.map(x=>`${esc(x.name)} ${esc(x.weight)}%`).join(', ')+')':'jumlah markah ÷ markah penuh × 100'}</p>
-    <table style="font-size:${fs}pt"><thead><tr><th rowspan="${R}">Bil</th><th rowspan="${R}">Nama murid</th>${r1}<th colspan="${ex.secs.length}">Jumlah bahagian</th><th rowspan="${R}">Jumlah</th><th rowspan="${R}">%</th><th rowspan="${R}">Gred</th></tr><tr>${r2}</tr>${hp?`<tr>${r3}</tr>`:''}</thead>
-    <tbody>${RW.map((x,i)=>`<tr><td>${i+1}</td><td class="n">${esc(x.s.name)}</td>${cells.map(cl=>`<td>${x.m[cl.id]??''}</td>`).join('')}${ex.secs.map((sec,j)=>`<td>${x.r?x.r.secs[j].score:''}</td>`).join('')}<td><b>${x.r?x.r.total:''}</b></td><td><b>${x.r?x.r.pct+(x.r.done?'':'*'):''}</b></td><td${x.r&&gIdx(x.r.grade)===g.length-1?' class="r"':''}><b>${x.r?esc(x.r.grade):'TH'}</b></td></tr>`).join('')}</tbody>
-    <tfoot><tr><td></td><td class="n">Purata (% markah)</td>${qs.map(x=>`<td${x.p!=null&&x.p<50?' class="r"':''}>${x.p==null?'':Math.round(x.p)}</td>`).join('')}${ex.secs.map((sec,j)=>`<td>${ok.length?Math.round(ok.reduce((a,x)=>a+x.r.secs[j].score,0)/ok.length/(secMax(sec)||1)*100):''}</td>`).join('')}<td></td><td>${avg??''}</td><td></td></tr></tfoot></table>
+    <table style="font-size:${fs}pt"><thead><tr><th rowspan="${L.R}">Bil</th><th rowspan="${L.R}">Nama murid</th>${L.r1}<th colspan="${ex.secs.length}">Jumlah bahagian</th><th rowspan="${L.R}">Jumlah</th><th rowspan="${L.R}">%</th><th rowspan="${L.R}">Gred</th></tr><tr>${L.r2}</tr>${L.hp?`<tr>${L.r3}</tr>`:''}</thead>
+    <tbody>${RW.map((x,i)=>`<tr><td>${i+1}</td><td class="n">${esc(x.s.name)}</td>${L.cols.map(col=>`<td>${cell(x,col)}</td>`).join('')}${ex.secs.map((sec,j)=>`<td>${x.r?x.r.secs[j].score:''}</td>`).join('')}<td><b>${x.r?x.r.total:''}</b></td><td><b>${x.r?x.r.pct+(x.r.done?'':'*'):''}</b></td><td${x.r&&gIdx(x.r.grade)===g.length-1?' class="r"':''}><b>${x.r?esc(x.r.grade):'TH'}</b></td></tr>`).join('')}</tbody>
+    <tfoot><tr><td></td><td class="n">Purata (% markah)</td>${L.cols.map(col=>{const v=fcell(col);return `<td${v!==''&&v<D.settings.low?' class="r"':''}>${v}</td>`}).join('')}${ex.secs.map((sec,j)=>`<td>${ok.length?Math.round(ok.reduce((a,x)=>a+x.r.secs[j].score,0)/ok.length/(secMax(sec)||1)*100):''}</td>`).join('')}<td></td><td>${avg??''}</td><td></td></tr></tfoot></table>
     <h2>Analisis gred</h2>${distT(g.map(x=>x.g),gd,ok.length)}
     <p class="nt">Murid ambil: ${ok.length}/${n} &nbsp;·&nbsp; Purata: ${avg??'—'}% &nbsp;·&nbsp; Lulus: ${pass} (${ok.length?Math.round(pass/ok.length*100):0}%) &nbsp;·&nbsp; GPMP: ${ok.length?(ok.reduce((a,x)=>a+gIdx(x.r.grade),0)/ok.length).toFixed(2):'—'}</p>
-    <p class="nt">* markah belum lengkap. TH = tiada markah. Baris purata menunjukkan peratus purata markah bagi setiap soalan; merah jika di bawah 50%.</p>`}}
+    <p class="nt">* markah belum lengkap. TH = tiada markah. Bahagian objektif dicetak sebagai skor. Baris purata menunjukkan peratus purata markah bagi setiap soalan; merah jika di bawah ${D.settings.low}%.</p>`}}
+  if(kind==='item'){const ex=V.exam.ex(c);if(!ex)return null;const st=itemStats(c,ex);if(st.n<2)return null;const C=chaps(c);
+    const bt=t=>{const ch=C.find(x=>String(x.no)===String(t));return `Bab ${esc(t)}${ch?': '+esc(ch.title):''}`};
+    const rows=st.items.map((it,i)=>{const r=it.act==='Semak / buang'?' class="r"':'';return `<tr><td>${i+1}</td><td class="n">${esc(it.sec.name.split(' (')[0])} ${esc(it.lab)}</td><td>${esc(it.bab||'')}</td><td>${esc(it.aras||'')}</td><td>${it.max}</td><td>${it.n}</td><td>${f2(it.p)}</td><td>${it.pc}</td><td>${f2(it.D)}</td><td${r}>${it.dc}</td><td${r}><b>${it.act}</b></td></tr>`}).join('');
+    const objT=ex.secs.filter(x=>x.kind==='obj').map(sec=>{const its=st.items.filter(it=>it.sec===sec&&it.opt);if(!its.length)return '';const Ls=its[0].opt.L;
+      return `<h2>Analisis pilihan jawapan: ${esc(sec.name)}</h2><table style="font-size:8.5pt"><thead><tr><th>Item</th><th>Skema</th>${Ls.map(l=>`<th>${l}<br><small>atas / bawah / semua</small></th>`).join('')}<th>Kosong</th><th>Catatan</th></tr></thead><tbody>${its.map(it=>`<tr><td>${esc(it.lab)}</td><td><b>${esc(it.opt.key||'')}</b></td>${Ls.map(l=>`<td${l===it.opt.key?' style="font-weight:bold;background:#e6ecf8"':''}>${it.opt.U[l]} / ${it.opt.Lw[l]} / ${it.opt.all[l]}</td>`).join('')}<td>${it.opt.all['-']}</td><td class="n">${esc(distNote(it))}</td></tr>`).join('')}</tbody></table>`}).join('');
+    const tg=(k,lab,f)=>{const R=tagGroups(st,k);return R.length?`<h2>Prestasi mengikut ${lab}</h2><table style="width:auto;min-width:50%"><thead><tr><th>${lab[0].toUpperCase()+lab.slice(1)}</th><th>Bilangan item</th><th>Purata pencapaian</th></tr></thead><tbody>${R.map(r=>`<tr><td class="n">${f(r.t)}</td><td>${r.n}</td><td${r.p<D.settings.low?' class="r"':''}>${r.p}%</td></tr>`).join('')}</tbody></table>`:''};
+    return{t:`Analisis Item: ${ex.name}`,land:true,b:`<p style="margin:0">Tarikh: ${fmtD(ex.date)} ${ex.date?ex.date.slice(0,4):''} &nbsp;·&nbsp; Murid dianalisis: ${st.n} &nbsp;·&nbsp; Kumpulan atas dan bawah: ${st.g} murid setiap satu (${D.settings.igrp}%)</p>
+    <table style="font-size:9pt"><thead><tr><th>Bil</th><th>Item</th><th>Bab</th><th>Aras</th><th>Markah</th><th>Dijawab</th><th>p</th><th>Kesukaran</th><th>D</th><th>Diskriminasi</th><th>Tindakan</th></tr></thead><tbody>${rows}</tbody></table>
+    ${tg('bab','bab',bt)}${tg('aras','aras',t=>esc(t))}${objT}
+    <h2>Panduan tafsiran</h2><p class="nt">${guide()}</p>`}}
   return null;
 }
 async function doPrint(kind,sid){
@@ -788,15 +892,21 @@ ov.addEventListener('click',async e=>{
   if(a==='delac'){MD.d[+b.dataset.i].acts.splice(+b.dataset.j,1);return drawChap()}
   if(a==='savech'){const d=MD.d.map(ch=>({...ch,no:Number(ch.no)||0,title:ch.title.trim(),acts:ch.acts.map(x=>({...x,name:x.name.trim()})).filter(x=>x.name)}));
     if(d.some(ch=>!ch.title))return toast('Setiap bab perlu tajuk');snap();D.chap[MD.sub]=d;save();close();render();return toast('Bab disimpan')}
-  if(a==='addsec'){MD.d.secs.push({id:uid(),name:'Bahagian '+String.fromCharCode(65+MD.d.secs.length),count:5,each:2,custom:'',rule:'all',n:3,weight:0,qids:[],sub:false,parts:[],pids:[]});return drawEx()}
+  if(a==='addsec'){MD.d.secs.push({id:uid(),name:'Bahagian '+String.fromCharCode(65+MD.d.secs.length),count:5,each:2,custom:'',rule:'all',n:3,weight:0,qids:[],sub:false,parts:[],pids:[],kind:'sub',opts:4,key:'',tb:'',ta:''});return drawEx()}
   if(a==='delsec'){if(MD.d.secs.length<2)return toast('Perlu sekurang-kurangnya satu bahagian');MD.d.secs.splice(+b.dataset.i,1);return drawEx()}
   if(a==='saveex'){const d=MD.d;if(!d.name.trim())return toast('Isi nama peperiksaan');
-    const secs=[];for(const s of d.secs){const m=dMax(s),nm=s.name||'bahagian';if(!m.length)return toast(`Semak bilangan soalan bagi ${nm}`);
+    const secs=[];for(const s of d.secs){const nm=s.name||'bahagian';
+      if(s.kind==='obj'){const cnt=parseInt(s.count)||0,each=Number(s.each)||1,k=cleanKey(s.key),L='ABCDE'.slice(0,+s.opts||4);if(cnt<1)return toast(`Semak bilangan soalan ${nm}`);
+        if(k.length!==cnt||k.split('').some(ch=>!L.includes(ch)))return toast(`Skema jawapan ${nm} mesti ${cnt} huruf A–${L.slice(-1)} (sekarang ${k.length})`);
+        const tb=parseTag(s.tb,cnt),ta=parseTag(s.ta,cnt);if(!tb||!ta)return toast(`Semak format tag ${nm}, contoh: 1-5:1, 6-10:2`);
+        secs.push({id:s.id,name:s.name.trim()||'Bahagian',kind:'obj',opts:+s.opts||4,key:k,tb:s.tb||'',ta:s.ta||'',rule:'all',n:1,weight:Number(s.weight)||0,qs:Array.from({length:cnt},(_,q)=>({id:s.qids[q]||uid(),max:each,bab:tb[q]||'',aras:(ta[q]||'').toUpperCase()}))});continue}
+      const m=dMax(s);if(!m.length)return toast(`Semak bilangan soalan bagi ${nm}`);
       const qs=[];for(let k=0;k<m.length;k++){const p=s.sub?parseParts(s.parts[k]):[];if(p===null)return toast(`Semak anak soalan ${nm} S${k+1}, contoh: a 2, b 3`);
         if(p.length)qs.push({id:s.qids[k]||uid(),max:p.reduce((a,x)=>a+x.max,0),parts:p.map((x,j)=>({id:s.pids[k]?.[j]||uid(),label:x.label,max:x.max}))});
         else{if(!(m[k]>0))return toast(`Semak markah soalan ${nm} S${k+1}`);qs.push({id:s.qids[k]||uid(),max:m[k]})}}
       const n=parseInt(s.n)||1;if(s.rule==='best'&&(n<1||n>qs.length))return toast(`n terbaik bagi ${nm} mesti 1 hingga ${qs.length}`);
-      secs.push({id:s.id,name:s.name.trim()||'Bahagian',rule:s.rule,n,weight:Number(s.weight)||0,qs})}
+      const tb=parseTag(s.tb,qs.length),ta=parseTag(s.ta,qs.length);if(!tb||!ta)return toast(`Semak format tag ${nm}, contoh: 1-5:1, 6-10:2`);qs.forEach((q,k)=>{q.bab=tb[k]||'';q.aras=(ta[k]||'').toUpperCase()});
+      secs.push({id:s.id,name:s.name.trim()||'Bahagian',kind:'sub',tb:s.tb||'',ta:s.ta||'',rule:s.rule,n,weight:Number(s.weight)||0,qs})}
     snap();const L=D.exams[MD.sub]=D.exams[MD.sub]||[],ex={id:d.id||uid(),name:d.name.trim(),date:d.date,method:d.method,secs};
     const i=L.findIndex(x=>x.id===ex.id);if(i>-1)L[i]=ex;else L.push(ex);D.ui.ex[MD.sub]=ex.id;save();close();render();return toast('Peperiksaan disimpan')}
   if(a==='parsep'){const t=$('#ip').value.replace(/\r/g,'').split('\n').filter(l=>l.trim()).map(l=>l.split('\t'));return preview(parseRows(t))}
@@ -809,7 +919,17 @@ ov.addEventListener('click',async e=>{
   if(a==='dlbk')return saveFile(`sandaran-rekod-guru-${today()}.json`,JSON.stringify(D));
   if(a==='restore'){try{const d=JSON.parse($('#rj').value);if(!d||!Array.isArray(d.classes))throw 0;snap();D=fix(d);if(!cls())D.cur=D.classes[0]?.id||null;else D.cur=cls().id;save();close();render();toast('Data dipulihkan')}catch(_){toast('Sandaran tidak sah')}return}
   if(a==='saveset'){const g=$('#gd').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\S+)\s+([\d.]+)$/);return m?{g:m[1],min:Number(m[2])}:null});
-    if(!g.length||g.some(x=>!x))return toast('Format gred: “A+ 90”, satu setiap baris');snap();const ln=id=>$(id).value.split('\n').map(x=>x.trim());D.settings={...D.settings,risk4:Number($('#rs4').value),desc6:ln('#d6').slice(0,6),desc4:ln('#d4').slice(0,4),school:$('#sch').value.trim(),teacher:$('#tch').value.trim(),tpMethod:$('#mt').value,risk:Number($('#rs').value),grades:g};save();close();render();return toast('Tetapan disimpan')}
+    if(!g.length||g.some(x=>!x))return toast('Format gred: “A+ 90”, satu setiap baris');
+    const nv=id=>Number($(id).value),V2={often:nv('#st-often'),low:nv('#st-low'),igrp:nv('#st-grp'),pLo:nv('#st-plo'),pHi:nv('#st-phi'),dLo:nv('#st-dlo'),dMid:nv('#st-dmid'),dHi:nv('#st-dhi'),drop:nv('#st-drop'),etrAdd:nv('#st-etr')};
+    if(Object.values(V2).some(v=>!isFinite(v)))return toast('Semak semua nilai nombor');
+    if(V2.often<1)return toast('“Kerap tidak hantar” mesti sekurang-kurangnya 1');
+    if(!(V2.igrp>=10&&V2.igrp<=50))return toast('Kumpulan atas & bawah mesti 10–50%');
+    if(!(V2.pLo>=0&&V2.pLo<V2.pHi&&V2.pHi<=1))return toast('Had p mesti 0 ≤ sukar < mudah ≤ 1');
+    if(!(V2.dLo<V2.dMid&&V2.dMid<V2.dHi))return toast('Had D mesti lemah < baik < sangat baik');
+    if(!(V2.low>0&&V2.low<=100)||!(V2.drop>0)||V2.etrAdd<0)return toast('Semak had soalan lemah, perubahan dan ETR');
+    snap();const ln=id=>$(id).value.split('\n').map(x=>x.trim());
+    D.settings={...D.settings,...V2,presets:ln('#st-pre').filter(Boolean).slice(0,12),risk4:Number($('#rs4').value),desc6:ln('#d6').slice(0,6),desc4:ln('#d4').slice(0,4),school:$('#sch').value.trim(),teacher:$('#tch').value.trim(),tpMethod:$('#mt').value,risk:Number($('#rs').value),grades:g};save();close();render();return toast('Tetapan disimpan')}
+  if(a==='setdef')return ask('Semua tetapan kecuali nama sekolah, nama guru dan huraian TP akan dikembalikan kepada nilai lalai.',()=>{snap();const S=D.settings;D.settings={...JSON.parse(JSON.stringify(DEF)),school:S.school,teacher:S.teacher,desc6:S.desc6,desc4:S.desc4};save();render();toast('Nilai lalai dikembalikan')},'Ya, kembalikan')
   if(a==='wipe')return ask('Semua kelas, murid, rekod dan tetapan dalam pelayar ini akan dipadam. Buat sandaran dahulu jika perlu.',()=>{snap();D=fix({classes:[],cur:null});save();render();toast('Semua data dipadam. Tekan Buat asal untuk batalkan.')});
 });
 ov.addEventListener('input',e=>{
@@ -817,12 +937,12 @@ ov.addEventListener('input',e=>{
   if(MD.k==='chap'&&t.dataset.ci!=null){const ch=MD.d[+t.dataset.ci];if(t.dataset.ai!=null)ch.acts[+t.dataset.ai].name=t.value;else ch[t.dataset.f]=t.value}
   if(MD.k==='ex'){if(t.dataset.e){MD.d[t.dataset.e]=t.value;if(t.dataset.e==='method')return drawEx()}
     if(t.dataset.pk!=null){const sc=MD.d.secs[+t.dataset.si];sc.parts[+t.dataset.pk]=t.value;const q=dQs(sc)[+t.dataset.pk],sp=$(`#pt-${t.dataset.si}-${t.dataset.pk}`);if(sp&&q)sp.textContent=q.p===null?'Semak':'/'+q.max}
-    else if(t.dataset.si!=null){MD.d.secs[+t.dataset.si][t.dataset.f]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.f==='rule'||t.dataset.f==='sub')return drawEx()}
+    else if(t.dataset.si!=null){const sc=MD.d.secs[+t.dataset.si];sc[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;if(['rule','sub','kind'].includes(t.dataset.f))return drawEx();const kc=$('#kc-'+t.dataset.si);if(kc&&sc.kind==='obj')kc.textContent=keyMsg(sc);const tg=$('#tg-'+t.dataset.si);if(tg)tg.textContent=tagMsg(sc)}
     const s=$('#exsum');if(s)s.innerHTML=exSum()}
 });
 ov.addEventListener('change',e=>{
   const t=e.target;
-  if(MD&&MD.k==='ex'&&(t.dataset.e==='method'||t.dataset.f==='rule'||t.dataset.f==='sub')){if(t.dataset.e)MD.d.method=t.value;else if(t.dataset.f==='sub')MD.d.secs[+t.dataset.si].sub=t.checked;else MD.d.secs[+t.dataset.si].rule=t.value;return drawEx()}
+  if(MD&&MD.k==='ex'&&(t.dataset.e==='method'||['rule','sub','kind'].includes(t.dataset.f))){if(t.dataset.e)MD.d.method=t.value;else MD.d.secs[+t.dataset.si][t.dataset.f]=t.type==='checkbox'?t.checked:t.value;return drawEx()}
   if(MD&&MD.k==='ex'&&t.dataset.si!=null&&MD.d.secs[+t.dataset.si].sub&&['count','custom'].includes(t.dataset.f))return drawEx();
   if(t.id==='rf'&&t.files[0]){const r=new FileReader();r.onload=()=>{$('#rj').value=r.result;toast('Fail dibaca. Tekan Pulihkan.')};r.readAsText(t.files[0])}
   if(t.id==='if'&&t.files[0]){const f=t.files[0],r=new FileReader();
@@ -847,10 +967,11 @@ document.addEventListener('click',e=>{
   if(q('[data-notemode]')){NOTEMODE=!NOTEMODE;render();return toast(NOTEMODE?'Mod catatan hidup: klik petak untuk tulis catatan':'Mod catatan dimatikan')}
   if(x=q('[data-prof]'))return profileModal(c.id,x.dataset.prof);
   if(x=q('[data-tpsel]')){D.ui.tp[sk(c)]=x.dataset.tpsel;save();return render()}
+  if(x=q('[data-exmode]')){D.ui.exm[sk(c)]=x.dataset.exmode;save();return render()}
   if(x=q('[data-exsel]')){D.ui.ex[sk(c)]=x.dataset.exsel;save();return render()}
   if(q('[data-chapm]'))return chapModal();
   if(x=q('[data-exm]'))return examModal(x.dataset.exm||null);
-  if(x=q('[data-delex]')){const ex=V.exam.ex(c);return ask(`Peperiksaan <b>${esc(ex.name)}</b> dan markahnya bagi semua kelas ${esc(sk(c))} akan dipadam.`,()=>{snap();D.exams[sk(c)]=(D.exams[sk(c)]||[]).filter(y=>y.id!==ex.id);D.classes.forEach(k=>{if(D.marks[k.id])delete D.marks[k.id][ex.id]});save();render()})}
+  if(x=q('[data-delex]')){const ex=V.exam.ex(c);return ask(`Peperiksaan <b>${esc(ex.name)}</b> dan markahnya bagi semua kelas ${esc(sk(c))} akan dipadam.`,()=>{snap();D.exams[sk(c)]=(D.exams[sk(c)]||[]).filter(y=>y.id!==ex.id);D.classes.forEach(k=>{if(D.marks[k.id])delete D.marks[k.id][ex.id];if(D.ans[k.id])delete D.ans[k.id][ex.id]});save();render()})}
   if(x=q('[data-dela]')){const id=x.dataset.dela,ch=chaps(c).find(y=>y.acts.some(a=>a.id===id)),ac=ch.acts.find(a=>a.id===id);return ask(`Aktiviti <b>${esc(ac.name)}</b> dan TP yang diisi akan dipadam bagi semua kelas ${esc(sk(c))}.`,()=>{snap();ch.acts=ch.acts.filter(a=>a.id!==id);D.chap[sk(c)]=D.chap[sk(c)].map(y=>y.id===ch.id?ch:y);save();render()})}
   if(x=q('[data-delk]')){const k=books(c).find(y=>y.id===x.dataset.delk);return ask(`Semakan <b>${esc(k.title)}</b> akan dipadam.`,()=>{snap();D.books[c.id]=D.books[c.id].filter(y=>y.id!==k.id);if(D.bookSt[c.id])delete D.bookSt[c.id][k.id];save();render()})}
   if(x=q('[data-allh]')){snap();const m=nest(D.bookSt,c.id,x.dataset.allh);c.students.forEach(s=>{if(!m[s.id])m[s.id]='H'});save();render();return toast('Petak kosong ditanda Hantar')}
@@ -878,8 +999,8 @@ G0.addEventListener('contextmenu',e=>{const b=e.target.closest('button.bs');if(b
 G0.addEventListener('input',e=>{if(e.target.matches('input[data-g]'))paint(e.target)});
 G0.addEventListener('change',e=>{
   const el=e.target,c=cls();
-  if(el.matches('input[data-g]')){const v=el.value.trim().replace(',','.');if(v===cur(el))return;
-    if(!paint(el))return toast({tp:`TP mesti nombor bulat 1 hingga ${tpMax(c)}`,etr:'ETR mesti 0 hingga 100',ex:'Markah melebihi markah penuh soalan'}[el.dataset.g]);
+  if(el.matches('input[data-g]')){const v=el.dataset.g==='ans'?normAns(el.value):el.value.trim().replace(',','.');if(v===cur(el))return;
+    if(!paint(el))return toast({tp:`TP mesti nombor bulat 1 hingga ${tpMax(c)}`,etr:'ETR mesti 0 hingga 100',ans:'Jawapan: huruf pilihan sahaja (cth. ABCDA), - untuk tidak jawab',ex:'Markah melebihi markah penuh soalan'}[el.dataset.g]);
     snap();setCell(el,v);save();return upd(el.dataset.s)}
   if(el.matches('[data-fin]')){snap();const m=nest(D.tpFinal,c.id,el.dataset.fin);if(el.value)m[el.dataset.ch]=Number(el.value);else delete m[el.dataset.ch];save();return upd(el.dataset.fin)}
   if(el.matches('[data-nm]')){const s=c.students.find(y=>y.id===el.dataset.nm),v=el.value.trim();if(!v){el.value=s.name;return toast('Nama tidak boleh kosong')}snap();s.name=v;save();return toast('Nama dikemas kini')}
@@ -898,7 +1019,7 @@ document.addEventListener('submit',e=>{
   if(f.id==='fk'){const t=$('#kt').value.trim();if(!t)return;snap();(D.books[c.id]=D.books[c.id]||[]).push({id:uid(),title:t,date:$('#kd').value||today()});save();render();return toast('Semakan ditambah')}
   if(f.id==='fac'){const n=$('#acn').value.trim(),ch=(D.chap[sk(c)]||[]).find(y=>y.id===V.tp.sel(c));if(!n||!ch)return;snap();ch.acts.push({id:uid(),name:n});save();render();$('#acn')?.focus();return toast('Aktiviti ditambah')}
   if(f.id==='fetr'){const ex=exams(c).find(x=>x.id===$('#eb').value),add=Number($('#ea').value)||0,ow=$('#eo').checked;if(!ex)return;snap();let n=0;const m=nest(D.etr,c.id);
-    c.students.forEach(s=>{const r=exCalc(ex,D.marks[c.id]?.[ex.id]?.[s.id]);if(!r||(m[s.id]!=null&&!ow))return;m[s.id]=Math.min(100,Math.round(r.pct+add));n++});save();render();return toast(`ETR diisi bagi ${n} murid`)}
+    c.students.forEach(s=>{const r=exCalc(ex,mkOf(c,ex,s.id));if(!r||(m[s.id]!=null&&!ow))return;m[s.id]=Math.min(100,Math.round(r.pct+add));n++});save();render();return toast(`ETR diisi bagi ${n} murid`)}
   if(f.id==='fs'){const n=$('#sn').value.trim();if(!n)return;snap();c.students.push({id:uid(),name:n,sex:$('#sx').value});save();render();$('#sn')?.focus();return toast('Murid ditambah')}
 });
 $('#undo').addEventListener('click',()=>{if(!undo.length)return;D=JSON.parse(undo.pop());$('#undo').disabled=!undo.length;save();render();toast('Perubahan terakhir dibatalkan')});
