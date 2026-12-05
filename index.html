@@ -103,7 +103,12 @@ h1{font-size:clamp(30px,4.6vw,46px);font-weight:800;text-wrap:balance}
 .shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 body.locked>*:not(#lock):not(#toast){visibility:hidden}
-.ro [data-ximp]{display:none!important}
+.ro [data-ximp],.ro [data-notice]{display:none!important}
+.nl{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.nl label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:0;padding:8px 12px;border-bottom:1px solid var(--rule);font-weight:500;cursor:pointer}
+.nl label:last-child{border-bottom:0}
+.nl input{width:20px;height:20px}
+.nl .m{color:var(--mut);font-size:13px;text-align:right}
 td.c input.ans{width:min(26em,62vw);text-align:left;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
 .pl{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
 .pl-g{background:color-mix(in srgb,var(--t5) 18%,transparent);color:var(--blue)}
@@ -272,7 +277,7 @@ const DESC=['Tahu','Tahu & faham','Boleh buat','Beradab','Terpuji','Mithali'];
 const MO=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
 const BST={H:'Hantar',L:'Lewat',K:'Tidak lengkap',T:'Tidak hantar'};
 const CYC=['','H','L','K','T'];
-const DEF={tpMethod:'purata',risk:2,risk4:2,igrp:27,pLo:.3,pHi:.8,dLo:.2,dMid:.3,dHi:.4,low:50,drop:10,etrAdd:10,often:2,presets:['MC','Buku hilang','Buku tertinggal','Tidak hadir','Aktiviti sekolah'],desc6:[...DESC],desc4:['','','',''],grades:[['A+',90],['A',80],['A-',70],['B+',65],['B',60],['C+',55],['C',50],['D',45],['E',40],['G',0]].map(([g,min])=>({g,min}))};
+const DEF={tpMethod:'purata',risk:2,risk4:2,igrp:27,pLo:.3,pHi:.8,dLo:.2,dMid:.3,dHi:.4,low:50,drop:10,etrAdd:10,noticeText:'Dimaklumkan bahawa anak tuan/puan, {nama} ({kelas}), {status_ayat} {perkara} bagi mata pelajaran {subjek} yang perlu dihantar pada {tarikh}. Mohon kerjasama tuan/puan untuk memastikan tugasan ini disiapkan dan dihantar kepada guru sebelum {tarikh_akhir}, serta menandatangani makluman ini sebagai tanda telah dimaklumkan. Kerjasama tuan/puan amat dihargai.',noticeDays:3,noticeSize:'a5',often:2,presets:['MC','Buku hilang','Buku tertinggal','Tidak hadir','Aktiviti sekolah'],desc6:[...DESC],desc4:['','','',''],grades:[['A+',90],['A',80],['A-',70],['B+',65],['B',60],['C+',55],['C',50],['D',45],['E',40],['G',0]].map(([g,min])=>({g,min}))};
 DEF.scales=[{id:'spm',name:'SPM',grades:JSON.parse(JSON.stringify(DEF.grades))}];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -333,8 +338,8 @@ function sample(){
   return D;
 }
 function fix(d){const os=d.settings||{};d.settings={...JSON.parse(JSON.stringify(DEF)),...os};if(!os.scales&&os.grades)d.settings.scales=[{id:'spm',name:'SPM',grades:os.grades}];d.ui=d.ui||{};d.ui.tp=d.ui.tp||{};d.ui.ex=d.ui.ex||{};
-  for(const k of['books','bookSt','bookNote','chap','tp','tpFinal','exams','marks','etr','ans','target'])d[k]=d[k]||{};d.ui.exm=d.ui.exm||{};d.classes=d.classes||[];d.view=d.view||'buku';d.archive=d.archive||[];d.year=d.year||String(new Date().getFullYear());return d}
-const YK=['classes','books','bookSt','bookNote','chap','tp','tpFinal','exams','marks','etr','ans','target'];
+  for(const k of['books','bookSt','bookNote','bookNotice','chap','tp','tpFinal','exams','marks','etr','ans','target'])d[k]=d[k]||{};d.ui.exm=d.ui.exm||{};d.classes=d.classes||[];d.view=d.view||'buku';d.archive=d.archive||[];d.year=d.year||String(new Date().getFullYear());return d}
+const YK=['classes','books','bookSt','bookNote','bookNotice','chap','tp','tpFinal','exams','marks','etr','ans','target'];
 let store=true,saved=null,RO=null,LIVE=null,NOTEMODE=false;
 function load(){try{const t=localStorage.getItem(KEY);if(t){const d=JSON.parse(t);if(isEnv(d)){ENVPEND=d;return fix({classes:[],cur:null})}if(d&&Array.isArray(d.classes))return fix(d)}}catch(e){store=false}return fix(sample())}
 let D=load();
@@ -358,6 +363,7 @@ const cls=()=>D.classes.find(x=>x.id===D.cur)||D.classes[0];
 const sk=c=>(c.subject||'').trim()||'Tanpa subjek';
 const books=c=>[...(D.books[c.id]||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
 const bst=(c,k,s)=>(D.bookSt[c.id]?.[k.id]?.[s.id])||'';
+const nnote=(c,k,s)=>(D.bookNotice[c.id]?.[k.id]?.[s.id])||'';
 const bnote=(c,k,s)=>(D.bookNote[c.id]?.[k.id]?.[s.id])||'';
 const chaps=c=>[...(D.chap[sk(c)]||[])].sort((a,b)=>a.no-b.no);
 const exams=c=>[...(D.exams[sk(c)]||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
@@ -447,11 +453,11 @@ V.buku={
       <div class="leg"><span style="--c:var(--t5)">Hantar</span><span style="--c:var(--amb)">Lewat</span><span style="--c:var(--t2)">Tidak lengkap</span><span style="--c:var(--red)">Tidak hantar</span><span style="--c:var(--rule)">Belum ditanda</span></div></div>`,
       figs:fig('Kadar hantar',marked?Math.round(ok/marked*100)+'%':'—')+fig('Semakan',ks.length)+fig('Kerap tidak hantar',often,1)};
   },
-  sub:c=>books(c).length?`<div class="chips"><button class="cp tgl" data-notemode aria-pressed="${NOTEMODE}">Mod catatan${NOTEMODE?': hidup':''}</button><span class="sp"></span><button class="btn ghost pr" data-print="buku">Cetak penghantaran buku</button></div>`:'',
+  sub:c=>books(c).length?`<div class="chips"><button class="cp tgl" data-notemode aria-pressed="${NOTEMODE}">Mod catatan${NOTEMODE?': hidup':''}</button><span class="sp"></span><button class="btn ghost pr" data-notice>Notis ibu bapa (A5)</button><button class="btn ghost pr" data-print="buku">Cetak penghantaran buku</button></div>`:'',
   grid(c){
     const ks=books(c);if(!ks.length)return '<p class="empty">Tiada semakan lagi.</p>';
     return `<table><thead><tr><th class="no">Bil</th><th class="nm">Nama murid</th>${ks.map(k=>`<th class="as"><div class="an">${esc(k.title)}</div><div class="am">${fmtD(k.date)}</div><button class="lk" data-allh="${esc(k.id)}">Semua hantar</button><button class="x" data-delk="${esc(k.id)}" aria-label="Padam ${esc(k.title)}">×</button></th>`).join('')}<th class="num">Tidak hantar</th><th class="num">Lewat / tak lengkap</th></tr></thead>
-    <tbody>${rowsOf(c,(s,i)=>ks.map((k,j)=>{const v=bst(c,k,s),nt=bnote(c,k,s);return `<td class="cen"><button class="bs s${v}${nt?' nt':''}"${nt?` title="${esc(nt)}"`:''} id="k-${esc(s.id)}-${esc(k.id)}" data-bk="${esc(k.id)}" data-s="${esc(s.id)}" data-r="${i}" data-c="${j}" aria-label="${esc(s.name)}, ${esc(k.title)}: ${BST[v]||'belum ditanda'}${nt?'. Catatan: '+esc(nt):''}">${v||'·'}</button></td>`}).join('')+cmp(this.row(c,s)))}</tbody>
+    <tbody>${rowsOf(c,(s,i)=>ks.map((k,j)=>{const v=bst(c,k,s),nt=bnote(c,k,s);return `<td class="cen"><button class="bs s${v}${nt?' nt':''}"${nt?` title="${esc(nt)}"`:''} id="k-${esc(s.id)}-${esc(k.id)}" data-bk="${esc(k.id)}" data-s="${esc(s.id)}" data-r="${i}" data-c="${j}" aria-label="${esc(s.name)}, ${esc(k.title)}: ${BST[v]||'belum ditanda'}${nt?'. Catatan: '+esc(nt):''}${nnote(c,k,s)?'. Notis dicetak '+fmtD(nnote(c,k,s)):''}">${v||'·'}</button></td>`}).join('')+cmp(this.row(c,s)))}</tbody>
     <tfoot><tr><td></td><td class="nm">Sudah hantar</td>${cmp(this.foot(c))}<td></td><td></td></tr></tfoot></table>`;
   },
   row(c,s){const ks=books(c),t=ks.filter(k=>bst(c,k,s)==='T').length,l=ks.filter(k=>['L','K'].includes(bst(c,k,s))).length;return[['t',t||'—',t>=D.settings.often?'num lo':'num'],['l',l||'—']]},
@@ -461,7 +467,7 @@ V.buku={
     const ks=books(c),last=ks[ks.length-1];
     let out='';
     if(last){const miss=c.students.filter(s=>['','T'].includes(bst(c,last,s))),inc=c.students.filter(s=>bst(c,last,s)==='K');
-      out=`<div class="pan"><h2>Belum hantar</h2><p class="hint" style="margin:0 0 6px">${esc(last.title)} · ${fmtD(last.date)}</p><ul class="lst">${miss.length?miss.map(s=>`<li><span>${esc(s.name)}</span><span class="m">${bnote(c,last,s)?esc(bnote(c,last,s)):bst(c,last,s)==='T'?'Tidak hantar':'Belum ditanda'}</span></li>`).join(''):'<li class="e">Semua sudah hantar.</li>'}${inc.map(s=>`<li><span>${esc(s.name)}</span><span class="m">Tidak lengkap</span></li>`).join('')}</ul>${miss.length+inc.length?'<button class="btn ghost w" data-wa>Salin senarai untuk WhatsApp</button>':''}</div>`}
+      out=`<div class="pan"><h2>Belum hantar</h2><p class="hint" style="margin:0 0 6px">${esc(last.title)} · ${fmtD(last.date)}</p><ul class="lst">${miss.length?miss.map(s=>`<li><span>${esc(s.name)}</span><span class="m">${bnote(c,last,s)?esc(bnote(c,last,s)):bst(c,last,s)==='T'?'Tidak hantar':'Belum ditanda'}${nnote(c,last,s)?' · notis ✓':''}</span></li>`).join(''):'<li class="e">Semua sudah hantar.</li>'}${inc.map(s=>`<li><span>${esc(s.name)}</span><span class="m">Tidak lengkap${nnote(c,last,s)?' · notis ✓':''}</span></li>`).join('')}</ul>${miss.length+inc.length?'<button class="btn ghost w" data-wa>Salin senarai untuk WhatsApp</button><button class="btn ghost w" data-notice>Cetak notis ibu bapa (A5)</button>':''}</div>`}
     const often=c.students.map(s=>({s,t:ks.filter(k=>bst(c,k,s)==='T').length})).filter(x=>x.t>=D.settings.often).sort((a,b)=>b.t-a.t);
     return `<form class="pan" id="fk"><h2>Tambah semakan</h2><label for="kt">Perkara disemak</label><input type="text" id="kt" placeholder="cth. Buku latihan Bab 4" required><label for="kd">Tarikh</label><input type="date" id="kd" value="${today()}"><button class="btn w" type="submit">Tambah lajur</button></form>${out}
     <div class="pan"><h2>Kerap tidak hantar</h2><ul class="lst">${often.length?often.map(x=>`<li><span>${esc(x.s.name)}</span><span class="m">${x.t} kali</span></li>`).join(''):`<li class="e">Tiada murid tidak hantar ${D.settings.often} kali atau lebih.</li>`}</ul></div>${(()=>{const L=[];[...ks].reverse().forEach(k=>c.students.forEach(s=>{const t=bnote(c,k,s);if(t)L.push(`<li><span>${esc(s.name)}<br><span class="am">${esc(k.title)}</span></span><span class="m">${esc(t)}</span></li>`)}));return L.length?`<div class="pan"><h2>Catatan</h2><ul class="lst">${L.slice(0,10).join('')}</ul>${L.length>10?`<p class="hint">${L.length-10} catatan lagi dalam cetakan.</p>`:''}</div>`:''})()}`;
@@ -764,6 +770,9 @@ function setModal(){const S=D.settings,num=(id,lab,v,st,mn,mx,h)=>`<div><label f
   <div class="two"><div><label for="sch">Nama sekolah (untuk cetakan)</label><input type="text" id="sch" value="${esc(S.school||'')}"></div><div><label for="tch">Nama guru</label><input type="text" id="tch" value="${esc(S.teacher||'')}"></div></div>
   <h3>Penghantaran buku</h3>
   <div class="two">${num('st-often','“Kerap tidak hantar” jika tidak hantar sekurang-kurangnya (kali)',S.often,1,1,20)}<div><label for="st-pre">Pilihan catatan pantas (satu setiap baris)</label><textarea id="st-pre" rows="5" style="font-family:Inter,sans-serif">${esc((S.presets||[]).join('\n'))}</textarea></div></div>
+  <label for="st-ntx">Teks notis makluman ibu bapa</label><textarea id="st-ntx" rows="5" style="font-family:Inter,sans-serif">${esc(S.noticeText||DEF.noticeText)}</textarea>
+  <p class="hint">Kod yang diganti secara automatik: {nama} {kelas} {subjek} {perkara} {tarikh} {status} {status_ayat} {tarikh_akhir} {catatan} {guru}</p>
+  <div class="two">${num('st-nday','Tarikh akhir lalai notis: hari selepas notis dicetak',S.noticeDays??3,1,0,60)}</div>
   <h3>Tahap penguasaan (TP)</h3>
   <label for="mt">Cara kira TP bab daripada aktiviti</label><select id="mt">${[['purata','Purata TP aktiviti (dibundarkan)'],['terkini','TP aktiviti terakhir'],['tertinggi','TP tertinggi'],['mod','TP paling kerap (mod)']].map(([v,t])=>`<option value="${v}"${S.tpMethod===v?' selected':''}>${t}</option>`).join('')}</select>
   <div class="two"><div><label for="rs">Paras intervensi (skala TP1–TP6)</label><select id="rs">${[1,2,3].map(t=>`<option value="${t}"${S.risk===t?' selected':''}>TP${t}${t>1?' ke bawah':''}</option>`).join('')}</select></div><div><label for="rs4">Paras intervensi (skala TP1–TP4)</label><select id="rs4">${[1,2].map(t=>`<option value="${t}"${(S.risk4??2)===t?' selected':''}>TP${t}${t>1?' ke bawah':''}</option>`).join('')}</select></div></div>
@@ -795,7 +804,7 @@ function noteModal(kid,sid){
   <label>Status</label><div class="rad" role="radiogroup">${['H','L','K','T',''].map(x=>`<label><input type="radio" name="nst" value="${x}"${v===x?' checked':''}> ${x?BST[x]:'Belum ditanda'}</label>`).join('')}</div>
   <label for="ntx">Catatan</label><input type="text" id="ntx" value="${esc(bnote(c,k,s))}" placeholder="cth. MC 2 hari" maxlength="120">
   <div class="row" style="margin-top:8px">${(D.settings.presets||[]).map(t=>`<button class="cp" data-act="ntp" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-  <div class="acts"><button class="btn ghost danger" data-act="ntclr">Kosongkan catatan</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="ntsave">Simpan</button></div>`);
+  ${nnote(c,k,s)?`<p class="hint">Notis ibu bapa dicetak pada ${fmtD(nnote(c,k,s))}.</p>`:''}<div class="acts"><button class="btn ghost danger" data-act="ntclr">Kosongkan catatan</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn ghost" data-act="n1">Simpan &amp; cetak notis</button><button class="btn" data-act="ntsave">Simpan</button></div>`);
   $('#ntx').focus();
 }
 function profBody(c,s){
@@ -854,6 +863,67 @@ function pinModal(){const L=lockCfg();open(`<h2>Kunci PIN</h2><p class="hint">PI
   <p class="hint">${canEnc()?'Data dalam pelayar dan fail sandaran disulitkan; tanpa PIN, data tidak boleh dibaca langsung. <b>Jika PIN dilupakan, data dan sandaran yang disulitkan tidak boleh dibuka oleh sesiapa.</b>':'Pelayar ini tidak menyokong penyulitan.'}</p>
   <p class="hint">Butang <b>Kunci</b> di bahagian atas mengunci serta-merta. Jika PIN dilupakan, data dalam pelayar ini perlu dipadam dan dipulihkan daripada sandaran, jadi pastikan sandaran dibuat secara berkala.</p>
   <div class="acts">${L?'<button class="btn danger" data-act="pinoff">Buang PIN</button>':''}<span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="pinsave">${L?'Simpan':'Tetapkan PIN'}</button></div>`)}
+
+/* ---------- notis ibu bapa ---------- */
+const addDays=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+Number(n||0));const p=v=>String(v).padStart(2,'0');return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`};
+const fmtLong=d=>{if(!d)return '';const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'})};
+function noticeModal(){const c=cls(),ks=books(c);if(!ks.length)return toast('Tiada semakan');if(RO)return;const S=D.settings;
+  MD={k:'notice'};
+  open(`<h2>Notis makluman ibu bapa</h2><p class="hint">Slip ringkas untuk dilekatkan dalam buku murid dan ditandatangani ibu bapa atau penjaga.</p>
+  <label for="nk">Semakan</label><select id="nk">${[...ks].reverse().map((k,i)=>`<option value="${esc(k.id)}"${i===0?' selected':''}>${esc(k.title)} · ${fmtD(k.date)}</option>`).join('')}</select>
+  <label>Status yang disertakan</label><div class="rad">${[['T','Tidak hantar',1],['K','Tidak lengkap',1],['L','Lewat',0],['','Belum ditanda',0]].map(([v,t,on])=>`<label><input type="checkbox" data-nst="${v}"${on?' checked':''}> ${t}</label>`).join('')}</div>
+  <div class="two"><div><label for="ndue">Hantar semula sebelum</label><input type="date" id="ndue" value="${addDays(today(),S.noticeDays||0)}"></div><div><label for="nsz">Saiz cetakan</label><select id="nsz"><option value="a5"${S.noticeSize!=='a4x2'?' selected':''}>Kertas A5 (satu slip setiap helaian)</option><option value="a4x2"${S.noticeSize==='a4x2'?' selected':''}>Kertas A4 (dua slip A5, potong dua)</option></select></div></div>
+  <label class="ck"><input type="checkbox" id="ncnt" checked> Nyatakan jumlah kali tidak hantar / tidak lengkap dalam sesi ini</label>
+  <div class="nl" id="nlist"></div>
+  <p class="hint">Teks notis, nama guru dan bilangan hari tarikh akhir boleh diubah dalam Tetapan → Penghantaran buku.</p>
+  <div class="acts"><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="nprint" id="nbtn">Cetak</button></div>`);noticeList()}
+function noticeList(){const c=cls(),k=books(c).find(x=>x.id===$('#nk').value),want=[...ov.querySelectorAll('[data-nst]')].filter(x=>x.checked).map(x=>x.dataset.nst);
+  const L=c.students.filter(s=>want.includes(bst(c,k,s)));
+  $('#nlist').innerHTML=L.length?L.map(s=>`<label><input type="checkbox" data-ns="${esc(s.id)}" checked><span>${esc(s.name)}${bnote(c,k,s)?`<br><span class="am">${esc(bnote(c,k,s))}</span>`:''}</span><span class="m">${BST[bst(c,k,s)]||'Belum ditanda'}${nnote(c,k,s)?`<br>notis ${fmtD(nnote(c,k,s))}`:''}</span></label>`).join(''):'<p class="empty">Tiada murid dengan status yang dipilih.</p>';
+  noticeCount()}
+function noticeCount(){const n=ov.querySelectorAll('[data-ns]:checked').length,b=$('#nbtn');if(b){b.textContent=n?`Cetak ${n} notis`:'Cetak';b.disabled=!n}}
+function slipHtml(c,k,s,o){const S=D.settings,st=bst(c,k,s),nt=bnote(c,k,s),cnt=books(c).filter(x=>['T','K'].includes(bst(c,x,s))).length;
+  const ayat={T:'tidak menghantar',K:'belum melengkapkan',L:'lewat menghantar','':'belum menghantar',H:'telah menghantar'}[st]||'belum menghantar';
+  const map={nama:s.name,kelas:c.name,subjek:sk(c),perkara:k.title,tarikh:fmtLong(k.date),status:BST[st]||'Belum dihantar',status_ayat:ayat,tarikh_akhir:fmtLong(o.due),catatan:nt,guru:S.teacher||''};
+  const body=esc(S.noticeText||DEF.noticeText).replace(/\{(\w+)\}/g,(m,x)=>x in map?`<b>${esc(map[x])}</b>`:m);
+  return `<section class="slip"><div class="sh"><div>${S.school?`<div class="sc">${esc(S.school)}</div>`:''}<div class="t">MAKLUMAN KEPADA IBU BAPA / PENJAGA</div></div><div class="dt">Tarikh: ${fmtLong(today())}</div></div>
+  <table class="kv"><tr><td>Nama murid</td><td><b>${esc(s.name)}</b></td></tr><tr><td>Kelas / Subjek</td><td>${esc(c.name)} / ${esc(sk(c))}</td></tr><tr><td>Tugasan</td><td>${esc(k.title)} (${fmtLong(k.date)})</td></tr><tr><td>Status</td><td><b>${esc(BST[st]||'Belum dihantar')}</b>${nt?` · ${esc(nt)}`:''}</td></tr>${o.cnt&&cnt>1?`<tr><td>Kekerapan</td><td>${cnt} kali tidak hantar / tidak lengkap dalam sesi ini</td></tr>`:''}<tr><td>Hantar sebelum</td><td><b>${fmtLong(o.due)}</b></td></tr></table>
+  <p class="msg">${body}</p>
+  <div class="gr"><div>Guru mata pelajaran</div><div class="ln"></div><div>${esc(S.teacher||'')}</div></div>
+  <div class="ack"><div class="at">Akuan ibu bapa / penjaga</div><p>Saya telah dimaklumkan tentang perkara di atas dan akan memastikan tugasan ini disiapkan.</p>
+  <div class="f3"><div><div class="ln"></div>Tandatangan</div><div><div class="ln"></div>Nama</div><div><div class="ln"></div>Tarikh</div></div>
+  <div class="cm"><span>Ulasan (jika ada):</span><div class="ln"></div></div></div></section>`}
+function noticeDoc(slips,size){const a5=size!=='a4x2';
+  const pages=a5?slips.map(x=>`<div class="pg">${x}</div>`).join(''):Array.from({length:Math.ceil(slips.length/2)},(_,i)=>`<div class="pg two">${slips[i*2]}<div class="cut">✂ potong di sini</div>${slips[i*2+1]||'<section class="slip blank"></section>'}</div>`).join('');
+  return `<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>Notis ibu bapa</title><style>
+@page{size:${a5?'A5 portrait':'A4 portrait'};margin:${a5?'8mm':'6mm 8mm'}}
+*{box-sizing:border-box}html,body{margin:0}body{font:10pt Arial,Helvetica,sans-serif;color:#000}
+.pg{page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}
+.pg>.slip{height:${a5?'193mm':'auto'}}
+.two{height:284mm;display:grid;grid-template-rows:1fr auto 1fr}
+.slip{border:1.5px solid #000;padding:6mm 7mm;display:flex;flex-direction:column;gap:2.6mm;overflow:hidden}
+.slip.blank{border:0}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;border-bottom:2px solid #000;padding-bottom:2mm}
+.sc{font-size:9.5pt;font-weight:bold}.t{font-size:12pt;font-weight:bold;letter-spacing:.02em}.dt{font-size:9pt;white-space:nowrap}
+.kv{border-collapse:collapse;width:100%;font-size:9.5pt}.kv td{padding:1.1mm 1.5mm;border:1px solid #777;vertical-align:top}.kv td:first-child{width:30%;background:#eee}
+.msg{margin:0;line-height:1.45;text-align:justify}
+.gr{display:grid;grid-template-columns:auto 1fr;column-gap:4mm;font-size:9pt;align-items:end;margin-top:1mm}.gr .ln{grid-row:1/3;grid-column:2;height:10mm}
+.gr>div:last-child{grid-column:1}
+.ln{border-bottom:1px dotted #000;height:9mm}
+.ack{border:1px solid #000;padding:2.5mm 3.5mm;margin-top:auto}.at{font-weight:bold;font-size:10pt}.ack p{margin:1mm 0 0;font-size:9pt}
+.f3{display:grid;grid-template-columns:1.2fr 1.4fr .8fr;gap:4mm;font-size:8.5pt;text-align:center}
+.cm{display:grid;grid-template-columns:auto 1fr;gap:2mm;align-items:end;font-size:8.5pt;margin-top:1mm}.cm .ln{height:6mm}
+.cut{text-align:center;font-size:8pt;border-top:1px dashed #000;margin:3mm 0;padding-top:1mm;color:#333}
+</style></head><body>${pages}</body></html>`}
+async function outDoc(fname,html){fname=fname.replace(/[\\\/:*?"<>|]/g,'-').slice(0,120);
+  if(dl){await saveFile(fname+'.html',html);return setTimeout(()=>toast('Buka fail HTML itu dan tekan Ctrl+P untuk cetak atau simpan PDF'),1500)}
+  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('Cetakan disekat oleh pelayar')}setTimeout(()=>f.remove(),60000)};
+  f.srcdoc=html;document.body.appendChild(f)}
+function printNotice(c,kid,sids,o){const k=books(c).find(x=>x.id===kid);if(!k||!sids.length)return;
+  const slips=sids.map(id=>c.students.find(s=>s.id===id)).filter(Boolean).map(s=>slipHtml(c,k,s,o));
+  if(!RO){const m=nest(D.bookNotice,c.id,k.id);sids.forEach(id=>m[id]=today());D.settings.noticeSize=o.size;save();render()}
+  outDoc(`Notis ibu bapa ${c.name} ${k.title}`,noticeDoc(slips,o.size));toast(`${slips.length} notis disediakan`)}
 
 /* ---------- exports ---------- */
 function xlsxExport(){
@@ -983,11 +1053,13 @@ ov.addEventListener('click',async e=>{
   if(e.target.closest('[data-xtpl]'))return marksTpl(cls());
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,c=cls();
   if(a==='close')return close();
+  if(a==='nprint'){const sids=[...ov.querySelectorAll('[data-ns]:checked')].map(x=>x.dataset.ns),kid=$('#nk').value,o={due:$('#ndue').value||today(),size:$('#nsz').value,cnt:$('#ncnt').checked};close();return printNotice(c,kid,sids,o)}
   if(a==='ntp'){const t=$('#ntx');t.value=b.dataset.t;return t.focus()}
   if(a==='ntclr'){$('#ntx').value='';return}
-  if(a==='ntsave'){const st=(ov.querySelector('input[name=nst]:checked')||{}).value||'',t=$('#ntx').value.trim();snap();
+  if(a==='ntsave'||a==='n1'){const st=(ov.querySelector('input[name=nst]:checked')||{}).value||'',t=$('#ntx').value.trim();snap();
     const m=nest(D.bookSt,c.id,MD.kid),n=nest(D.bookNote,c.id,MD.kid);if(st)m[MD.sid]=st;else delete m[MD.sid];if(t)n[MD.sid]=t;else delete n[MD.sid];
-    const fid='k-'+MD.sid+'-'+MD.kid;save();close();render();document.getElementById(fid)?.focus();return toast('Disimpan')}
+    const fid='k-'+MD.sid+'-'+MD.kid,kid=MD.kid,sid=MD.sid;save();close();render();document.getElementById(fid)?.focus();
+    if(a==='n1')return printNotice(c,kid,[sid],{due:addDays(today(),D.settings.noticeDays||0),size:D.settings.noticeSize||'a5',cnt:true});return toast('Disimpan')}
   if(a==='prof'){const sid=b.dataset.s;close();return doPrint('profil',sid)}
   if(a==='nyw')return newYearModal();
   if(a==='arv'){const ar=D.archive[+b.dataset.i];close();LIVE=D;D=fix({...JSON.parse(JSON.stringify(ar.data)),settings:LIVE.settings,view:LIVE.view,ui:{tp:{},ex:{}},year:ar.year,archive:[]});D.cur=D.classes[0]?.id||null;RO=ar.year;render();return toast(`Memaparkan arkib sesi ${ar.year}`)}
@@ -1063,7 +1135,7 @@ ov.addEventListener('click',async e=>{
   if(a==='saveset'){const scales=[];for(const el of ov.querySelectorAll('#scl .blk')){const nm=el.querySelector('[data-scn]').value.trim()||'Skala',gs=el.querySelector('[data-scg]').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\S+)\s+([\d.]+)$/);return m?{g:m[1],min:Number(m[2])}:null});
       if(gs.length<2||gs.some(x=>!x))return toast(`Skala “${nm}”: sekurang-kurangnya dua gred, format “A+ 90” satu setiap baris`);scales.push({id:el.dataset.scid,name:nm,grades:gs})}
     if(!scales.length)return toast('Perlu sekurang-kurangnya satu skala gred');const g=scales[0].grades;
-    const nv=id=>Number($(id).value),V2={often:nv('#st-often'),low:nv('#st-low'),igrp:nv('#st-grp'),pLo:nv('#st-plo'),pHi:nv('#st-phi'),dLo:nv('#st-dlo'),dMid:nv('#st-dmid'),dHi:nv('#st-dhi'),drop:nv('#st-drop'),etrAdd:nv('#st-etr')};
+    const nv=id=>Number($(id).value),V2={often:nv('#st-often'),low:nv('#st-low'),igrp:nv('#st-grp'),pLo:nv('#st-plo'),pHi:nv('#st-phi'),dLo:nv('#st-dlo'),dMid:nv('#st-dmid'),dHi:nv('#st-dhi'),drop:nv('#st-drop'),etrAdd:nv('#st-etr'),noticeDays:nv('#st-nday')};
     if(Object.values(V2).some(v=>!isFinite(v)))return toast('Semak semua nilai nombor');
     if(V2.often<1)return toast('“Kerap tidak hantar” mesti sekurang-kurangnya 1');
     if(!(V2.igrp>=10&&V2.igrp<=50))return toast('Kumpulan atas & bawah mesti 10–50%');
@@ -1071,7 +1143,8 @@ ov.addEventListener('click',async e=>{
     if(!(V2.dLo<V2.dMid&&V2.dMid<V2.dHi))return toast('Had D mesti lemah < baik < sangat baik');
     if(!(V2.low>0&&V2.low<=100)||!(V2.drop>0)||V2.etrAdd<0)return toast('Semak had soalan lemah, perubahan dan ETR');
     snap();const ln=id=>$(id).value.split('\n').map(x=>x.trim());
-    D.settings={...D.settings,...V2,presets:ln('#st-pre').filter(Boolean).slice(0,12),risk4:Number($('#rs4').value),desc6:ln('#d6').slice(0,6),desc4:ln('#d4').slice(0,4),scales,school:$('#sch').value.trim(),teacher:$('#tch').value.trim(),tpMethod:$('#mt').value,risk:Number($('#rs').value),grades:g};save();close();render();return toast('Tetapan disimpan')}
+    if(V2.noticeDays<0)return toast('Bilangan hari tarikh akhir notis tidak sah');
+    D.settings={...D.settings,...V2,noticeText:$('#st-ntx').value.trim()||DEF.noticeText,presets:ln('#st-pre').filter(Boolean).slice(0,12),risk4:Number($('#rs4').value),desc6:ln('#d6').slice(0,6),desc4:ln('#d4').slice(0,4),scales,school:$('#sch').value.trim(),teacher:$('#tch').value.trim(),tpMethod:$('#mt').value,risk:Number($('#rs').value),grades:g};save();close();render();return toast('Tetapan disimpan')}
   if(a==='setdef')return ask('Semua tetapan kecuali nama sekolah, nama guru dan huraian TP akan dikembalikan kepada nilai lalai.',()=>{snap();const S=D.settings;D.settings={...JSON.parse(JSON.stringify(DEF)),school:S.school,teacher:S.teacher,desc6:S.desc6,desc4:S.desc4};save();render();toast('Nilai lalai dikembalikan')},'Ya, kembalikan')
   if(a==='wipe')return ask('Semua kelas, murid, rekod dan tetapan dalam pelayar ini akan dipadam. Buat sandaran dahulu jika perlu.',()=>{snap();D=fix({classes:[],cur:null});save();render();toast('Semua data dipadam. Tekan Buat asal untuk batalkan.')});
 });
@@ -1088,6 +1161,7 @@ ov.addEventListener('change',e=>{
   if(MD&&MD.k==='ex'&&(t.dataset.e==='method'||['rule','sub','kind'].includes(t.dataset.f))){if(t.dataset.e)MD.d.method=t.value;else MD.d.secs[+t.dataset.si][t.dataset.f]=t.type==='checkbox'?t.checked:t.value;return drawEx()}
   if(MD&&MD.k==='ex'&&t.dataset.si!=null&&MD.d.secs[+t.dataset.si].sub&&['count','custom'].includes(t.dataset.f))return drawEx();
   if(t.id==='bkplain')return bkFill();
+  if(MD&&MD.k==='notice'){if(t.id==='nk'||t.dataset.nst!=null)return noticeList();if(t.dataset.ns!=null)return noticeCount()}
   if(t.id==='xf'&&t.files[0]){const f=t.files[0],r=new FileReader();r.onload=()=>{try{let aoa;
       if(window.XLSX){const wb=XLSX.read(new Uint8Array(r.result),{type:'array'});const nm=wb.SheetNames.find(n=>/markah/i.test(n))||wb.SheetNames[0];aoa=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:'',raw:true})}
       else if(/\.csv$/i.test(f.name))aoa=new TextDecoder().decode(r.result).replace(/\r/g,'').split('\n').map(l=>l.split(/[,;\t]/));else throw 0;
@@ -1115,6 +1189,7 @@ document.addEventListener('click',e=>{
   if(!c)return;
   if(x=q('[data-print]'))return doPrint(x.dataset.print);
   if(q('[data-xtpl]'))return marksTpl(c);
+  if(q('[data-notice]'))return noticeModal();
   if(q('[data-ximp]'))return marksImpModal();
   if(x=q('[data-rub]'))return rubModal(x.dataset.rub);
   if(q('[data-rubidle]')){const ch=chaps(c).find(y=>y.id===V.tp.sel(c));if(ch&&$('#rubp'))$('#rubp').innerHTML=rubIdle(c,ch);return}
