@@ -232,6 +232,12 @@ td.c input.ans{width:min(26em,62vw);text-align:left;font-family:ui-monospace,Men
 .qr button:hover,.qr button:focus{background:var(--paper)}
 .qr .m{color:var(--mut);font-size:13px;white-space:nowrap}
 .robar{background:var(--amb);color:#10131a}
+.upbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:calc(100% - 24px);padding:10px 12px 10px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font:500 15px Inter,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.upbar[hidden]{display:none}
+.upbar .btn{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.upbar .x2{background:none;border:0;color:inherit;opacity:.7;font-size:20px;cursor:pointer;padding:0 6px}
+.mver{padding:6px 12px 2px;color:var(--mut);font-size:12px}
+@media print{.upbar{display:none!important}}
 .robar:empty{display:none}
 .robar .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-block:8px}
 .ro #undo,.ro #bk,.ro #set,.ro #yr,.ro #inst,.ro .tab.add,.ro .cp.add,.ro [data-chapm],.ro [data-exm],.ro [data-delex],.ro [data-imp],.ro [data-tpl],.ro [data-notemode],.ro [data-allh],.ro .x,.ro #side form,.ro [data-dels]{display:none!important}
@@ -353,11 +359,13 @@ textarea{min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,monospa
         <button data-keys>Pintasan papan kekunci <kbd>?</kbd></button>
         <hr>
         <button id="lockb" hidden>Kunci sekarang</button>
+        <div class="mver" id="mver"></div>
       </div></div>
   </div>
 </div></header>
 <div id="robar" class="robar"></div>
 <div id="bkbar" class="robar bkbar"></div>
+<div id="upbar" class="upbar" role="status" hidden></div>
 <nav class="wrap"><div class="gnav" role="tablist" aria-label="Bahagian">
   <button class="gn" data-gv="hari">Hari ini</button>
   <button class="gn" data-gv="kelas">Rekod kelas</button>
@@ -383,6 +391,7 @@ textarea{min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,monospa
 <div class="lock" id="lock" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
+const APP_VER='1.0.0',APP_DATE='11 Dis 2026';
 {
 const KEY='rekodGuru.v1';
 let ENVPEND=null,EK=null,EKS=null,encQueue=Promise.resolve();
@@ -991,10 +1000,13 @@ function enhance(){const S=$('#sub');let ch=S.querySelector('.chips');const g=$(
 function closeMenus(ex){document.querySelectorAll('.menu:not([hidden])').forEach(m=>{if(m!==ex){m.hidden=true;m.previousElementSibling?.setAttribute('aria-expanded','false')}})}
 /* settings sections */
 let SETSEC='Umum';
-const SORD=['Umum','Penghantaran buku','Tahap penguasaan (TP)','Peperiksaan & gred','Analisis item','Perbandingan & ETR','Dokumen Kurikulum (DK)','Keselamatan','Sandaran & storan'];
+const SORD=['Umum','Tentang sistem','Penghantaran buku','Tahap penguasaan (TP)','Peperiksaan & gred','Analisis item','Perbandingan & ETR','Dokumen Kurikulum (DK)','Keselamatan','Sandaran & storan'];
 function setSections(){const box=ov.querySelector('.box');if(!box)return;box.classList.add('wide');const acts=box.querySelector(':scope > .acts'),secs={};let curS=null;
   [...box.children].forEach(n=>{if(n.tagName==='H2'||n===acts)return;if(n.tagName==='H3'){curS=document.createElement('section');curS.dataset.ss=n.textContent.trim();secs[curS.dataset.ss]=curS}if(curS)curS.append(n)});
   const sb=document.createElement('section');sb.dataset.ss='Sandaran & storan';sb.innerHTML=`<h3>Sandaran &amp; storan</h3>${storeMeter()}<p class="hint">${D.meta.lastBackup?`Sandaran terakhir: ${fmtLong(D.meta.lastBackup.slice(0,10))}.`:'Belum pernah membuat sandaran.'} Tetapan peringatan sandaran ada dalam bahagian Penghantaran buku.</p><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="bkopen">Buka Sandaran</button></div>`;secs[sb.dataset.ss]=sb;
+  const ab=document.createElement('section');ab.dataset.ss='Tentang sistem';ab.innerHTML=`<h3>Tentang sistem</h3><table class="keys"><tbody><tr><td>Versi</td><td><b>${APP_VER}</b> · ${APP_DATE}</td></tr><tr><td>Penyimpanan</td><td id="ab-ps">Menyemak…</td></tr><tr><td>Mod</td><td>${(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone?'Aplikasi dipasang (PWA)':'Pelayar web'}</td></tr><tr><td>Data</td><td>Disimpan dalam pelayar pada peranti ini sahaja${lockCfg()?', disulitkan dengan PIN':''}.</td></tr></tbody></table><div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" data-vercheck>Semak kemas kini</button></div><p class="hint">Sistem menyemak versi baharu secara automatik apabila dibuka dan setiap 30 minit. Apabila ada, notis “Muat semula” akan dipaparkan; data tidak terjejas.</p>`;secs[ab.dataset.ss]=ab;
+  try{navigator.storage&&navigator.storage.persisted?navigator.storage.persisted().then(p=>{const e=document.getElementById('ab-ps');if(e)e.textContent=p?'Kekal (dilindungi daripada pemadaman automatik pelayar)':'Biasa. Pasang sebagai aplikasi untuk perlindungan lebih baik.'}):0}catch(_){}
+  setTimeout(()=>{const e=document.getElementById('ab-ps');if(e&&e.textContent==='Menyemak…')e.textContent='Tidak dapat ditentukan'},800);
   const keys=SORD.filter(k=>secs[k]).concat(Object.keys(secs).filter(k=>!SORD.includes(k)));if(!secs[SETSEC])SETSEC=keys[0];
   const w=document.createElement('div');w.className='sset';w.innerHTML=`<nav aria-label="Bahagian tetapan">${keys.map(k=>`<button type="button" data-ssn="${esc(k)}" aria-current="${k===SETSEC}">${esc(k.replace(' (TP)','').replace(' (DK)',''))}</button>`).join('')}</nav><div class="ssb"></div>`;
   keys.forEach(k=>{secs[k].hidden=k!==SETSEC;w.querySelector('.ssb').append(secs[k])});box.insertBefore(w,acts)}
@@ -1855,8 +1867,18 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dd]');if(t
   if(e.target.closest('.menu>button'))return setTimeout(()=>closeMenus(),0);if(!e.target.closest('.menu'))closeMenus()});
 /* PWA */
 const TOP=(()=>{try{return window.top===window}catch(_){return false}})();
+let SWREG=null,NEWVER=null;
+function upShow(v){if(!TOP)return;NEWVER=v||NEWVER||'baharu';const b=$('#upbar');b.innerHTML=`<span>Versi ${esc(NEWVER)} tersedia. Data anda kekal.</span><button class="btn sm" data-upgo>Muat semula</button><button class="x2" data-upx aria-label="Tutup">×</button>`;b.hidden=false}
+async function verCheck(manual){if(!navigator.onLine||location.protocol==='file:'){if(manual)toast('Tiada sambungan internet');return null}
+  try{const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(SWREG)SWREG.update().catch(()=>{});
+    if(m&&m[1]!==APP_VER){upShow(m[1]);return m[1]}if(manual)toast(`Anda sudah menggunakan versi terkini (${APP_VER})`);return APP_VER}catch(_){if(manual)toast('Tidak dapat menyemak kemas kini');return null}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-upgo]')){const go=()=>location.reload();if(SWREG&&SWREG.waiting){SWREG.waiting.postMessage('skip');setTimeout(go,400)}else go()}
+  else if(e.target.closest('[data-upx]'))$('#upbar').hidden=true;else if(e.target.closest('[data-vercheck]'))verCheck(true)});
+$('#mver').textContent=`Versi ${APP_VER} · ${APP_DATE}`;
 if(TOP&&(location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator){
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{SWREG=r;r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)verCheck(false).then(v=>{if(v===APP_VER||v==null)return;upShow(v)})})})}).catch(()=>{});
+    setTimeout(()=>verCheck(false),4000);setInterval(()=>{if(document.visibilityState==='visible')verCheck(false)},30*60*1000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(window.__vc||0)>10*60*1000){window.__vc=Date.now();verCheck(false)}});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}});
 }
 let dip=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('#inst').hidden=false});
