@@ -47,6 +47,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tab.add{background:transparent;border-style:dashed;color:var(--blue)}
 .head{background:var(--paper);border-top:3px solid var(--blue)}
 .head>.wrap{padding-block:16px clamp(20px,3vw,32px)}
+.gnav{display:flex;gap:4px;padding:12px 0 0;overflow-x:auto}
+.gn{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:700 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.gn:hover{color:var(--ink);border-color:var(--ink)}
+.gn[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+body.gview .tabs,body.gview .mods{display:none}
+body.gview .gnav{padding-bottom:14px}
+body.gview section.head{padding-top:18px}
 .mods{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;border-bottom:1px solid var(--line);margin-bottom:18px}
 .mod{flex:none;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font:600 15px Inter,sans-serif;cursor:pointer;margin-bottom:-1px;white-space:nowrap}
 .mod[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
@@ -86,6 +93,104 @@ h1{font-size:clamp(30px,4.6vw,46px);font-weight:800;text-wrap:balance}
 .cp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cp.add{border-style:dashed;color:var(--blue)}
 .chips .sp{flex:1}
+.mw{position:relative;display:inline-block}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:250px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:6px;z-index:12;display:grid}
+.menu[hidden]{display:none}
+.menu>button,.menu>.btn{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:42px;border:0;border-radius:8px;background:none;color:var(--ink);font:500 15px Inter,sans-serif;text-align:left;padding:0 12px;cursor:pointer}
+.menu>button:hover,.menu>button:focus-visible{background:var(--paper)}
+.menu>button[hidden]{display:none}
+.menu hr{border:0;border-top:1px solid var(--rule);margin:4px 6px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;align-items:center}
+.viz:has(.tday){align-items:start}
+.sset .ssb{min-height:380px}
+.gnav{scrollbar-width:none}
+.gnav::-webkit-scrollbar{display:none}
+.cnav select{min-width:64px}
+.cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 10px}
+.cf.wd{grid-column:1/-1}
+.cf .ip{display:flex;align-items:center;gap:6px}
+.cf .ip span{color:var(--mut);font:600 15px Inter,sans-serif;white-space:nowrap}
+.cnav{position:sticky;bottom:-22px;background:var(--bg);padding:12px 0 6px;border-top:1px solid var(--rule)}
+@media (max-width:700px){.srch{flex:1 1 140px;max-width:none}.top .tools{flex:none}.figs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fg{display:grid;gap:0}.fg b{font-size:26px}.brand{flex-basis:100%}}
+kbd{font:600 12px ui-monospace,Menlo,monospace;color:var(--mut);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card)}
+.svd{font:500 13px Inter,sans-serif;color:var(--mut);margin-left:12px;letter-spacing:0;white-space:nowrap}
+.svd.ok::before{content:"✓ ";color:var(--blue);font-weight:700}
+.svd.w{color:var(--red);font-weight:600}
+.tg{flex:none;align-self:center;font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:0 2px 0 10px}
+.tg:first-child{padding-left:0}
+.tab .bd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:6px;border-radius:999px;background:var(--red);color:#fff;font:700 12px Inter,sans-serif;vertical-align:1px}
+.tab[aria-selected=true] .bd{background:var(--on);color:var(--blue)}
+.tab.td::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--t5);margin-right:7px;vertical-align:2px}
+.tab[aria-selected=true].td::before{background:var(--on)}
+.hd{font-size:14px}
+.viz.nopic{grid-template-columns:1fr}
+.viz.nopic .figs{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+body.compact .viz{display:none}
+body.compact h1{font-size:clamp(24px,3vw,30px)}
+body.compact .head>.wrap{padding-block:8px 14px}
+body.compact .find{font-size:15px;margin-top:6px}
+body.compact .mods{margin-bottom:8px}
+body.scrolled .top .wrap{padding-block:4px}
+body.scrolled .top .btn{min-height:38px}
+.todo{list-style:none;margin:0;padding:0}
+.todo li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--rule)}
+.todo li:last-child{border-bottom:0}
+.todo li>i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--t5))}
+.todo b{font-weight:600}
+.todo small{display:block;color:var(--mut);font-size:13px}
+.gsec{font:800 18px Archivo,sans-serif;margin:22px 0 8px}
+.gsec:first-child{margin-top:0}
+.obl{list-style:none;margin:8px 0 0;padding:0}
+.obl li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.obl li:last-child{border-bottom:0}
+.obl li>i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);font-style:normal;display:grid;place-items:center;font-size:12px;font-weight:800}
+.obl li.ok>i{background:var(--t5);border-color:var(--t5);color:var(--on)}
+.obl li.ok span{color:var(--mut);text-decoration:line-through}
+.box.wide{width:min(1000px,100%)}
+.sset{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;margin-top:14px;align-items:start}
+.sset nav{display:grid;gap:2px;position:sticky;top:0}
+.sset nav button{text-align:left;min-height:40px;border:0;border-radius:8px;background:none;color:var(--mut);font:600 15px Inter,sans-serif;padding:0 12px;cursor:pointer}
+.sset nav button[aria-current=true]{background:var(--paper);color:var(--ink);box-shadow:inset 3px 0 0 var(--blue)}
+.sset section>h3:first-child{margin-top:0}
+.box.cardm{width:min(520px,100%)}
+.cfh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cfh h2{font-size:24px}
+.cf{display:grid;gap:4px;margin-top:12px}
+.cf label{margin:0}
+.cf input{font-size:20px;min-height:52px;text-align:center}
+.cf .bsr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cf .bsr button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px Archivo,sans-serif;cursor:pointer}
+.cf .bsr button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.cf input.bad{border-color:var(--red);color:var(--red)}
+.cnav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:18px}
+.keys{width:100%;font-size:15px}
+.keys td{padding:6px 8px}
+.keys td:first-child{white-space:nowrap;width:9em}
+.tday{display:grid;gap:6px}
+.tl{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.tl>b{font:800 22px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.tl>span{display:grid;font-weight:600;line-height:1.25}
+.tl.now{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.ttc{width:100%;min-width:70px;height:50px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:600 13px Inter,sans-serif;line-height:1.15;cursor:pointer;padding:2px 4px}
+.ttc:hover{border-color:var(--blue)}
+td.brk{background:repeating-linear-gradient(45deg,var(--rule) 0 4px,transparent 4px 8px);min-width:16px;padding:0}
+th.brk{min-width:16px;font-size:12px;writing-mode:vertical-rl;padding:4px 2px}
+tr.today th.nm{color:var(--red)}
+.wks{display:grid;grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:3px}
+.wks i{display:grid;place-items:center;height:36px;border-radius:5px;font:600 11px Inter,sans-serif;font-style:normal;background:var(--rule);color:var(--mut)}
+.wks i.p{background:color-mix(in srgb,var(--t5) 28%,transparent);color:var(--ink)}
+.wks i.d{background:var(--t5);color:var(--on)}
+.wks i.b{background:color-mix(in srgb,var(--red) 30%,transparent);color:var(--ink)}
+.wks i.o{background:repeating-linear-gradient(45deg,var(--rule) 0 4px,transparent 4px 8px);color:var(--mut)}
+.wks i.now{outline:2px solid var(--ink);outline-offset:1px}
+tr.wsep td{background:var(--paper);color:var(--mut);font-size:13px;font-weight:600}
+td input.sm{width:4.2em;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:500 15px Inter,sans-serif;text-align:right;padding:0 6px}
+.kks{width:34px;height:34px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--mut);font:700 13px Archivo,sans-serif;cursor:pointer}
+.kks.on{background:var(--t5);border-color:var(--t5);color:var(--on)}
+.bkbar{background:color-mix(in srgb,var(--red) 14%,var(--bg));color:var(--ink);border-bottom:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
+.meter{height:10px;border-radius:999px;background:var(--rule);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--t5)}
+.meter i.w{background:var(--red)}
 .rb{list-style:none;padding:0;margin:0}
 .rb li{padding:6px 8px;border-radius:6px;border:1px solid transparent;margin-top:4px;font-size:15px;line-height:1.35}
 .rb li.on{background:color-mix(in srgb,var(--t5) 15%,transparent);border-color:var(--t5)}
@@ -103,7 +208,7 @@ h1{font-size:clamp(30px,4.6vw,46px);font-weight:800;text-wrap:balance}
 .shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 body.locked>*:not(#lock):not(#toast){visibility:hidden}
-.ro [data-ximp],.ro [data-notice]{display:none!important}
+.ro [data-ximp],.ro [data-fillcol],.ro [data-cardm],.ro [data-obhide],.ro .obl button,.ro [data-notice],.ro [data-dkcls],.ro [data-brush],.ro [data-ttwpw],.ro [data-rphl],.ro [data-rphnew],.ro [data-kknew],.ro [data-kke],.ro [data-rptreset],.ro #bkbar{display:none!important}
 .nl{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px}
 .nl label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:0;padding:8px 12px;border-bottom:1px solid var(--rule);font-weight:500;cursor:pointer}
 .nl label:last-child{border-bottom:0}
@@ -143,6 +248,8 @@ td.c input.ans{width:min(26em,62vw);text-align:left;font-family:ui-monospace,Men
 .rad label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500;min-height:36px}
 .btn.pr{min-height:40px;padding:0 14px;font-size:14px}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.scroll.plain{border:0;background:none;overflow:visible}
+.scroll.plain .blkc{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border-bottom:1px solid var(--rule);padding:4px 8px;text-align:left;vertical-align:middle}
 thead th{background:var(--paper);font-weight:600;vertical-align:bottom;padding-block:8px;border-bottom:2px solid var(--blue)}
@@ -223,30 +330,46 @@ textarea{min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,monospa
 @media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
 @media(max-width:600px){.viz{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.fg{display:grid;padding:8px 10px}.fg span{font-size:13px;line-height:1.2}.co small{display:none}.nm{min-width:130px}.brand{width:100%}.hr{grid-template-columns:minmax(0,1fr) 3em}.hr .sbar{grid-column:1/-1;grid-row:2}.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.bar i,.toast{transition:none}}
-@media print{.top,.side,.x,.tabs,.mods,.chips{display:none}.main{grid-template-columns:1fr}}
+@media (max-width:760px){.sset{grid-template-columns:1fr}.sset nav{display:flex;overflow-x:auto;position:static}.sset nav button{flex:none}.svd{display:none}.tg{display:none}}
+@media print{.top,.side,.x,.tabs,.mods,.gnav,.chips{display:none}.main{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="brand">Buku Rekod <i>Guru</i><small id="yrl"></small></div>
+  <div class="brand">Buku Rekod <i>Guru</i><small id="yrl"></small><span class="svd" id="svd" role="status"></span></div>
   <div class="srch"><input type="search" id="q" placeholder="Cari murid…" aria-label="Cari murid" autocomplete="off"><div class="qr" id="qr" hidden></div></div>
   <div class="tools">
     <button class="btn" id="inst" hidden>Pasang aplikasi</button>
-    <button class="btn ghost" id="lockb" hidden>Kunci</button>
     <button class="btn ghost" id="undo" disabled>Buat asal</button>
-    <button class="btn ghost" id="yr">Sesi &amp; arkib</button>
-    <button class="btn ghost" id="xls">Eksport Excel</button>
-    <button class="btn ghost" id="bk">Sandaran</button>
-    <button class="btn ghost" id="set">Tetapan</button>
+    <div class="mw"><button class="btn ghost" id="mnb" data-dd aria-haspopup="true" aria-expanded="false">Menu ▾</button>
+      <div class="menu" id="mnu" hidden>
+        <button id="set">Tetapan <kbd>S</kbd></button>
+        <button id="bk">Sandaran <kbd>B</kbd></button>
+        <button id="xls">Eksport Excel</button>
+        <button id="yr">Sesi &amp; arkib</button>
+        <hr>
+        <button data-mcompact>Mod padat <kbd>M</kbd></button>
+        <button data-obshow>Senarai semak permulaan</button>
+        <button data-keys>Pintasan papan kekunci <kbd>?</kbd></button>
+        <hr>
+        <button id="lockb" hidden>Kunci sekarang</button>
+      </div></div>
   </div>
 </div></header>
 <div id="robar" class="robar"></div>
-<nav class="wrap"><div class="tabs" id="tabs" role="tablist" aria-label="Kelas"></div></nav>
+<div id="bkbar" class="robar bkbar"></div>
+<nav class="wrap"><div class="gnav" role="tablist" aria-label="Bahagian">
+  <button class="gn" data-gv="hari">Hari ini</button>
+  <button class="gn" data-gv="kelas">Rekod kelas</button>
+  <button class="gn" data-gv="rph">RPH</button>
+  <button class="gn" data-gv="jadual">Jadual waktu</button>
+</div><div class="tabs" id="tabs" role="tablist" aria-label="Kelas"></div></nav>
 <section class="head"><div class="wrap">
   <div class="mods" role="tablist" aria-label="Rekod">
     <button class="mod" data-view="buku">Penghantaran buku</button>
     <button class="mod" data-view="tp">TP mengikut bab</button>
     <button class="mod" data-view="exam">Peperiksaan</button>
+    <button class="mod" data-view="plan">Rancangan</button>
     <button class="mod" data-view="murid">Senarai murid</button>
   </div>
   <div id="head"></div>
@@ -277,7 +400,7 @@ const DESC=['Tahu','Tahu & faham','Boleh buat','Beradab','Terpuji','Mithali'];
 const MO=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
 const BST={H:'Hantar',L:'Lewat',K:'Tidak lengkap',T:'Tidak hantar'};
 const CYC=['','H','L','K','T'];
-const DEF={tpMethod:'purata',risk:2,risk4:2,igrp:27,pLo:.3,pHi:.8,dLo:.2,dMid:.3,dHi:.4,low:50,drop:10,etrAdd:10,noticeText:'Dimaklumkan bahawa anak tuan/puan, {nama} ({kelas}), {status_ayat} {perkara} bagi mata pelajaran {subjek} yang perlu dihantar pada {tarikh}. Mohon kerjasama tuan/puan untuk memastikan tugasan ini disiapkan dan dihantar kepada guru sebelum {tarikh_akhir}, serta menandatangani makluman ini sebagai tanda telah dimaklumkan. Kerjasama tuan/puan amat dihargai.',noticeDays:3,noticeSize:'a5',often:2,presets:['MC','Buku hilang','Buku tertinggal','Tidak hadir','Aktiviti sekolah'],desc6:[...DESC],desc4:['Tahu','Faham','Buat','Amal'],grades:[['A+',90],['A',80],['A-',70],['B+',65],['B',60],['C+',55],['C',50],['D',45],['E',40],['G',0]].map(([g,min])=>({g,min}))};
+const DEF={tpMethod:'purata',risk:2,risk4:2,igrp:27,pLo:.3,pHi:.8,dLo:.2,dMid:.3,dHi:.4,low:50,drop:10,etrAdd:10,noticeText:'Dimaklumkan bahawa anak tuan/puan, {nama} ({kelas}), {status_ayat} {perkara} bagi mata pelajaran {subjek} yang perlu dihantar pada {tarikh}. Mohon kerjasama tuan/puan untuk memastikan tugasan ini disiapkan dan dihantar kepada guru sebelum {tarikh_akhir}, serta menandatangani makluman ini sebagai tanda telah dimaklumkan. Kerjasama tuan/puan amat dihargai.',noticeDays:3,bkDays:7,noticeSize:'a5',often:2,presets:['MC','Buku hilang','Buku tertinggal','Tidak hadir','Aktiviti sekolah'],desc6:[...DESC],desc4:['Tahu','Faham','Buat','Amal'],grades:[['A+',90],['A',80],['A-',70],['B+',65],['B',60],['C+',55],['C',50],['D',45],['E',40],['G',0]].map(([g,min])=>({g,min}))};
 DEF.scales=[{id:'spm',name:'SPM',grades:JSON.parse(JSON.stringify(DEF.grades))}];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -338,17 +461,19 @@ function sample(){
   return D;
 }
 function fix(d){const os=d.settings||{};d.settings={...JSON.parse(JSON.stringify(DEF)),...os};if(!os.scales&&os.grades)d.settings.scales=[{id:'spm',name:'SPM',grades:os.grades}];d.ui=d.ui||{};d.ui.tp=d.ui.tp||{};d.ui.ex=d.ui.ex||{};
-  for(const k of['books','bookSt','bookNote','bookNotice','spDone','chap','tp','tpFinal','exams','marks','etr','ans','target'])d[k]=d[k]||{};d.ui.exm=d.ui.exm||{};d.classes=d.classes||[];d.view=d.view||'buku';d.archive=d.archive||[];d.year=d.year||String(new Date().getFullYear());return d}
-const YK=['classes','books','bookSt','bookNote','bookNotice','spDone','chap','tp','tpFinal','exams','marks','etr','ans','target'];
+  for(const k of['books','bookSt','bookNote','bookNotice','spDone','chap','tp','tpFinal','exams','marks','etr','ans','target','cal','rpt','rphs','tt','kkp'])d[k]=d[k]||{};d.ui.exm=d.ui.exm||{};d.ui.pl=d.ui.pl||{};d.classes=d.classes||[];d.view=d.view||'buku';d.archive=d.archive||[];d.dk=d.dk||{};if(!Array.isArray(d.rphs))d.rphs=[];
+  if(d.rph&&typeof d.rph==='object'){for(const[cid,L]of Object.entries(d.rph))(L||[]).forEach(r=>{const k=(d.classes||[]).find(x=>x.id===cid);d.rphs.push({...r,classes:[cid],key:k?((k.subject||'').trim()||'Tanpa subjek'):''})});delete d.rph}d.meta=d.meta||{};d.year=d.year||String(new Date().getFullYear());return d}
+const YK=['classes','books','bookSt','bookNote','bookNotice','spDone','chap','tp','tpFinal','exams','marks','etr','ans','target','cal','rpt','rphs','tt','kkp'];
 let store=true,saved=null,RO=null,LIVE=null,NOTEMODE=false;
 function load(){try{const t=localStorage.getItem(KEY);if(t){const d=JSON.parse(t);if(isEnv(d)){ENVPEND=d;return fix({classes:[],cur:null})}if(d&&Array.isArray(d.classes))return fix(d)}}catch(e){store=false}return fix(sample())}
 let D=load();
 const undo=[];
 function snap(){if(RO)return;undo.push(JSON.stringify(D));if(undo.length>40)undo.shift();$('#undo').disabled=false}
-function save(){if(RO)return status();if(LOCKED||ENVPEND)return;
+function save(){if(RO)return status();if(LOCKED||ENVPEND)return;svd('Menyimpan…','');
   if(EK){const json=JSON.stringify(D),k=EK,sl=EKS;encQueue=encQueue.then(()=>encEnv(json,k,sl)).then(env=>{localStorage.setItem(KEY,JSON.stringify(env));store=true;saved=new Date();status()}).catch(()=>{store=false;status()});return}
   try{localStorage.setItem(KEY,JSON.stringify(D));store=true;saved=new Date()}catch(e){store=false}status()}
-function status(){const s=$('#st');if(RO){s.className='stat w';s.textContent=`Paparan arkib sesi ${RO}: baca sahaja. Perubahan tidak disimpan.`;return}if(store){s.className='stat';s.textContent='Data disimpan dalam pelayar peranti ini sahaja'+(EK?' (disulitkan)':'')+(saved?` · kemas kini ${saved.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}`:'')+'. Buat sandaran berkala.'}else{s.className='stat w';s.textContent='Storan pelayar tidak tersedia di sini. Data hilang apabila halaman ditutup, jadi buat sandaran sekarang.'}}
+function svd(t,c){const e=$('#svd');if(e){e.textContent=t;e.className='svd'+(c?' '+c:'')}}
+function status(){const s=$('#st');if(RO)svd('Arkib · baca sahaja','w');else if(!store)svd('Tidak disimpan','w');else if(saved)svd('Disimpan '+saved.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'}),'ok');else svd('','');if(RO){s.className='stat w';s.textContent=`Paparan arkib sesi ${RO}: baca sahaja. Perubahan tidak disimpan.`;return}if(store){s.className='stat';s.textContent='Data disimpan dalam pelayar peranti ini sahaja'+(EK?' (disulitkan)':'')+(saved?` · kemas kini ${saved.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}`:'')+'. Buat sandaran berkala.'}else{s.className='stat w';s.textContent='Storan pelayar tidak tersedia di sini. Data hilang apabila halaman ditutup, jadi buat sandaran sekarang.'}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
 
 let dl=null;
@@ -479,7 +604,7 @@ V.tp={
   sel(c){const s=D.ui.tp[sk(c)];return chaps(c).some(ch=>ch.id===s)?s:'all'},
   head(c){
     const C=chaps(c),R=riskOf(c),mx=tpMax(c),DS=descOf(mx);
-    if(!C.length)return{find:`Belum ada bab untuk subjek ${esc(sk(c))}. Tekan “Urus bab & aktiviti” untuk tambah bab dan aktiviti, atau “Import pakej kurikulum” untuk memasukkan struktur Dokumen Kurikulum.`,pic:'',figs:''};
+    if(!C.length)return{find:`Belum ada bab untuk subjek ${esc(sk(c))}. Tekan “Urus bab & aktiviti” untuk tambah bab dan aktiviti, atau “Tetapkan DK kelas” untuk memilih Dokumen Kurikulum yang telah diimport dalam Tetapan.`,pic:'',figs:''};
     const st=C.map(ch=>{const d=Array(mx).fill(0);c.students.forEach(s=>{const f=bab(c,s,ch).f;if(f)d[f-1]++});const n=d.reduce(sum,0);return{ch,d,n,avg:n?d.reduce((a,v,i)=>a+v*(i+1),0)/n:null}});
     const wa=st.filter(x=>x.avg!=null),low=wa.length?wa.reduce((a,b)=>b.avg<a.avg?b:a):null;
     const ov=c.students.map(s=>tpAll(c,s)).filter(v=>v!=null),risk=ov.filter(v=>Math.round(v)<=R).length;
@@ -489,7 +614,7 @@ V.tp={
       <div class="leg">${DS.map((d,i)=>`<span style="--c:var(--t${tcol(i+1,mx)})">TP${i+1}${d?' '+esc(d):''}</span>`).join('')}</div></div>`,
       figs:fig('Purata TP',ov.length?(ov.reduce(sum,0)/ov.length).toFixed(1):'—')+fig('Bab',C.length)+fig('Perlu intervensi',risk,1)};
   },
-  sub(c){const C=chaps(c),s=this.sel(c);return `<div class="chips"><button class="cp" data-tpsel="all" aria-pressed="${s==='all'}">Ringkasan</button>${C.map(ch=>`<button class="cp" data-tpsel="${esc(ch.id)}" aria-pressed="${s===ch.id}">${esc(chLab(ch))}</button>`).join('')}<button class="cp add" data-chapm>Urus bab & aktiviti</button><button class="cp add" data-pkgm>Import pakej kurikulum</button><span class="sp"></span>${s!=='all'?`<button class="btn ghost pr" data-print="tpbab">Cetak ${esc(chLab(C.find(x=>x.id===s)))}</button>`:''}${C.length?'<button class="btn ghost pr" data-print="tpall">Cetak TP semua bab</button>':''}</div>`},
+  sub(c){const C=chaps(c),s=this.sel(c);return `<div class="chips"><button class="cp" data-tpsel="all" aria-pressed="${s==='all'}">Ringkasan</button>${C.map(ch=>`<button class="cp" data-tpsel="${esc(ch.id)}" aria-pressed="${s===ch.id}">${esc(chLab(ch))}</button>`).join('')}<button class="cp add" data-chapm>Urus bab & aktiviti</button><button class="cp add" data-dkcls>${dkOf(c)?`DK: ${esc(dkOf(c).name)}`:'Tetapkan DK kelas'}</button><span class="sp"></span>${s!=='all'?`<button class="btn ghost pr" data-print="tpbab">Cetak ${esc(chLab(C.find(x=>x.id===s)))}</button>`:''}${C.length?'<button class="btn ghost pr" data-pbd>Laporan PBD</button><button class="btn ghost pr" data-print="tpall">Cetak TP semua bab</button>':''}</div>`},
   grid(c){
     const C=chaps(c),s=this.sel(c);
     if(!C.length)return '<p class="empty">Tiada bab lagi.</p>';
@@ -647,26 +772,307 @@ V.murid={
     return `<table><thead><tr><th class="no">Bil</th><th>Nama murid</th><th>Jantina</th><th></th></tr></thead><tbody>${c.students.map((s,i)=>`<tr><td class="no">${i+1}</td><td><input class="nmi" id="n-${esc(s.id)}" data-nm="${esc(s.id)}" value="${esc(s.name)}" aria-label="Nama murid ${i+1}"></td><td><select class="fin" id="x-${esc(s.id)}" data-sx="${esc(s.id)}" aria-label="Jantina ${esc(s.name)}"><option value="">—</option><option${s.sex==='L'?' selected':''}>L</option><option${s.sex==='P'?' selected':''}>P</option></select></td><td class="num"><button class="lk" data-prof="${esc(s.id)}" style="margin-right:12px">Profil</button><button class="ib" data-dels="${esc(s.id)}" aria-label="Buang ${esc(s.name)}">×</button></td></tr>`).join('')}</tbody></table>`},
   hint:'Membuang murid juga membuang semua rekodnya dalam kelas ini.',
   side(c){return `<form class="pan" id="fs"><h2>Tambah murid</h2><label for="sn">Nama</label><input type="text" id="sn" required><label for="sx">Jantina</label><select id="sx"><option value="">—</option><option>L</option><option>P</option></select><button class="btn w" type="submit">Tambah</button></form>
-    <div class="pan"><h2>Kelas</h2><label for="cn">Nama kelas</label><input type="text" id="cn" value="${esc(c.name)}"><label for="cs">Subjek</label><input type="text" id="cs" value="${esc(c.subject||'')}"><label for="ctp">Skala TP</label><select id="ctp"><option value="6"${tpMax(c)===6?' selected':''}>TP1–TP6</option><option value="4"${tpMax(c)===4?' selected':''}>TP1–TP4</option></select><p class="hint">Kelas dengan subjek yang sama berkongsi senarai bab dan peperiksaan.</p><button class="btn ghost w" data-savec>Simpan</button><button class="btn ghost w" data-sorts>Susun nama ikut abjad</button><button class="btn danger w" data-delc>Padam kelas</button></div>`}
+    <div class="pan"><h2>Kelas</h2><label for="cn">Nama kelas</label><input type="text" id="cn" value="${esc(c.name)}"><label for="cdk">Dokumen Kurikulum (DK)</label>${dkSel('cdk',c.dk||'')}<label for="cs">Subjek</label><input type="text" id="cs" value="${esc(c.subject||'')}"${dkOf(c)?' disabled':''}><label for="ctp">Skala TP</label><select id="ctp"${dkOf(c)?' disabled':''}><option value="6"${tpMax(c)===6?' selected':''}>TP1–TP6</option><option value="4"${tpMax(c)===4?' selected':''}>TP1–TP4</option></select><p class="hint">${dkOf(c)?'Subjek dan skala TP ditetapkan oleh DK. ':''}Kelas dengan subjek yang sama berkongsi senarai bab dan peperiksaan.${Object.keys(D.dk).length?'':' Import DK dalam Tetapan untuk memilihnya di sini.'}</p><button class="btn ghost w" data-savec>Simpan</button><button class="btn ghost w" data-sorts>Susun nama ikut abjad</button><button class="btn danger w" data-delc>Padam kelas</button></div>`}
 };
 
+/* ---------- Rancangan & PdP ---------- */
+const KPS=['Memahami kronologi','Meneroka bukti','Membuat interpretasi','Membuat imaginasi','Membuat rasionalisasi'];
+const KKS=['Membina tajuk kajian','Kajian literatur','Objektif kajian','Kaedah kajian','Sumber rujukan','Menganalisis data','Laporan kajian','Pembentangan'];
+const isoD=d=>{const p=v=>String(v).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+function firstMon(y){const d=new Date(+y||new Date().getFullYear(),0,1);while(d.getDay()!==1)d.setDate(d.getDate()+1);return isoD(d)}
+function calc0(){const C=D.cal;return{start:C.start||firstMon(/^\d{4}$/.test(D.year)?D.year:new Date().getFullYear()),weeks:+C.weeks||42,off:C.off||''}}
+function offMap(){const K=calc0(),m={};String(K.off).split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).forEach(t=>{const r=t.match(/^(\d+)\s*(?:-\s*(\d+))?\s*[:=]?\s*(.*)$/);if(r){for(let w=+r[1];w<=+(r[2]||r[1]);w++)if(w>=1&&w<=K.weeks)m[w]=r[3]||'Tiada PdP'}});return m}
+const weekStart=w=>addDays(calc0().start,(w-1)*7);
+const weekNow=()=>{const K=calc0();return Math.floor((new Date(today()+'T00:00:00')-new Date(K.start+'T00:00:00'))/864e5/7)+1};
+function teachWeeks(){const K=calc0(),o=offMap(),L=[];for(let w=1;w<=K.weeks;w++)if(!o[w])L.push(w);return L}
+function rptOf(c){const R=D.rpt[c.id]=D.rpt[c.id]||{};R.wpw=R.wpw||3;R.w=R.w||{};R.wk=R.wk||{};R.done=R.done||{};return R}
+function rptItems(c){const R=rptOf(c),items=[];
+  chaps(c).forEach(ch=>{if(ch.kk)items.push({key:ch.id+':KK',ch,code:'KK',label:'Kajian kes: taklimat dan bimbingan',page:ch.pages||'',def:4});
+    else if((ch.sp||[]).length)ch.sp.forEach(x=>items.push({key:ch.id+':'+x.code,ch,code:x.code,label:x.text,page:x.page||'',def:2,sp:x}));
+    else items.push({key:ch.id+':*',ch,code:'',label:ch.title,page:ch.pages||'',def:3})});
+  const tw=teachWeeks(),cap=Math.max(1,+R.wpw||3);let wi=0,used=0;
+  items.forEach(it=>{it.waktu=+(R.w[it.key]??it.def);it.auto=tw[Math.min(wi,tw.length-1)]||1;let need=it.waktu;while(need>0&&wi<tw.length){const t=Math.min(need,cap-used);need-=t;used+=t;if(used>=cap){wi++;used=0}}
+    it.week=+(R.wk[it.key]??it.auto);it.done=it.sp?(D.spDone[c.id]?.[it.ch.id]?.[it.code]||''):(R.done[it.key]||'')});
+  return items.sort((a,b)=>a.week-b.week)}
+function rptStat(c){const L=rptItems(c),cw=weekNow(),due=L.filter(x=>x.week<=cw),late=due.filter(x=>!x.done),tw=teachWeeks();
+  const first=late[0],lag=first?tw.filter(w=>w>=first.week&&w<=Math.min(cw,calc0().weeks)).length:0;
+  return{L,cw,due:due.length,late,lag,done:L.filter(x=>x.done).length,first}}
+function nextItem(c){return rptItems(c).find(x=>!x.done&&x.code!=='KK')}
+const kkpOf=c=>D.kkp[c.id]=D.kkp[c.id]||[];
+const chapsK=key=>[...(D.chap[key]||[])].sort((a,b)=>a.no-b.no);
+const clsBy=id=>D.classes.find(x=>x.id===id);
+const rphCls=r=>(r.classes||[]).map(clsBy).filter(Boolean);
+function rphText(r){const ch=chapsK(r.key).find(x=>x.id===r.chId),S=(ch?.sp||[]).filter(x=>r.sp.includes(x.code));
+  return [`RANCANGAN PENGAJARAN HARIAN`,`Tarikh: ${fmtLong(r.date)}${r.time?' · '+r.time:''}`,`Kelas: ${rphCls(r).map(k=>k.name).join(', ')} · ${r.key||''}`,ch?`${ch.bidang?ch.bidang+' · ':''}${chLab(ch)} ${ch.title}`:'',`Standard pembelajaran: ${S.length?S.map(x=>x.code+' '+x.text).join('; '):r.spx||'-'}`,
+    r.nilai?`Nilai: ${r.nilai.replace(/\n/g,'; ')}`:'',r.kps?.length?`Kemahiran Pemikiran Sejarah: ${r.kps.join(', ')}`:'',(ch?.kompetensi||[]).length?`Kompetensi: ${ch.kompetensi.join('; ')}`:'',
+    `Objektif:\n${r.obj||'-'}`,`Aktiviti:\n${r.akt||'-'}`,r.bbm?`BBM: ${r.bbm}`:'',r.pent?`Pentaksiran: ${r.pent}`:'',`Refleksi: ${r.ref||'-'}`].filter(Boolean).join('\n')}
+function rphHtml(r){const ch=chapsK(r.key).find(x=>x.id===r.chId),S=(ch?.sp||[]).filter(x=>r.sp.includes(x.code)),nl=t=>esc(t||'').replace(/\n/g,'<br>');
+  const row=(k,v)=>v?`<tr><td style="width:24%;background:#eee;font-weight:bold" class="n">${k}</td><td class="n">${v}</td></tr>`:'';
+  return `<table style="font-size:10pt;margin-top:0">${row('Tarikh / masa',`${fmtLong(r.date)}${r.time?' · '+esc(r.time):''}`)}${row('Kelas / subjek',`${esc(rphCls(r).map(k=>k.name).join(', '))} · ${esc(r.key||'')}`)}${ch?row('Bidang / subbidang',`${esc(ch.bidang||'')}${ch.bidang?'<br>':''}${esc(chLab(ch))} ${esc(ch.title)}${ch.bt?` <i>(${esc(ch.bt)})</i>`:''}`):''}
+  ${row('Standard pembelajaran',S.length?S.map(x=>`<b>${esc(x.code)}</b> ${esc(x.text)}`).join('<br>'):esc(r.spx||''))}${row('Nilai',nl(r.nilai))}${row('Kemahiran Pemikiran Sejarah',esc((r.kps||[]).join(', ')))}${row('Kompetensi',(ch?.kompetensi||[]).map(esc).join('<br>'))}
+  ${row('Objektif',nl(r.obj))}${row('Aktiviti',nl(r.akt))}${row('BBM',esc(r.bbm))}${row('Pentaksiran',esc(r.pent))}${row('Refleksi',nl(r.ref)||'&nbsp;<br>&nbsp;')}</table>`}
+function rphModal(id,opt={}){if(RO)return;const r=id?D.rphs.find(x=>x.id===id):null,c0=r?clsBy(r.classes[0]):(clsBy(opt.cid)||cls());if(!c0)return toast('Tambah kelas dahulu');
+  const sel=r?r.classes:[c0.id];let chId=r?r.chId:null,sps=r?r.sp:[];
+  if(!r){const it=opt.pre?rptItems(c0).find(x=>x.key===opt.pre):nextItem(c0);if(it){chId=it.ch.id;sps=it.sp?[it.code]:[]}}
+  MD={k:'rph',id,slot:r?.slot||opt.slot||'',dirty:{o:!!r,n:!!r,b:!!r},sel0:{chId,sps},kps:r?.kps||[],spx:r?.spx||''};
+  open(`<h2>${r?'Ubah RPH':'RPH baharu'}</h2><p class="hint">Objektif, nilai dan BBM diisi daripada DK; ubah mengikut keperluan.</p>
+  <div class="two"><div><label for="rh-d">Tarikh</label><input type="date" id="rh-d" value="${esc(r?.date||opt.date||today())}"></div><div><label for="rh-t">Masa</label><input type="text" id="rh-t" value="${esc(r?.time||opt.time||'')}" placeholder="cth. 08:00–09:00"></div></div>
+  <label>Kelas</label><div class="rad">${D.classes.map(k=>`<label><input type="checkbox" data-rcl="${esc(k.id)}"${sel.includes(k.id)?' checked':''}> ${esc(k.name)} <span class="am" style="display:inline">${esc(sk(k))}</span></label>`).join('')}</div><p class="hint" style="margin-top:2px">Satu RPH boleh digunakan untuk beberapa kelas yang sama subjek.</p>
+  <div id="rh-ch"></div><div id="rh-sp"></div><div id="rh-kps"></div>
+  <label for="rh-o">Objektif pembelajaran</label><textarea id="rh-o" rows="3" style="font-family:Inter,sans-serif" data-dirty="o">${esc(r?.obj||'')}</textarea>
+  <label for="rh-n">Nilai patriotisme / nilai</label><textarea id="rh-n" rows="2" style="font-family:Inter,sans-serif" data-dirty="n">${esc(r?.nilai||'')}</textarea>
+  <label for="rh-a">Aktiviti</label><textarea id="rh-a" rows="5" style="font-family:Inter,sans-serif">${esc(r?r.akt:'Set induksi:\nAktiviti utama:\n1. \n2. \nPenutup:')}</textarea>
+  <div class="two"><div><label for="rh-b">BBM</label><input type="text" id="rh-b" data-dirty="b" value="${esc(r?.bbm||'')}"></div><div><label for="rh-p">Pentaksiran</label><input type="text" id="rh-p" value="${esc(r?.pent||'')}" placeholder="cth. Pemerhatian, lembaran kerja"></div></div>
+  <label for="rh-r">Refleksi</label><textarea id="rh-r" rows="2" style="font-family:Inter,sans-serif" placeholder="cth. 28/32 murid mencapai objektif. 4 murid perlu bimbingan.">${esc(r?.ref||'')}</textarea>
+  <label class="ck"><input type="checkbox" id="rh-m" checked> Tandakan SP yang dipilih sebagai diajar bagi kelas yang ditanda</label>
+  <div class="acts">${r?'<button class="btn danger" data-act="rphdel">Padam</button>':''}<span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="rphsave">Simpan</button></div>`);rphClsSync(true)}
+function rphKey(){const f=ov.querySelector('[data-rcl]:checked');return f?sk(clsBy(f.dataset.rcl)):''}
+function rphClsSync(first){const key=rphKey(),prevSp=[...ov.querySelectorAll('[data-rsp]:checked')].map(x=>x.dataset.rsp),prevCh=$('#rh-c')?.value||'';ov.querySelectorAll('[data-rcl]').forEach(x=>{x.disabled=!!key&&!x.checked&&sk(clsBy(x.dataset.rcl))!==key});
+  if(!first)MD.kps=[...ov.querySelectorAll('[data-kps]:checked')].map(x=>x.dataset.kps);
+  const C=chapsK(key),want=first?MD.sel0.chId:($('#rh-c')?.value||'');
+  $('#rh-ch').innerHTML=C.length?`<label for="rh-c">Bab / subbidang</label><select id="rh-c">${C.map(ch=>`<option value="${esc(ch.id)}"${ch.id===want?' selected':''}>${esc(chLab(ch))} ${esc(ch.title)}</option>`).join('')}</select>`:(key?'<p class="hint">Subjek ini belum ada bab; tulis standard pembelajaran sendiri.</p>':'');
+  $('#rh-kps').innerHTML=/sejarah/i.test(key)?`<label>Kemahiran Pemikiran Sejarah</label><div class="rad">${KPS.map(k=>`<label><input type="checkbox" data-kps="${esc(k)}"${MD.kps.includes(k)?' checked':''}> ${k}</label>`).join('')}</div>`:'';
+  const nowCh=$('#rh-c')?.value||'';rphSp(nowCh,first?MD.sel0.sps:(nowCh===prevCh?prevSp:[]))}
+function rphSp(chId,sel){const key=rphKey(),ch=chapsK(key).find(x=>x.id===chId),L=ch?.sp||[],f=ov.querySelector('[data-rcl]:checked'),cid=f?f.dataset.rcl:'';
+  $('#rh-sp').innerHTML=L.length?`<label>Standard pembelajaran</label><div class="nl">${L.map(x=>`<label><input type="checkbox" data-rsp="${esc(x.code)}"${sel.includes(x.code)?' checked':''}><span><b>${esc(x.code)}</b> ${esc(x.text)}</span><span class="m">${x.page?'m/s '+esc(x.page):''}${D.spDone[cid]?.[ch.id]?.[x.code]?'<br>diajar':''}</span></label>`).join('')}</div>`
+    :`<label for="rh-sx">Standard pembelajaran</label><input type="text" id="rh-sx" value="${esc(MD.spx)}" placeholder="Tulis standard pembelajaran">`;rphFill()}
+function rphFill(){const ch=chapsK(rphKey()).find(x=>x.id===$('#rh-c')?.value);if(!ch)return;const sel=[...ov.querySelectorAll('[data-rsp]:checked')].map(x=>x.dataset.rsp),S=(ch.sp||[]).filter(x=>sel.includes(x.code));
+  if(!MD.dirty.o)$('#rh-o').value=S.length?'Pada akhir PdP, murid dapat:\n'+S.map((x,i)=>`${i+1}. ${x.text.charAt(0).toLowerCase()+x.text.slice(1)}`).join('\n'):'';
+  if(!MD.dirty.n)$('#rh-n').value=S.map(x=>x.p).filter(Boolean).join('\n');
+  if(!MD.dirty.b){const pg=S.map(x=>x.page).filter(Boolean);$('#rh-b').value=pg.length?`Buku teks m/s ${pg.join(', ')}`:(ch.pages?`Buku teks m/s ${ch.pages}`:'')}}
+/* ---------- jadual waktu ---------- */
+const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const TTDEF='07:30-08:00\n08:00-08:30\n08:30-09:00\n09:00-09:30\n09:30-10:00\n10:00-10:20 Rehat\n10:20-10:50\n10:50-11:20\n11:20-11:50\n11:50-12:20\n12:20-12:50\n12:50-13:20';
+function ttOf(){const T=D.tt=D.tt||{};T.days=T.days||'isnin';T.slots=T.slots??TTDEF;T.cells=T.cells||{};return T}
+function ttSlots(){return String(ttOf().slots).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})\s*(.*)$/);if(!m)return null;const p=v=>v.padStart(2,'0');return{s:`${p(m[1])}:${m[2]}`,e:`${p(m[3])}:${m[4]}`,lab:m[5].trim(),brk:!!m[5].trim()}}).filter(Boolean)}
+const ttDays=()=>({isnin:[1,2,3,4,5],ahad:[0,1,2,3,4],sabtu:[1,2,3,4,5,6]}[ttOf().days]||[1,2,3,4,5]);
+const hue=id=>{const i=D.classes.findIndex(x=>x.id===id);return i<0?0:(i*67+210)%360};
+function lessonsOn(day){const T=ttOf(),out=[];let cur=null;ttSlots().forEach((p,i)=>{const v=p.brk?null:T.cells[`${day}-${i}`],id=v?(v.cls?'c:'+v.cls:'t:'+v.text):null;
+  if(id&&cur&&cur.id===id){cur.e=p.e;cur.n++}else{if(cur)out.push(cur);cur=id?{id,cls:v.cls||'',text:v.text||'',s:p.s,e:p.e,n:1}:null}});if(cur)out.push(cur);return out}
+function weekDates(){const d=new Date(today()+'T00:00:00'),st=ttOf().days==='ahad'?0:1;d.setDate(d.getDate()-((d.getDay()-st+7)%7));return ttDays().map(x=>{const t=new Date(d);t.setDate(d.getDate()+((x-st+7)%7));return isoD(t)})}
+const rphFor=(date,cid,s)=>D.rphs.find(r=>r.date===date&&(r.classes||[]).includes(cid)&&(r.slot===`${date}|${cid}|${s}`||!r.time||(r.time||'').startsWith(s)));
+function ttCount(){const T=ttOf(),P=ttSlots(),m={};ttDays().forEach(d=>P.forEach((p,i)=>{const v=!p.brk&&T.cells[`${d}-${i}`];if(v&&v.cls)m[v.cls]=(m[v.cls]||0)+1}));return m}
+const cellLab=v=>{if(!v)return '';if(v.cls){const k=clsBy(v.cls);return k?`${esc(k.name)}<div class="am" style="font-weight:400">${esc(sk(k))}</div>`:'<span class="am">kelas dipadam</span>'}return esc(v.text||'')};
+const cellSty=v=>v&&v.cls?`background:color-mix(in srgb,hsl(${hue(v.cls)} 70% 50%) 22%,var(--card));border-color:hsl(${hue(v.cls)} 55% 50%)`:v&&v.text?'background:var(--paper)':'';
+const hmNow=()=>{const n=new Date(),p=v=>String(v).padStart(2,'0');return `${p(n.getHours())}:${p(n.getMinutes())}`};
+let BRUSH=null;
+function ttCellModal(k){if(RO)return;const v=ttOf().cells[k]||{},[d,i]=k.split('-').map(Number),p=ttSlots()[i];if(!p)return;MD={k:'ttc',key:k};
+  open(`<h2>${HARI[d]} · ${p.s}–${p.e}</h2><label for="tc-c">Kelas</label><select id="tc-c"><option value="">— Bukan kelas dalam sistem —</option>${D.classes.map(x=>`<option value="${esc(x.id)}"${v.cls===x.id?' selected':''}>${esc(x.name)} · ${esc(sk(x))}</option>`).join('')}</select>
+  <label for="tc-t">Atau teks (cth. Mesyuarat, Kelas tambahan, PJ 2 Cerdik)</label><input type="text" id="tc-t" value="${esc(v.text||'')}">
+  <div class="acts"><button class="btn ghost danger" data-act="tcclr">Kosongkan</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="tcsave">Simpan</button></div>`)}
+const GV={};
+GV.jadual={title:'Jadual waktu',desc:'Jadual waktu peribadi guru · dikongsi oleh semua kelas',
+  head(){const dw=new Date(today()+'T00:00:00').getDay(),on=ttDays().includes(dw),L=on?lessonsOn(dw):[],hm=hmNow(),cnt=ttCount(),tot=Object.values(cnt).reduce(sum,0),nx=L.find(l=>l.e>hm);
+    return{find:!on?`Hari ini (${HARI[dw]}) bukan hari persekolahan dalam jadual.`:L.length?`Hari ini (${HARI[dw]}): ${L.length} sesi${nx?`; ${nx.s<=hm?'sedang berlangsung':'seterusnya'} <b>${nx.s}–${nx.e}</b> ${esc(nx.cls?clsBy(nx.cls)?.name||'':nx.text)}`:'; tiada lagi sesi hari ini'}.`:`Hari ini (${HARI[dw]}) tiada slot dalam jadual.`,
+      pic:L.length?`<div class="tday">${L.map(l=>`<div class="tl${l.s<=hm&&l.e>hm?' now':''}"><b>${l.s}</b><span>${esc(l.cls?clsBy(l.cls)?.name||'':l.text)}<span class="am">hingga ${l.e} · ${l.n} waktu${l.cls?' · '+esc(sk(clsBy(l.cls)||{})):''}</span></span>${l.cls?(rphFor(today(),l.cls,l.s)?'<span class="up">RPH ✓</span>':`<button class="lk" data-rphl="${today()}|${esc(l.cls)}|${l.s}|${l.e}">Tulis RPH</button>`):''}</div>`).join('')}</div>`:'',
+      figs:fig('Waktu mengajar seminggu',tot)+fig('Slot terisi',Object.keys(ttOf().cells).length)+fig('Kelas',Object.keys(cnt).length)}},
+  sub(){return `<div class="chips"><span class="sp"></span><button class="btn ghost pr" data-print="tt">Cetak jadual waktu</button></div>`},
+  grid(){const T=ttOf(),P=ttSlots(),dw=new Date(today()+'T00:00:00').getDay();let n=0;if(!P.length)return '<p class="empty">Tiada slot masa. Isi Tetapan jadual di panel sisi.</p>';
+    return `<table><thead><tr><th class="nm">Hari</th>${P.map(p=>p.brk?`<th class="brk">${esc(p.lab)}</th>`:`<th class="q">${++n}<div class="am">${p.s}–${p.e}</div></th>`).join('')}</tr></thead><tbody>${ttDays().map(d=>`<tr${d===dw?' class="today"':''}><th class="nm" scope="row">${HARI[d]}</th>${P.map((p,i)=>p.brk?'<td class="brk"></td>':`<td class="cen" style="padding:3px"><button class="ttc" data-tc="${d}-${i}" style="${cellSty(T.cells[`${d}-${i}`])}" aria-label="${HARI[d]} ${p.s}">${cellLab(T.cells[`${d}-${i}`])}</button></td>`).join('')}</tr>`).join('')}</tbody></table>`},
+  hint:'Pilih berus di panel sisi (kelas, teks atau pemadam), kemudian klik petak untuk mengisi dengan pantas. Tanpa berus, klik petak untuk mengubah satu slot. Slot berturut-turut kelas yang sama dikira sebagai satu sesi untuk RPH.',
+  side(){const T=ttOf(),cnt=ttCount(),b=BRUSH;
+    return `<div class="pan"><h2>Isi jadual</h2><p class="hint" style="margin:0">Pilih berus, kemudian klik petak. Klik semula petak kelas yang sama untuk mengosongkan.</p><div class="row" style="margin-top:8px">${D.classes.map(k=>`<button class="cp" data-brush="c:${esc(k.id)}" aria-pressed="${!!(b&&b.cls===k.id)}" style="border-color:hsl(${hue(k.id)} 55% 50%)">${esc(k.name)}</button>`).join('')}<button class="cp" data-brush="x" aria-pressed="${!!(b&&b.x)}">Pemadam</button><button class="cp" data-brush="0" aria-pressed="${!b}">Tiada berus</button></div>
+    <label for="brt">Teks lain</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="brt" value="${esc(b&&b.text||'')}" placeholder="cth. Mesyuarat, Relief"><button class="btn ghost sm" data-brush="t">Guna</button></div>${b?`<p class="hint">Berus aktif: <b>${b.x?'Pemadam':esc(b.cls?clsBy(b.cls)?.name||'':b.text)}</b></p>`:''}</div>
+    <div class="pan"><h2>Waktu seminggu</h2><ul class="lst">${D.classes.map(k=>`<li><span>${esc(k.name)}<br><span class="am">${esc(sk(k))}</span></span><span class="m">${cnt[k.id]||0} waktu${chaps(k).length?`<br>RPT ${D.rpt[k.id]?.wpw||3}`:''}</span></li>`).join('')||'<li class="e">Tiada kelas.</li>'}</ul><button class="btn ghost w" data-ttwpw>Guna bilangan ini untuk RPT</button></div>
+    <form class="pan" id="ftt"><h2>Tetapan jadual</h2><label for="tt-d">Hari persekolahan</label><select id="tt-d"><option value="isnin"${T.days==='isnin'?' selected':''}>Isnin – Jumaat</option><option value="ahad"${T.days==='ahad'?' selected':''}>Ahad – Khamis</option><option value="sabtu"${T.days==='sabtu'?' selected':''}>Isnin – Sabtu</option></select>
+    <label for="tt-s">Slot masa (satu setiap baris)</label><textarea id="tt-s" rows="10">${esc(T.slots)}</textarea><p class="hint">Format <b>07:30-08:00</b>. Tambah perkataan selepas masa untuk slot tanpa PdP, cth. <b>10:00-10:20 Rehat</b>. Menambah atau membuang baris di tengah akan mengalihkan isi petak.</p><button class="btn w" type="submit">Simpan tetapan</button></form>`}};
+GV.rph={title:'RPH',desc:'Rancangan Pengajaran Harian semua kelas',
+  lessons(){const L=[];weekDates().forEach(dt=>lessonsOn(new Date(dt+'T00:00:00').getDay()).forEach(l=>{if(l.cls&&clsBy(l.cls))L.push({...l,date:dt})}));return L},
+  head(){const les=this.lessons(),wd=weekDates(),done=les.filter(l=>rphFor(l.date,l.cls,l.s)),nr=D.rphs.filter(r=>!r.ref).length;
+    return{find:les.length?`Minggu ini: ${les.length} sesi mengikut jadual waktu, <b>${done.length}</b> sudah ada RPH${les.length-done.length?`, <b class="r">${les.length-done.length} belum</b>`:''}.`:(Object.keys(ttOf().cells).length?'Tiada kelas minggu ini dalam jadual waktu.':'Isi tab Jadual waktu supaya sesi minggu ini dan RPH yang belum ditulis dipaparkan di sini.'),
+      pic:les.length?`<div class="tday">${les.map(l=>{const r=rphFor(l.date,l.cls,l.s),k=clsBy(l.cls);return `<div class="tl${l.date===today()?' now':''}"><b>${l.s}</b><span>${HARI[new Date(l.date+'T00:00:00').getDay()]} ${fmtD(l.date)} · ${esc(k.name)}<span class="am">hingga ${l.e} · ${esc(sk(k))}</span></span>${r?`<button class="lk" data-rphe="${esc(r.id)}">RPH ✓</button>`:`<button class="btn sm" data-rphl="${l.date}|${esc(l.cls)}|${l.s}|${l.e}">Tulis RPH</button>`}</div>`}).join('')}</div>`:'',
+      figs:fig('RPH minggu ini',D.rphs.filter(r=>wd.includes(r.date)).length)+fig('Belum ditulis',les.length-done.length,1)+fig('Tiada refleksi',nr,1)}},
+  sub(){const f=D.ui.rphf||'';return `<div class="chips"><button class="cp" data-rphf="" aria-pressed="${!f}">Semua kelas</button>${D.classes.map(k=>`<button class="cp" data-rphf="${esc(k.id)}" aria-pressed="${f===k.id}">${esc(k.name)}</button>`).join('')}<span class="sp"></span><button class="btn ghost pr" data-rphnew>+ RPH baharu</button><button class="btn ghost pr" data-print="rphwg">Cetak RPH minggu ini</button></div>`},
+  grid(){const f=D.ui.rphf||'',L=D.rphs.filter(r=>!f||(r.classes||[]).includes(f)).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||'').localeCompare(a.time||''));if(!L.length)return '<p class="empty">Tiada RPH.</p>';
+    return `<table><thead><tr><th class="num">Tarikh</th><th>Masa</th><th>Kelas</th><th>Bab</th><th>Standard pembelajaran</th><th>Refleksi</th><th></th></tr></thead><tbody>${L.map(r=>{const ch=chapsK(r.key).find(x=>x.id===r.chId);return `<tr><td class="num">${fmtD(r.date)}</td><td>${esc(r.time||'')}</td><td>${esc(rphCls(r).map(k=>k.name).join(', '))}<div class="am">${esc(r.key||'')}</div></td><td>${ch?esc(chLab(ch)):'—'}</td><td>${esc(r.sp.join(', ')||r.spx||'')}</td><td>${r.ref?esc(r.ref.slice(0,60))+(r.ref.length>60?'…':''):'<span class="dn">belum</span>'}</td><td class="num" style="white-space:nowrap"><button class="lk" data-rphe="${esc(r.id)}">Ubah</button> · <button class="lk" data-rphc="${esc(r.id)}">Salin</button> · <button class="lk" data-rphp="${esc(r.id)}">Cetak</button></td></tr>`}).join('')}</tbody></table>`},
+  hint:'RPH yang disimpan menanda SP sebagai diajar bagi setiap kelas yang dipilih dan mengemas kini RPT. “Salin” menyalin teks untuk ditampal ke sistem e-RPH sekolah.',
+  side(){const K=D.classes.filter(k=>chaps(k).length);return `<div class="pan"><h2>SP seterusnya mengikut RPT</h2><ul class="lst">${K.map(k=>{const it=nextItem(k);return `<li><span>${esc(k.name)}<br><span class="am" style="white-space:normal">${it?`<b>${esc(it.code)}</b> ${esc(it.label.slice(0,48))}${it.label.length>48?'…':''}`:'semua selesai'}</span></span>${it?`<button class="lk" data-rphnew="${esc(it.key)}" data-cid="${esc(k.id)}">RPH</button>`:''}</li>`}).join('')||'<li class="e">Tiada kelas berbab. Tetapkan DK kelas dahulu.</li>'}</ul></div>`}};
+function renderG(){const v=GV[D.view],h=v.head();
+  $('#head').innerHTML=headHtml(v.title,typeof v.desc==='function'?v.desc():v.desc,h);
+  $('#sub').innerHTML=v.sub();$('#grid').innerHTML=v.grid();$('#gh').textContent=v.hint||'';$('#side').innerHTML=v.side();enhance();
+  $('#grid').classList.toggle('plain',!!v.plain);
+  if(RO)$('#grid').querySelectorAll('button.ttc').forEach(e=>e.disabled=true)}
+function reportG(kind,sid){if(kind==='tt'){const T=ttOf(),P=ttSlots();let n=0;
+    return{t:'Jadual Waktu Peribadi',land:true,b:`<p style="margin:0">${esc(D.settings.teacher||'')}${D.settings.teacher?' · ':''}Sesi ${esc(D.year)}</p><table style="font-size:9pt"><thead><tr><th>Hari</th>${P.map(p=>p.brk?`<th style="width:14px;font-size:7pt">${esc(p.lab)}</th>`:`<th>${++n}<br><small>${p.s}–${p.e}</small></th>`).join('')}</tr></thead><tbody>${ttDays().map(d=>`<tr><td><b>${HARI[d]}</b></td>${P.map((p,i)=>{const v=!p.brk&&T.cells[`${d}-${i}`];return p.brk?'<td style="background:#eee"></td>':`<td style="height:15mm">${v?(v.cls?`<b>${esc(clsBy(v.cls)?.name||'')}</b><br><small>${esc(sk(clsBy(v.cls)||{}))}</small>`:esc(v.text)):''}</td>`}).join('')}</tr>`).join('')}</tbody></table>
+    <h2>Waktu seminggu</h2><table style="width:auto"><tbody>${Object.entries(ttCount()).map(([id,n])=>`<tr><td class="n">${esc(clsBy(id)?.name||'')} · ${esc(sk(clsBy(id)||{}))}</td><td>${n} waktu</td></tr>`).join('')}</tbody></table>`}}
+  const wd=weekDates(),L=kind==='rphg'?D.rphs.filter(r=>r.id===sid):D.rphs.filter(r=>wd.includes(r.date)).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));if(!L.length)return null;
+  return{t:kind==='rphg'?'Rancangan Pengajaran Harian':'RPH Minggu Ini',b:L.map((r,i)=>`<div style="${i?'page-break-before:always;break-before:page;':''}">${rphHtml(r)}</div>`).join('')}}
+function kkModal(id){if(RO)return;const c=cls(),P=kkpOf(c),p=id?P.find(x=>x.id===id):null,used=new Set(P.filter(x=>x!==p).flatMap(x=>x.members));MD={k:'kkp',id};
+  open(`<h2>${p?'Ubah projek kajian kes':'Projek kajian kes baharu'}</h2><label for="kp-t">Tajuk kajian</label><textarea id="kp-t" rows="2" style="font-family:Inter,sans-serif" placeholder="cth. Tempat kediaman manusia Zaman Prasejarah">${esc(p?.title||'')}</textarea>
+  <div class="two"><div><label for="kp-k">Jenis</label><select id="kp-k"><option value="kumpulan"${p?.kind!=='individu'?' selected':''}>Kumpulan</option><option value="individu"${p?.kind==='individu'?' selected':''}>Individu</option></select></div><div><label for="kp-p">Tarikh pembentangan</label><input type="date" id="kp-p" value="${esc(p?.present||'')}"></div></div>
+  <label>Ahli</label><div class="nl">${c.students.map(s=>`<label><input type="checkbox" data-kpm="${esc(s.id)}"${p?.members.includes(s.id)?' checked':''}><span>${esc(s.name)}</span><span class="m">${used.has(s.id)?'dalam projek lain':''}</span></label>`).join('')}</div>
+  <label for="kp-n">Catatan</label><input type="text" id="kp-n" value="${esc(p?.note||'')}">
+  <div class="acts">${p?'<button class="btn danger" data-act="kkdel">Padam projek</button>':''}<span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="kksave">Simpan</button></div>`)}
+V.plan={title:'Rancangan & PdP',
+  mode(c){return D.ui.pl[c.id]==='kk'?'kk':'rpt'},
+  sub(c){const m=this.mode(c);return `<div class="chips">${[['rpt','Rancangan tahunan'],['kk','Kajian kes']].map(([k,t])=>`<button class="cp" data-plm="${k}" aria-pressed="${m===k}">${t}</button>`).join('')}<span class="sp"></span>${m==='rpt'?'<button class="btn ghost pr" data-print="rpt">Cetak RPT</button>':'<button class="btn ghost pr" data-kknew>+ Projek</button><button class="btn ghost pr" data-print="kk">Cetak kajian kes</button>'}</div>`},
+  head(c){return this[this.mode(c)+'H'](c)},grid(c){return this[this.mode(c)+'G'](c)},side(c){return this[this.mode(c)+'S'](c)},
+  hint(c){return{rpt:'Ubah minggu atau bilangan waktu terus dalam jadual; item lain disusun semula secara automatik. SP ditanda diajar melalui RPH atau senarai semak SP dalam TP mengikut bab.',kk:'Klik petak langkah untuk tanda siap (tarikh direkod). TP kajian kes diisi dalam TP mengikut bab → Kajian Kes.'}[this.mode(c)]},
+  rptH(c){if(!chaps(c).length)return{find:'Belum ada bab. Tetapkan DK kelas atau tambah bab dalam TP mengikut bab untuk menjana rancangan tahunan.',pic:'',figs:''};
+    const S=rptStat(c),K=calc0(),o=offMap(),byW={};S.L.forEach(x=>{(byW[x.week]=byW[x.week]||[]).push(x)});
+    const st=S.cw<1?'Sesi belum bermula':S.cw>K.weeks?'Sesi telah tamat':S.late.length?`<b class="r">Ketinggalan ${S.lag} minggu</b> (${S.late.length} item, bermula ${esc(S.first.code||S.first.label)})`:'<b style="color:var(--blue)">Mengikut jadual</b>';
+    return{find:`Minggu ${Math.max(0,Math.min(S.cw,K.weeks))} daripada ${K.weeks}: ${S.done}/${S.L.length} item selesai. ${st}.`,
+      pic:`<div><div class="wks" role="img" aria-label="Kemajuan mingguan">${Array.from({length:K.weeks},(_,i)=>{const w=i+1,it=byW[w]||[],cl=o[w]?'o':!it.length?'':it.every(x=>x.done)?'d':w<=S.cw&&it.some(x=>!x.done)?'b':'p';return `<i class="${cl}${w===S.cw?' now':''}" title="Minggu ${w} (${fmtD(weekStart(w))})${o[w]?': '+esc(o[w]):it.length?': '+it.map(x=>x.code||x.label).join(', '):''}">${w}</i>`}).join('')}</div>
+      <div class="leg"><span style="--c:var(--t5)">Selesai</span><span style="--c:color-mix(in srgb,var(--t5) 28%,transparent)">Dirancang</span><span style="--c:color-mix(in srgb,var(--red) 30%,transparent)">Tertunggak</span><span style="--c:var(--rule)">Cuti / peperiksaan</span></div></div>`,
+      figs:fig('Minggu semasa',S.cw<1?'—':Math.min(S.cw,K.weeks))+fig('Selesai',`${S.done}/${S.L.length}`)+fig('Tertunggak',S.late.length,1)}},
+  rptG(c){const L=rptItems(c);if(!L.length)return '<p class="empty">Tiada item.</p>';const o=offMap(),K=calc0(),cw=weekNow(),R=rptOf(c),rc=D.rphs.filter(r=>(r.classes||[]).includes(c.id));let out='',lastW=0;
+    const sep=(a,b)=>{let h='';for(let w=a;w<b;w++)if(o[w])h+=`<tr class="wsep"><td>M${w}</td><td colspan="6">${fmtD(weekStart(w))} · ${esc(o[w])}</td></tr>`;return h};
+    L.forEach(it=>{if(it.week>lastW){out+=sep(lastW+1,it.week);lastW=it.week}const n=rc.filter(r=>r.chId===it.ch.id&&(it.sp?r.sp.includes(it.code):true)).length;
+      out+=`<tr><td class="num"><input class="sm" type="number" min="1" max="${K.weeks}" data-rw="${esc(it.key)}" value="${it.week}" aria-label="Minggu ${esc(it.code||it.label)}"${R.wk[it.key]!=null?' style="border-color:var(--blue)"':''}></td><td class="num" style="font-size:13px">${fmtD(weekStart(it.week))}</td><td>${esc(chLab(it.ch))}</td><td><b>${esc(it.code)}</b> ${esc(it.label)}</td><td class="num">${it.page?'m/s '+esc(it.page):''}</td><td class="num"><input class="sm" type="number" min="1" max="20" data-rt="${esc(it.key)}" value="${it.waktu}" aria-label="Waktu"></td>
+      <td>${it.done?`<span class="up">✓ ${fmtD(it.done)}</span>`:it.sp?(it.week<=cw?'<span class="dn">Tertunggak</span>':'<span class="am">Belum</span>'):`<label class="ck" style="margin:0"><input type="checkbox" data-rd="${esc(it.key)}"> ${it.week<=cw?'<span class="dn">Tertunggak</span>':'Selesai?'}</label>`}${n?`<br><span class="am">${n} RPH</span>`:''}${!it.done&&it.code!=='KK'?` <button class="lk" data-rphnew="${esc(it.key)}">RPH</button>`:''}</td></tr>`});
+    out+=sep(lastW+1,K.weeks+1);
+    return `<table><thead><tr><th class="num">Minggu</th><th class="num">Mula</th><th>Bab</th><th>Kandungan / Standard pembelajaran</th><th class="num">Buku teks</th><th class="num">Waktu</th><th>Status</th></tr></thead><tbody>${out}</tbody></table>`},
+  rptS(c){const K=calc0(),R=rptOf(c),cap=teachWeeks().length*R.wpw,need=rptItems(c).reduce((a,x)=>a+x.waktu,0);
+    return `<form class="pan" id="fcal"><h2>Kalendar sesi ${esc(D.year)}</h2><p class="hint" style="margin:0">Dikongsi oleh semua kelas.</p><div class="two"><div><label for="cl-s">Isnin minggu 1</label><input type="date" id="cl-s" value="${esc(K.start)}"></div><div><label for="cl-w">Bilangan minggu</label><input type="number" id="cl-w" min="10" max="60" value="${K.weeks}"></div></div>
+    <label for="cl-o">Minggu tiada PdP (cuti / peperiksaan)</label><textarea id="cl-o" rows="4" style="font-family:Inter,sans-serif" placeholder="cth. 12-13:Cuti penggal 1, 20:UPT, 26-27:Cuti pertengahan tahun">${esc(K.off)}</textarea><p class="hint">Format: minggu:keterangan, dipisahkan koma. Rujuk kalendar akademik sekolah.</p>
+    <label for="cl-p">Waktu seminggu bagi ${esc(c.name)}</label><input type="number" id="cl-p" min="1" max="10" value="${R.wpw}"><button class="btn w" type="submit">Simpan &amp; susun semula</button>
+    <p class="hint">Keperluan ${need} waktu · tersedia ${cap} waktu (${teachWeeks().length} minggu PdP × ${R.wpw}).${need>cap?' <b style="color:var(--red)">Waktu tidak mencukupi.</b>':''}</p><button class="btn ghost w" type="button" data-rptreset>Buang pindaan minggu manual</button></form>
+    <div class="pan"><h2>Kemajuan semua kelas</h2><ul class="lst">${D.classes.filter(k=>chaps(k).length).map(k=>{const S=rptStat(k);return `<li><span>${esc(k.name)}<br><span class="am">${esc(sk(k))}</span></span><span class="m ${S.late.length?'dn':'up'}">${S.late.length?`ketinggalan ${S.lag} mg`:'mengikut jadual'}<br>${S.done}/${S.L.length}</span></li>`}).join('')||'<li class="e">Tiada kelas berbab.</li>'}</ul></div>`},
+  kkH(c){const P=kkpOf(c),n=c.students.length,inP=new Set(P.flatMap(p=>p.members)),fin=P.filter(p=>p.steps&&p.steps[8]).length,kk=kkStat(c);
+    return{find:P.length?`${P.length} projek kajian kes; ${inP.size}/${n} murid sudah dalam projek; ${fin} projek selesai dibentangkan.${kk?` TP kajian kes: ${kk.done}/${n} murid dinilai.`:''}`:'Belum ada projek kajian kes. Kajian kes wajib sekurang-kurangnya sekali setahun (DK).',
+      pic:P.length?`<div class="hb">${P.map(p=>{const d=KKS.filter((_,i)=>p.steps?.[i+1]).length;return `<div class="hr"><div class="lb">${esc(p.title.slice(0,40))}${p.title.length>40?'…':''}</div><div class="sbar"><i style="width:${d/8*100}%;background:var(--t5)"></i></div><div class="v">${d}/8</div></div>`}).join('')}</div>`:'',
+      figs:fig('Projek',P.length)+fig('Murid dalam projek',`${inP.size}/${n}`)+fig('Belum ada projek',n-inP.size,1)}},
+  kkG(c){const P=kkpOf(c);if(!P.length)return '<p class="empty">Tiada projek.</p>';const nm=id=>c.students.find(s=>s.id===id)?.name||'';
+    return `<table><thead><tr><th class="nm">Projek</th>${KKS.map((k,i)=>`<th class="q" title="${esc(k)}">L${i+1}<div class="am">${esc(k.split(' ')[0])}</div></th>`).join('')}<th class="num">Pembentangan</th><th></th></tr></thead><tbody>${P.map(p=>`<tr><th class="nm" scope="row">${esc(p.title)}<div class="am" style="white-space:normal">${p.kind==='individu'?'Individu':'Kumpulan'} · ${esc(p.members.map(nm).join(', '))}</div></th>${KKS.map((k,i)=>`<td class="cen"><button class="kks${p.steps?.[i+1]?' on':''}" data-kks="${esc(p.id)}:${i+1}" title="${esc(k)}${p.steps?.[i+1]?' · '+fmtD(p.steps[i+1]):''}" aria-label="${esc(k)}">${p.steps?.[i+1]?'✓':i+1}</button></td>`).join('')}<td class="num">${p.present?fmtD(p.present):'—'}</td><td class="num"><button class="lk" data-kke="${esc(p.id)}">Ubah</button></td></tr>`).join('')}</tbody></table>`},
+  kkS(c){const P=kkpOf(c),inP=new Set(P.flatMap(p=>p.members)),miss=c.students.filter(s=>!inP.has(s.id)),kk=chaps(c).find(x=>x.kk);
+    return `<div class="pan"><h2>Langkah kajian kes (DK)</h2><ol style="margin:0;padding-left:20px;font-size:14px">${KKS.map(k=>`<li>${k}</li>`).join('')}</ol><p class="hint">Wajib sekurang-kurangnya sekali dalam sesi; empat waktu PdP dicadangkan untuk taklimat dan bimbingan.</p>${kk?`<button class="btn ghost w" data-tpgo="${esc(kk.id)}">Isi TP kajian kes</button>`:'<p class="hint">Tetapkan DK (dengan bab Kajian Kes) untuk mengisi TP kajian kes.</p>'}</div>
+    <div class="pan"><h2>Belum ada projek</h2><ul class="lst">${miss.map(s=>`<li><span>${esc(s.name)}</span></li>`).join('')||'<li class="e">Semua murid dalam projek.</li>'}</ul><button class="btn ghost w" data-kknew>+ Projek baharu</button></div>`}
+};
+/* ---------- ui/ux ---------- */
+function tabsHtml(c){const dw=new Date(today()+'T00:00:00').getDay(),tdy=new Set(ttDays().includes(dw)?lessonsOn(dw).map(l=>l.cls).filter(Boolean):[]),G={};
+  D.classes.forEach(x=>(G[sk(x)]=G[sk(x)]||[]).push(x));const multi=Object.keys(G).length>1;
+  return Object.entries(G).map(([g,L])=>(multi?`<span class="tg">${esc(g)}</span>`:'')+L.map(x=>{const n=bkOut(x).n;return `<button class="tab${tdy.has(x.id)?' td':''}" role="tab" data-cls="${esc(x.id)}" aria-selected="${!!(c&&x.id===c.id)}"${tdy.has(x.id)||n?` title="${[tdy.has(x.id)?'Ada kelas hari ini':'',n?`${n} murid tidak hantar / tidak lengkap dalam semakan terkini`:''].filter(Boolean).join(' · ')}"`:''}>${esc(x.name)}${!multi&&x.subject?' · '+esc(x.subject):''}${n?`<span class="bd">${n}</span>`:''}</button>`}).join('')).join('')+'<button class="tab add" data-addc>+ Kelas</button>'}
+function bkOut(c){const k=books(c).slice(-1)[0];if(!k)return{n:0};const L=c.students.filter(s=>['T','K'].includes(bst(c,k,s)));return{n:L.length,k}}
+function riskList(c){if(!chaps(c).length)return[];const R=riskOf(c);return c.students.filter(s=>{const a=tpAll(c,s);return a!=null&&Math.round(a)<=R})}
+function obSteps(){const real=D.classes.filter(x=>!x.sample);return[
+  {t:'Tambah kelas sendiri',ok:real.length>0,b:'<button class="lk" data-addc>Tambah</button>'},
+  {t:'Import senarai nama murid',ok:real.some(x=>x.students.length),b:'<button class="lk" data-imp>Import</button>'},
+  {t:'Pilih Dokumen Kurikulum bagi kelas',ok:D.classes.some(x=>x.dk),b:D.classes.length?`<button class="lk" data-go="${esc((real[0]||D.classes[0]).id)}|murid">Pilih</button>`:''},
+  {t:'Isi jadual waktu',ok:Object.keys(ttOf().cells).length>0,b:'<button class="lk" data-gv="jadual">Isi</button>'},
+  {t:'Tetapkan kalendar & RPT',ok:!!(D.cal&&D.cal.start),b:D.classes.length?`<button class="lk" data-go="${esc((real[0]||D.classes[0]).id)}|plan">Tetapkan</button>`:''},
+  {t:'Tetapkan PIN (pilihan)',ok:!!lockCfg(),b:'<button class="lk" data-opset="Keselamatan">Tetapkan</button>'},
+  {t:'Buat sandaran pertama',ok:!!D.meta.lastBackup,b:'<button class="lk" data-bknow>Sandaran</button>'}]}
+function obPanel(force){const S=obSteps(),n=S.filter(x=>x.ok).length;if(!force&&(n===S.length||D.ui.obHide===D.year))return '';
+  return `<div class="pan"><h2>Senarai semak permulaan</h2><p class="hint" style="margin:0">${n}/${S.length} selesai</p><div class="meter"><i style="width:${Math.round(n/S.length*100)}%"></i></div>
+  <ul class="obl">${S.map(x=>`<li class="${x.ok?'ok':''}"><i>${x.ok?'✓':''}</i><span>${x.t}</span>${x.ok?'':x.b}</li>`).join('')}</ul><button class="btn ghost sm" data-obhide style="margin-top:10px">Sembunyikan untuk sesi ini</button></div>`}
+GV.hari={title:'Hari ini',plain:true,desc:()=>`${HARI[new Date(today()+'T00:00:00').getDay()]}, ${fmtLong(today())} · Sesi ${esc(D.year||'')}`,
+  acts(){const A=[],wk=GV.rph.lessons().filter(l=>l.date<=today()&&!rphFor(l.date,l.cls,l.s));
+    wk.slice(0,6).forEach(l=>A.push({c:'--red',t:`RPH belum ditulis: <b>${esc(clsBy(l.cls).name)}</b>`,s:`${HARI[new Date(l.date+'T00:00:00').getDay()]} ${fmtD(l.date)}, ${l.s}–${l.e}`,b:`<button class="btn sm" data-rphl="${l.date}|${esc(l.cls)}|${l.s}|${l.e}">Tulis RPH</button>`}));
+    if(wk.length>6)A.push({c:'--red',t:`${wk.length-6} lagi RPH belum ditulis minggu ini`,s:'',b:'<button class="btn ghost sm" data-gv="rph">Buka RPH</button>'});
+    D.classes.forEach(c=>{const o=bkOut(c);if(o.n)A.push({c:'--amb',t:`<b>${esc(c.name)}</b>: ${o.n} murid tidak hantar atau tidak lengkap`,s:`Semakan “${esc(o.k.title)}”, ${fmtD(o.k.date)}`,b:`<button class="btn ghost sm" data-go="${esc(c.id)}|buku">Buka</button>`});
+      if(chaps(c).length&&D.cal&&D.cal.start){const st=rptStat(c);if(st.late.length)A.push({c:'--amb',t:`<b>${esc(c.name)}</b>: ${st.late.length} perkara RPT tertunggak`,s:`Lewat ${st.lag} minggu persekolahan · seterusnya ${esc(st.first.code||'')}`,b:`<button class="btn ghost sm" data-go="${esc(c.id)}|plan|rpt">Buka RPT</button>`})}
+      const r=riskList(c);if(r.length)A.push({c:'--t2',t:`<b>${esc(c.name)}</b>: ${r.length} murid perlu intervensi TP`,s:r.slice(0,3).map(x=>esc(x.name)).join(', ')+(r.length>3?` dan ${r.length-3} lagi`:''),b:`<button class="btn ghost sm" data-go="${esc(c.id)}|tp">Buka TP</button>`});
+      const P=(D.kkp[c.id]||[]).filter(p=>!(p.steps&&p.steps[8]));if(P.length){const nx=P.map(p=>{let i=1;while(i<=8&&p.steps&&p.steps[i])i++;return i}),mn=Math.min(...nx);A.push({c:'--t5',t:`<b>${esc(c.name)}</b>: ${P.length} projek kajian kes belum selesai`,s:`Langkah paling awal: ${mn}. ${esc(KKS[mn-1]||'')}`,b:`<button class="btn ghost sm" data-go="${esc(c.id)}|plan|kk">Buka</button>`})}});
+    const S=D.settings,iv=+S.bkDays||0,last=D.meta.lastBackup,days=last?Math.floor((Date.now()-new Date(last))/864e5):null;
+    if(iv&&(days==null||days>=iv))A.push({c:'--red',t:'Buat sandaran data',s:last?`Sandaran terakhir ${days} hari lalu`:'Belum pernah membuat sandaran',b:'<button class="btn ghost sm" data-bknow>Sandaran</button>'});
+    return A},
+  head(){const dw=new Date(today()+'T00:00:00').getDay(),on=ttDays().includes(dw),L=on?lessonsOn(dw).filter(l=>l.cls?clsBy(l.cls):1):[],hm=hmNow(),A=this.acts(),wk=GV.rph.lessons().filter(l=>!rphFor(l.date,l.cls,l.s)).length,nr=D.classes.reduce((a,c)=>a+riskList(c).length,0),nb=D.classes.reduce((a,c)=>a+bkOut(c).n,0);
+    const nx=L.find(l=>l.e>hm);
+    return{find:!D.classes.length?'Mulakan dengan senarai semak di sebelah: tambah kelas, import murid dan isi jadual waktu.':`${L.length?`${L.length} sesi hari ini${nx?`; ${nx.s<=hm?'sedang berlangsung':'seterusnya'} <b>${nx.s}</b> ${esc(nx.cls?clsBy(nx.cls).name:nx.text)}`:', semua sudah selesai'}.`:(Object.keys(ttOf().cells).length?'Tiada sesi dalam jadual hari ini.':'Isi jadual waktu untuk melihat sesi hari ini.')} ${A.length?`<b class="r">${A.length} perkara perlu tindakan.</b>`:'Tiada perkara tertunggak.'}`,
+      pic:L.length?`<div class="tday">${L.map(l=>`<div class="tl${l.s<=hm&&l.e>hm?' now':''}"><b>${l.s}</b><span>${esc(l.cls?clsBy(l.cls).name:l.text)}<span class="am">hingga ${l.e}${l.cls?' · '+esc(sk(clsBy(l.cls))):''}</span></span>${l.cls?(rphFor(today(),l.cls,l.s)?`<button class="lk" data-rphe="${esc(rphFor(today(),l.cls,l.s).id)}">RPH ✓</button>`:`<button class="btn sm" data-rphl="${today()}|${esc(l.cls)}|${l.s}|${l.e}">Tulis RPH</button>`):''}</div>`).join('')}</div>`:'',
+      figs:fig('Sesi hari ini',L.filter(l=>l.cls).length)+fig('RPH belum (minggu ini)',wk,wk>0)+fig('Tidak hantar buku',nb,nb>0)+fig('Murid perlu intervensi',nr,nr>0)}},
+  sub(){return D.classes.length?`<div class="chips"><button class="btn pr" data-rphnew>+ RPH baharu</button><button class="btn ghost pr" data-gv="jadual">Jadual waktu</button><span class="sp"></span></div>`:''},
+  grid(){const A=this.acts(),dw=new Date(today()+'T00:00:00').getDay(),tdy=new Set(ttDays().includes(dw)?lessonsOn(dw).map(l=>l.cls):[]);
+    return `<h2 class="gsec">Perlu tindakan</h2><div class="blkc">${A.length?`<ul class="todo">${A.map(a=>`<li><i style="--c:var(${a.c})"></i><span>${a.t}${a.s?`<small>${a.s}</small>`:''}</span>${a.b}</li>`).join('')}</ul>`:'<p class="empty">Semua beres. Tiada perkara tertunggak.</p>'}</div>
+    <h2 class="gsec">Kelas anda</h2><div class="blkc">${D.classes.length?`<table><thead><tr><th>Kelas</th><th>Subjek</th><th class="num">Murid</th><th>Buku terkini</th><th class="num">TP perlu intervensi</th><th></th></tr></thead><tbody>${D.classes.map(c=>{const o=bkOut(c),k=books(c).slice(-1)[0],r=riskList(c);return `<tr><td><b>${esc(c.name)}</b>${tdy.has(c.id)?' <span class="pl pl-g">hari ini</span>':''}</td><td>${esc(sk(c))}</td><td class="num">${c.students.length}</td><td>${k?`${esc(k.title)} ${o.n?`<span class="pl pl-b">${o.n} belum</span>`:'<span class="pl pl-g">lengkap</span>'}`:'<span class="am">—</span>'}</td><td class="num">${chaps(c).length?(r.length?`<span class="dn">${r.length}</span>`:'0'):'—'}</td><td class="num"><button class="lk" data-go="${esc(c.id)}|buku">Buka kelas</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Belum ada kelas. <button class="lk" data-addc>Tambah kelas</button></p>'}</div>`},
+  hint:'',
+  side(){return obPanel()+`<div class="pan"><h2>Akses pantas</h2><ul class="lst"><li><span>Tulis RPH baharu</span><kbd>N</kbd></li><li><span>Cari murid</span><kbd>/</kbd></li><li><span>Jadual waktu</span><kbd>J</kbd></li><li><span>Semua pintasan</span><kbd>?</kbd></li></ul></div>`}};
+const PRX=/^(Cetak|Eksport|Muat turun|Template|Import|Laporan|Salin)/;
+function enhance(){const S=$('#sub');let ch=S.querySelector('.chips');const g=$('#grid'),ins=g.querySelector('input[data-g]'),bs=g.querySelector('button.bs');
+  if((ins||bs)&&!RO&&!ch){S.innerHTML='<div class="chips"><span class="sp"></span></div>';ch=S.querySelector('.chips')}
+  if(!ch)return;const sp=ch.querySelector('.sp'),ctl=document.createElement('div');ctl.className='ctl';
+  if(sp){let n=sp.nextSibling;while(n){const x=n.nextSibling;ctl.append(n);n=x}sp.remove()}
+  ch.querySelectorAll('.btn').forEach(b=>{if(/^\+/.test(b.textContent.trim()))b.classList.remove('ghost')});
+  if((ins||bs)&&!RO)ctl.insertAdjacentHTML('afterbegin',`${ins?'<button class="btn ghost pr" data-fillcol>Isi lajur</button>':''}<button class="btn ghost pr" data-cardm title="Isi satu murid pada satu masa, sesuai untuk telefon">Mod kad</button>`);
+  const out=[...ctl.querySelectorAll(':scope > .btn')].filter(b=>PRX.test(b.textContent.trim()));
+  if(out.length>=2){const d=document.createElement('div');d.className='mw';d.innerHTML='<button class="btn ghost pr" data-dd aria-haspopup="true" aria-expanded="false">Cetak &amp; fail ▾</button><div class="menu" hidden></div>';
+    const m=d.querySelector('.menu');ctl.append(d);out.forEach(b=>{b.className='';m.append(b)})}
+  if(ctl.children.length)ch.append(ctl)}
+function closeMenus(ex){document.querySelectorAll('.menu:not([hidden])').forEach(m=>{if(m!==ex){m.hidden=true;m.previousElementSibling?.setAttribute('aria-expanded','false')}})}
+/* settings sections */
+let SETSEC='Umum';
+const SORD=['Umum','Penghantaran buku','Tahap penguasaan (TP)','Peperiksaan & gred','Analisis item','Perbandingan & ETR','Dokumen Kurikulum (DK)','Keselamatan','Sandaran & storan'];
+function setSections(){const box=ov.querySelector('.box');if(!box)return;box.classList.add('wide');const acts=box.querySelector(':scope > .acts'),secs={};let curS=null;
+  [...box.children].forEach(n=>{if(n.tagName==='H2'||n===acts)return;if(n.tagName==='H3'){curS=document.createElement('section');curS.dataset.ss=n.textContent.trim();secs[curS.dataset.ss]=curS}if(curS)curS.append(n)});
+  const sb=document.createElement('section');sb.dataset.ss='Sandaran & storan';sb.innerHTML=`<h3>Sandaran &amp; storan</h3>${storeMeter()}<p class="hint">${D.meta.lastBackup?`Sandaran terakhir: ${fmtLong(D.meta.lastBackup.slice(0,10))}.`:'Belum pernah membuat sandaran.'} Tetapan peringatan sandaran ada dalam bahagian Penghantaran buku.</p><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="bkopen">Buka Sandaran</button></div>`;secs[sb.dataset.ss]=sb;
+  const keys=SORD.filter(k=>secs[k]).concat(Object.keys(secs).filter(k=>!SORD.includes(k)));if(!secs[SETSEC])SETSEC=keys[0];
+  const w=document.createElement('div');w.className='sset';w.innerHTML=`<nav aria-label="Bahagian tetapan">${keys.map(k=>`<button type="button" data-ssn="${esc(k)}" aria-current="${k===SETSEC}">${esc(k.replace(' (TP)','').replace(' (DK)',''))}</button>`).join('')}</nav><div class="ssb"></div>`;
+  keys.forEach(k=>{secs[k].hidden=k!==SETSEC;w.querySelector('.ssb').append(secs[k])});box.insertBefore(w,acts)}
+$('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-ssn]');if(!b)return;SETSEC=b.dataset.ssn;ov.querySelectorAll('[data-ssn]').forEach(x=>x.setAttribute('aria-current',x===b));ov.querySelectorAll('section[data-ss]').forEach(x=>x.hidden=x.dataset.ss!==SETSEC)});
+/* fill column */
+function fillModal(){if(RO)return;const g=$('#grid'),first=g.querySelector('tbody tr input[data-g]')?.closest('tr');if(!first)return;
+  const cols=[...first.querySelectorAll('input[data-g]')].map(i=>({c:i.dataset.c,l:(i.getAttribute('aria-label')||'').split(', ').slice(1).join(', ')||('Lajur '+(+i.dataset.c+1))}));
+  MD={k:'fill'};open(`<h2>Isi lajur</h2><p class="hint">Isi nilai yang sama untuk semua murid dalam satu lajur. Boleh dibatalkan dengan Buat asal.</p>
+  <label for="fl-c">Lajur</label><select id="fl-c">${cols.map(x=>`<option value="${esc(x.c)}"${String(LASTC)===x.c?' selected':''}>${esc(x.l)}</option>`).join('')}</select>
+  <label for="fl-v">Nilai</label><input type="text" id="fl-v" autocomplete="off" placeholder="cth. 3">
+  <label class="ck"><input type="checkbox" id="fl-e" checked> Petak kosong sahaja (jangan tulis ganti nilai sedia ada)</label>
+  <div class="acts"><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="fillgo">Isi</button></div>`);$('#fl-v').focus()}
+let LASTC=null;
+$('#ov').addEventListener('click',e=>{if(!e.target.closest('[data-act=fillgo]'))return;const j=$('#fl-c').value,v=$('#fl-v').value.trim(),oe=$('#fl-e').checked;if(v==='')return toast('Masukkan nilai');
+  snap();let ok=0,bad=0;$('#grid').querySelectorAll(`input[data-g][data-c="${CSS.escape(j)}"]`).forEach(n=>{if(oe&&n.value.trim()!=='')return;if(setCell(n,v))ok++;else{bad++;n.value=cur(n);paint(n)}});
+  save();close();render();toast(`${ok} petak diisi${bad?`, ${bad} ditolak kerana tidak sah`:''}`)});
+/* card mode */
+let CARD=null;
+function cardRows(){return[...$('#grid').querySelectorAll('tbody tr[data-s]')].filter(tr=>tr.querySelector('input[data-g],button.bs'))}
+function cardModal(i){const R=cardRows();if(!R.length)return toast('Tiada petak untuk diisi');if(i==null)i=0;i=Math.max(0,Math.min(R.length-1,i));CARD={i};
+  const tr=R[i],nm=tr.querySelector('.nm')?.textContent||'',F=[...tr.querySelectorAll('input[data-g],button.bs')];
+  const fld=F.map(el=>{const al=el.getAttribute('aria-label')||'';if(el.matches('button.bs')){const lab=al.split(', ').slice(1).join(', ').replace(/:.*$/,''),v=el.textContent.trim().replace('·','');
+      return `<div class="cf wd"><label>${esc(lab)}</label><div class="bsr">${['H','L','K','T',''].map(k=>`<button type="button" data-cb="${esc(el.id)}" data-v="${k}" aria-pressed="${v===k}" title="${k?BST[k]:'Kosongkan'}">${k||'—'}</button>`).join('')}</div></div>`}
+    let lab=al.split(', ').slice(1).join(', ');const mx=lab.match(/, markah penuh (\S+)$/);if(mx)lab=lab.slice(0,mx.index);lab=lab.charAt(0).toUpperCase()+lab.slice(1);const wd=el.dataset.g==='ans';
+    return `<div class="cf${wd?' wd':''}"><label for="cf-${esc(el.id)}">${esc(lab)}</label><div class="ip"><input type="text" id="cf-${esc(el.id)}" data-cf="${esc(el.id)}" value="${esc(el.value)}" inputmode="${el.getAttribute('inputmode')||'text'}" autocomplete="off"${el.classList.contains('bad')?' class="bad"':''}${wd?' style="text-align:left;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.06em"':''}>${mx?`<span>/ ${esc(mx[1])}</span>`:el.dataset.g==='tp'?`<span>TP1–${tpMax(cls())}</span>`:''}</div></div>`}).join('');
+  MD={k:'card'};open(`<div class="cfh"><h2>${esc(nm)}</h2><span class="am">${i+1} / ${R.length}</span></div><div class="cfg">${fld}</div>
+  <div class="cnav"><button class="btn ghost" data-cn="-1"${i?'':' disabled'}>‹ Sebelum</button><select data-cj aria-label="Lompat ke murid">${R.map((r,j)=>`<option value="${j}"${j===i?' selected':''}>${j+1}. ${esc(r.querySelector('.nm')?.textContent||'')}</option>`).join('')}</select><button class="btn" data-cn="1">${i<R.length-1?'Seterusnya ›':'Selesai'}</button></div>
+  <p class="hint">Enter untuk ke petak seterusnya. Butang H/L/K/T: Hantar, Lewat, Tidak lengkap, Tidak hantar.</p>`);ov.querySelector('.box').classList.add('cardm')}
+$('#ov').addEventListener('change',e=>{if(!MD||MD.k!=='card')return;const t=e.target;if(t.matches('[data-cj]'))return cardModal(+t.value);
+  if(t.matches('[data-cf]')){const o=document.getElementById(t.dataset.cf);if(!o)return;o.value=t.value;o.dispatchEvent(new Event('change',{bubbles:true}));const o2=document.getElementById(t.dataset.cf);t.classList.toggle('bad',!!o2&&o2.classList.contains('bad'))}});
+$('#ov').addEventListener('click',e=>{if(!MD||MD.k!=='card')return;const b=e.target.closest('[data-cb],[data-cn]');if(!b)return;
+  if(b.dataset.cb){const o=document.getElementById(b.dataset.cb);if(!o)return;setBk(o,b.dataset.v);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  const R=cardRows(),n=CARD.i+(+b.dataset.cn);if(n>=R.length){close();return toast('Selesai')}cardModal(n)});
+$('#ov').addEventListener('keydown',e=>{if(!MD||MD.k!=='card'||e.key!=='Enter'||!e.target.matches('[data-cf]'))return;e.preventDefault();e.target.dispatchEvent(new Event('change',{bubbles:true}));
+  const L=[...ov.querySelectorAll('[data-cf]')],k=L.indexOf(e.target);if(k<L.length-1){L[k+1].focus();L[k+1].select()}else ov.querySelector('[data-cn="1"]').click()});
+/* shortcuts */
+function keysModal(){MD={k:'keys'};open(`<h2>Pintasan papan kekunci</h2><table class="keys"><tbody>
+  ${[['H','Hari ini'],['K','Rekod kelas'],['R','Tab RPH'],['J','Jadual waktu'],['N','RPH baharu'],['1 – 5','Modul kelas: Buku, TP, Peperiksaan, Rancangan, Senarai murid'],['[ dan ]','Kelas sebelum / seterusnya'],['/','Cari murid'],['M','Mod padat (sembunyi ringkasan)'],['S','Tetapan'],['B','Sandaran'],['?','Senarai ini']].map(([k,t])=>`<tr><td><kbd>${k}</kbd></td><td>${t}</td></tr>`).join('')}
+  </tbody></table><h3>Dalam jadual markah dan TP</h3><table class="keys"><tbody>${[['Enter / ↓','Murid seterusnya'],['Shift+Enter / ↑','Murid sebelumnya'],['← →','Lajur sebelah (di hujung teks)'],['Tampal','Tampal blok daripada Excel']].map(([k,t])=>`<tr><td><kbd>${k}</kbd></td><td>${t}</td></tr>`).join('')}</tbody></table>
+  <h3>Dalam penghantaran buku</h3><table class="keys"><tbody>${[['H L K T','Hantar, Lewat, Tidak lengkap, Tidak hantar'],['Delete','Kosongkan'],['N','Catatan'],['Anak panah','Bergerak']].map(([k,t])=>`<tr><td><kbd>${k}</kbd></td><td>${t}</td></tr>`).join('')}</tbody></table>
+  <div class="acts"><span class="sp"></span><button class="btn" data-act="close">Tutup</button></div>`)}
+function goView(v){if(GV[v])D.view=v;else{if(!cls())return;D.view=v}save();render()}
+document.addEventListener('keydown',e=>{if(LOCKED||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;
+  if(e.key==='Escape'){closeMenus();return}
+  if(!ov.hidden||t.closest('input,textarea,select,[contenteditable]')||t.matches('button.bs'))return;
+  const k=e.key,lk=k.toLowerCase(),c=cls();let done=true;
+  if(k==='/'){qi.focus()}else if(k==='?'){keysModal()}else if(lk==='h')goView('hari');else if(lk==='r')goView('rph');else if(lk==='j')goView('jadual');
+  else if(lk==='k'){if(GV[D.view])goView(D.ui.lastV||'buku');else done=false}
+  else if(lk==='n'){if(!RO)rphModal(null,{})}
+  else if(/^[1-5]$/.test(k)){if(!GV[D.view]||c){goView(['buku','tp','exam','plan','murid'][+k-1])}}
+  else if(k==='['||k===']'){const i=D.classes.findIndex(x=>x.id===c?.id),n=D.classes[i+(k===']'?1:-1)];if(n){D.cur=n.id;if(GV[D.view])D.view=D.ui.lastV||'buku';save();render()}}
+  else if(lk==='m'){D.ui.compact=!D.ui.compact;save();render()}else if(lk==='s'){if(!RO)setModal()}else if(lk==='b'){if(!RO)bkModal()}else done=false;
+  if(done)e.preventDefault()});
+window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>140),{passive:true});
 /* ---------- render ---------- */
 function view(){const c=cls();if(D.view==='exam'&&c){if(D.ui.ex[sk(c)]==='trend')return V.trend;if(D.ui.exm[sk(c)]==='item'&&V.exam.ex(c))return V.item}return V[D.view]}
+let FIRST=true;
 function render(){
-  document.body.classList.toggle('ro',!!RO);
+  if(FIRST&&!LOCKED&&!ENVPEND){FIRST=false;if(D.classes.length||!D.view){if(!GV[D.view])D.ui.lastV=D.view;D.view='hari'}}
+  document.body.classList.toggle('ro',!!RO);document.body.classList.toggle('compact',!!D.ui.compact);
+  document.querySelectorAll('[data-mcompact]').forEach(b=>b.setAttribute('aria-pressed',!!D.ui.compact));
   $('#robar').innerHTML=RO?`<div class="wrap"><span>Arkib sesi <b>${esc(RO)}</b> · baca sahaja. Boleh dilihat, dicetak dan dieksport.</span><button class="btn sm" data-exitro>Kembali ke sesi ${esc(LIVE.year)}</button></div>`:'';
-  $('#yrl').textContent='Sesi '+(D.year||'');$('#lockb').hidden=!lockCfg()||!!RO;
+  $('#yrl').textContent='Sesi '+(D.year||'');renderBk();$('#lockb').hidden=!lockCfg()||!!RO;
   const c=cls();
-  $('#tabs').innerHTML=D.classes.map(x=>`<button class="tab" role="tab" data-cls="${esc(x.id)}" aria-selected="${c&&x.id===c.id}">${esc(x.name)}${x.subject?' · '+esc(x.subject):''}</button>`).join('')+'<button class="tab add" data-addc>+ Kelas</button>';
+  $('#tabs').innerHTML=tabsHtml(c);
   document.querySelectorAll('.mod').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===D.view));
+  const gv=!!GV[D.view];document.body.classList.toggle('gview',gv);document.querySelectorAll('.gn').forEach(b=>b.setAttribute('aria-selected',gv?b.dataset.gv===D.view:b.dataset.gv==='kelas'));
+  if(gv){renderG();status();return}
+  $('#grid').classList.remove('plain');
   if(!c){$('#head').innerHTML='<h1>Mula dengan kelas pertama</h1><p class="find">Cipta kelas, kemudian import senarai nama murid menggunakan template Excel.</p><div class="acts"><button class="btn" data-addc>Tambah kelas</button><button class="btn ghost" data-imp>Import dari Excel</button><button class="btn ghost" data-tpl>Muat turun template</button></div>';['#sub','#grid','#side','#gh'].forEach(s=>$(s).innerHTML='');status();return}
-  const v=view();renderHead();
+  $('#grid').classList.remove('plain');const v=view();renderHead();
   $('#sub').innerHTML=v.sub(c);$('#grid').innerHTML=v.grid(c);$('#gh').textContent=c.students.length?(typeof v.hint==='function'?v.hint(c):v.hint):'';
-  $('#side').innerHTML=RO&&D.view==='murid'?'':v.side(c);paintAll();status();
+  $('#side').innerHTML=RO&&D.view==='murid'?'':v.side(c);paintAll();status();enhance();
   if(RO)$('#grid').querySelectorAll('input,select,button.bs').forEach(e=>e.disabled=true);
 }
+function headHtml(t,sub,h,note){return `<div class="ttl"><div><h1>${t}</h1><p class="sub">${sub}</p></div>${h.pic||h.figs?`<button class="lk hd" data-mcompact>${D.ui.compact?'Tunjuk ringkasan':'Sembunyi ringkasan'}</button>`:''}</div><p class="find">${h.find}</p>${note||''}${h.pic||h.figs?(h.pic?`<div class="viz"><div>${h.pic}</div><div class="figs">${h.figs}</div></div>`:`<div class="viz nopic"><div class="figs">${h.figs}</div></div>`):''}`}
 function renderHead(){const c=cls(),v=view(),h=v.head(c);
-  $('#head').innerHTML=`<div class="ttl"><div><h1>${esc(c.name)}</h1><p class="sub">${esc(sk(c))} · ${c.students.length} murid · ${v.title}${D.view==='tp'?` · skala TP1–TP${tpMax(c)}`:''}</p></div></div><p class="find">${h.find}</p>${c.sample?'<p class="note">Ini data contoh. Padam atau ubah kelas ini apabila sedia.</p>':''}${h.pic||h.figs?`<div class="viz"><div>${h.pic}</div><div class="figs">${h.figs}</div></div>`:''}`}
+  $('#head').innerHTML=headHtml(esc(c.name),`${esc(sk(c))} · ${c.students.length} murid · ${v.title}${D.view==='tp'?` · skala TP1–TP${tpMax(c)}`:''}`,h,c.sample?'<p class="note">Ini data contoh. Padam atau ubah kelas ini apabila sedia.</p>':'')}
 function upd(sid){
   const c=cls(),v=view(),s=c.students.find(x=>x.id===sid);
   if(s&&v.row){const tr=$('#grid').querySelector(`tr[data-s="${CSS.escape(sid)}"]`);if(tr)v.row(c,s).forEach(([k,h,cl])=>{const td=tr.querySelector(`[data-k="${k}"]`);if(td){td.innerHTML=h;td.className=cl||'num'}})}
@@ -699,7 +1105,7 @@ const ov=$('#ov');let MD=null;
 function open(html){ov.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;ov.hidden=false;const f=ov.querySelector('input:not([type=file]),textarea,select');(f||ov.querySelector('button'))?.focus()}
 function close(){ov.hidden=true;ov.innerHTML='';MD=null}
 function ask(msg,fn,yes='Ya, padam'){MD={yes:fn};open(`<h2>Pasti?</h2><p>${msg}</p><div class="acts"><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn red" data-act="yes">${yes}</button></div>`)}
-function classModal(){open(`<h2>Kelas baru</h2><label for="f-n">Nama kelas</label><input type="text" id="f-n" placeholder="cth. 4 Bestari"><label for="f-s">Subjek</label><input type="text" id="f-s" value="${esc(cls()?.subject||'')}" placeholder="cth. Sejarah"><label for="f-tp">Skala TP</label><select id="f-tp"><option value="6">TP1–TP6</option><option value="4">TP1–TP4</option></select><label for="f-m">Senarai murid (pilihan, satu nama setiap baris)</label><textarea id="f-m" placeholder="Atau import dari template Excel selepas kelas dicipta"></textarea><div class="acts"><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="newc">Cipta kelas</button></div>`)}
+function classModal(){open(`<h2>Kelas baru</h2><label for="f-n">Nama kelas</label><input type="text" id="f-n" placeholder="cth. 4 Bestari"><label for="f-s">Subjek</label><input type="text" id="f-s" value="${esc(cls()?.subject||'')}" placeholder="cth. Sejarah">${Object.keys(D.dk).length?`<label for="f-dk">Dokumen Kurikulum (DK)</label>${dkSel('f-dk','')}<p class="hint">Jika DK dipilih, subjek dan skala TP mengikut DK.</p>`:''}<label for="f-tp">Skala TP</label><select id="f-tp"><option value="6">TP1–TP6</option><option value="4">TP1–TP4</option></select><label for="f-m">Senarai murid (pilihan, satu nama setiap baris)</label><textarea id="f-m" placeholder="Atau import dari template Excel selepas kelas dicipta"></textarea><div class="acts"><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="newc">Cipta kelas</button></div>`)}
 /* bab editor */
 function chapModal(){const c=cls();MD={k:'chap',sub:sk(c),d:JSON.parse(JSON.stringify(chaps(c)))};drawChap()}
 function drawChap(){const d=MD.d;open(`<h2>Bab & aktiviti</h2><p class="hint">Subjek ${esc(MD.sub)}. Dikongsi oleh semua kelas subjek ini. Membuang aktiviti turut membuang TP yang telah diisi.</p>
@@ -758,7 +1164,7 @@ function preview(rows){
 }
 const bkPayload=plain=>EK&&!plain?encQueue.then(()=>encEnv(JSON.stringify(D),EK,EKS)).then(e=>JSON.stringify(e)):Promise.resolve(JSON.stringify(D));
 function bkFill(){const t=$('#bj');if(!t)return;bkPayload($('#bkplain')?.checked).then(v=>{if($('#bj'))$('#bj').value=v})}
-function bkModal(){setTimeout(bkFill,0);open(`<h2>Sandaran</h2><p class="hint">Data hanya ada dalam pelayar ini. Simpan salinan ke Google Drive atau e-mel sendiri sekurang-kurangnya seminggu sekali.</p>
+function bkModal(){setTimeout(bkFill,0);open(`<h2>Sandaran</h2>${storeMeter()}<p class="hint">${D.meta.lastBackup?`Sandaran terakhir: ${fmtLong(D.meta.lastBackup.slice(0,10))}.`:'Belum pernah membuat sandaran.'}</p><p class="hint">Data hanya ada dalam pelayar ini. Simpan salinan ke Google Drive atau e-mel sendiri sekurang-kurangnya seminggu sekali.</p>
   ${EK?'<label class="ck"><input type="checkbox" id="bkplain"> Sandaran tanpa sulitan (boleh dibaca sesiapa yang memegang fail)</label><p class="hint">Secara lalai sandaran disulitkan dan memerlukan PIN semasa ini untuk dipulihkan.</p>':''}<label for="bj">Salinan data (JSON${EK?', disulitkan':''})</label><textarea id="bj" readonly rows="4">Menyediakan…</textarea>
   <div class="acts"><button class="btn ghost" data-act="copy">Salin</button><button class="btn ghost" data-act="dlbk">Muat turun fail</button></div>
   <h3>Pulihkan</h3><p class="hint">Tampal sandaran atau pilih fail .json. Data semasa akan diganti.</p><textarea id="rj" rows="3" placeholder="Tampal JSON sandaran di sini"></textarea><label for="rf">Atau pilih fail</label><input type="file" id="rf" accept=".json,application/json"><label for="rpin">PIN sandaran (hanya jika sandaran disulitkan)</label><input type="password" inputmode="numeric" id="rpin" maxlength="6" autocomplete="off">
@@ -767,13 +1173,16 @@ function scBlk(x,first){return `<div class="blk" data-scid="${esc(x.id)}"><div c
 function setModal(){const S=D.settings,num=(id,lab,v,st,mn,mx,h)=>`<div><label for="${id}">${lab}</label><input type="number" id="${id}" value="${v}" step="${st}" min="${mn}" max="${mx}">${h?`<p class="hint">${h}</p>`:''}</div>`;
   open(`<h2>Tetapan</h2>
   <h3>Keselamatan</h3><p class="hint" style="margin:0">${lockCfg()?`Kunci PIN aktif pada peranti ini${lockCfg().idle?`, kunci automatik selepas ${lockCfg().idle} minit tidak digunakan`:''}. Data ${lockCfg().enc?'<b>disulitkan</b> dengan PIN':'tidak disulitkan'}.`:'Kunci PIN belum ditetapkan pada peranti ini.'}</p><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="pinm">${lockCfg()?'Urus PIN':'Tetapkan PIN'}</button></div>
+  <h3>Dokumen Kurikulum (DK)</h3><p class="hint" style="margin:0">Import pakej DK sekali di sini. Kemudian pilih DK bagi setiap kelas dalam Senarai murid → Kelas (atau butang “Tetapkan DK kelas” dalam TP mengikut bab). Import semula pakej yang sama mengemas kini semua kelas yang menggunakannya. DK disimpan bersama data sistem dan kekal merentas sesi.</p>
+  <div id="dkl">${dkList()}</div><label for="dkf">Import pakej DK (.json atau Excel)</label><input type="file" id="dkf" accept=".json,.xlsx,.xls,application/json">
+  <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="dktpl">Template Excel pakej DK</button></div><p class="hint">Bina pakej sendiri untuk tingkatan atau subjek lain: muat turun template, isi helaian Maklumat, Subbidang, SP dan Tugasan, kemudian import. Untuk meminda DK sedia ada, tekan “Excel” pada DK itu, ubah, dan import semula.</p>
   <h3>Umum</h3>
   <div class="two"><div><label for="sch">Nama sekolah (untuk cetakan)</label><input type="text" id="sch" value="${esc(S.school||'')}"></div><div><label for="tch">Nama guru</label><input type="text" id="tch" value="${esc(S.teacher||'')}"></div></div>
   <h3>Penghantaran buku</h3>
   <div class="two">${num('st-often','“Kerap tidak hantar” jika tidak hantar sekurang-kurangnya (kali)',S.often,1,1,20)}<div><label for="st-pre">Pilihan catatan pantas (satu setiap baris)</label><textarea id="st-pre" rows="5" style="font-family:Inter,sans-serif">${esc((S.presets||[]).join('\n'))}</textarea></div></div>
   <label for="st-ntx">Teks notis makluman ibu bapa</label><textarea id="st-ntx" rows="5" style="font-family:Inter,sans-serif">${esc(S.noticeText||DEF.noticeText)}</textarea>
   <p class="hint">Kod yang diganti secara automatik: {nama} {kelas} {subjek} {perkara} {tarikh} {status} {status_ayat} {tarikh_akhir} {catatan} {guru}</p>
-  <div class="two">${num('st-nday','Tarikh akhir lalai notis: hari selepas notis dicetak',S.noticeDays??3,1,0,60)}</div>
+  <div class="two">${num('st-bkd','Peringatan sandaran setiap (hari, 0 = tiada)',S.bkDays??7,1,0,90)}${num('st-nday','Tarikh akhir lalai notis: hari selepas notis dicetak',S.noticeDays??3,1,0,60)}</div>
   <h3>Tahap penguasaan (TP)</h3>
   <label for="mt">Cara kira TP bab daripada aktiviti</label><select id="mt">${[['purata','Purata TP aktiviti (dibundarkan)'],['terkini','TP aktiviti terakhir'],['tertinggi','TP tertinggi'],['mod','TP paling kerap (mod)']].map(([v,t])=>`<option value="${v}"${S.tpMethod===v?' selected':''}>${t}</option>`).join('')}</select>
   <div class="two"><div><label for="rs">Paras intervensi (skala TP1–TP6)</label><select id="rs">${[1,2,3].map(t=>`<option value="${t}"${S.risk===t?' selected':''}>TP${t}${t>1?' ke bawah':''}</option>`).join('')}</select></div><div><label for="rs4">Paras intervensi (skala TP1–TP4)</label><select id="rs4">${[1,2].map(t=>`<option value="${t}"${(S.risk4??2)===t?' selected':''}>TP${t}${t>1?' ke bawah':''}</option>`).join('')}</select></div></div>
@@ -787,7 +1196,7 @@ function setModal(){const S=D.settings,num=(id,lab,v,st,mn,mx,h)=>`<div><label f
   ${num('st-dlo','D: lemah jika di bawah',S.dLo,.01,-1,1,'Juga had “Semak / buang”.')}${num('st-dmid','D: baik bermula',S.dMid,.01,-1,1,'Juga had minimum “Terima”.')}${num('st-dhi','D: sangat baik bermula',S.dHi,.01,-1,1)}</div>
   <h3>Perbandingan &amp; ETR</h3>
   <div class="two">${num('st-drop','Tanda naik/merosot jika berubah sekurang-kurangnya (mata %)',S.drop,1,1,100)}${num('st-etr','Tambahan lalai bagi “Isi ETR automatik” (mata %)',S.etrAdd,1,0,100)}</div>
-  <div class="acts"><button class="btn danger" data-act="wipe">Padam semua data</button><button class="btn ghost" data-act="setdef">Kembalikan nilai lalai</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="saveset">Simpan</button></div>`)}
+  <div class="acts"><button class="btn danger" data-act="wipe">Padam semua data</button><button class="btn ghost" data-act="setdef">Kembalikan nilai lalai</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="saveset">Simpan</button></div>`);setSections()}
 
 const rubOf=(a,mx)=>(a&&a.rub&&a.rub[mx])||[];
 const prestOf=(ch,mx)=>(ch&&ch.prestasi&&ch.prestasi[mx])||[];
@@ -809,6 +1218,20 @@ function spPrint(c,ch,mx){const P=prestOf(ch,mx),L=ch.sp||[],dn=D.spDone[c.id]?.
   ${L.length?`<h2>Liputan Standard Pembelajaran</h2><table style="font-size:8.5pt"><thead><tr><th>SP</th><th>Standard Pembelajaran</th><th>Buku teks</th><th>Diajar</th><th>Ditaksir</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.code)}</td><td class="n">${esc(x.text)}</td><td>${x.page?'m/s '+esc(x.page):''}</td><td>${dn[x.code]?fmtD(dn[x.code]):''}</td><td>${spAssessed(c,ch,x.code)?'Ya':''}</td></tr>`).join('')}</tbody></table>`:''}`}
 function spCovPrint(c){const C=chaps(c).filter(x=>(x.sp||[]).length),k=kkStat(c);
   return `${C.length?`<h2>Liputan Standard Pembelajaran</h2><table style="width:auto;min-width:60%"><thead><tr><th>Bab / subbidang</th><th>Bilangan SP</th><th>Diajar</th><th>Ditaksir</th></tr></thead><tbody>${C.map(ch=>{const v=spCov(c,ch);return `<tr><td class="n">${esc(chLab(ch))} ${esc(ch.title)}</td><td>${v.n}</td><td>${v.d}</td><td>${v.a}</td></tr>`}).join('')}</tbody></table>`:''}${k?`<p class="nt">Kajian kes: ${k.done}/${c.students.length} murid sudah dinilai${k.miss.length?` · belum: ${esc(k.miss.map(s=>s.name).join(', '))}`:''}.</p>`:''}`}
+const dkOf=c=>c&&c.dk&&D.dk[c.dk]?D.dk[c.dk]:null;
+const dkSel=(id,cur,lab)=>`<select id="${id}" aria-label="${lab||'Dokumen Kurikulum'}"><option value="">Tiada (urus bab sendiri)</option>${Object.values(D.dk).map(p=>`<option value="${esc(p.id)}"${cur===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`;
+function syncPkg(p,mkA){const mx=p.tpScale===6?6:4,L=D.chap[p.key]=D.chap[p.key]||[];let nNew=0,nUp=0;
+  p.units.forEach(u=>{const no=u.kk?99:(Number(u.no??u.code)||0);let ch=L.find(x=>x.code&&x.code===u.code)||(!u.kk&&L.find(x=>!x.kk&&!x.code&&Number(x.no)===no));
+    const f={code:u.code,no,title:u.title||u.code,bt:u.bt||'',pages:u.pages||'',bidang:u.bidang||'',kompetensi:u.kompetensi||[],sp:u.sp||[],kk:!!u.kk,note:u.note||'',tasks:u.tasks||[],src:p.source||'',dk:p.id};
+    if(ch){Object.assign(ch,f);ch.prestasi={...(ch.prestasi||{}),[mx]:u.prestasi||[]};nUp++}else{ch={id:uid(),acts:[],...f,prestasi:{[mx]:u.prestasi||[]}};L.push(ch);nNew++}
+    if(mkA)(u.sp||[]).forEach(x=>{if(!spTagged(ch,x.code).length)ch.acts.push({id:uid(),name:spName(x),sp:[x.code]})})});return{nNew,nUp}}
+function applyDk(c,id){const p=D.dk[id];if(!p){delete c.dk;return null}c.dk=id;c.subject=p.key;c.tpScale=p.tpScale===6?6:4;delete c.sample;return syncPkg(p)}
+function dkList(){const P=Object.values(D.dk);return P.length?`<ul class="lst">${P.map(p=>{const u=D.classes.filter(c=>c.dk===p.id).length,n=p.units.reduce((a,x)=>a+(x.sp||[]).length,0);
+  return `<li><span><b>${esc(p.name)}</b><br><span class="am" style="white-space:normal">Subjek “${esc(p.key)}” · ${p.units.filter(x=>!x.kk).length} subbidang · ${n} SP · TP1–TP${p.tpScale} · ${u} kelas · diimport ${fmtD(p.importedAt)}</span></span><span class="row"><button class="btn danger sm" data-act="dkdel" data-id="${esc(p.id)}">Padam</button><button class="btn ghost sm" data-act="dkx" data-id="${esc(p.id)}">Excel</button><button class="btn ghost sm" data-act="dkj" data-id="${esc(p.id)}">JSON</button></span></li>`}).join('')}</ul>`:'<p class="hint">Belum ada DK. Import fail pakej (.json) di bawah.</p>'}
+function dkClassModal(){if(RO)return;const c=cls();if(!c)return;if(!Object.keys(D.dk).length)return toast('Import DK dahulu dalam Tetapan → Dokumen Kurikulum');MD={k:'dkc'};
+  open(`<h2>DK bagi ${esc(c.name)}</h2><p class="hint">Pilih Dokumen Kurikulum untuk kelas ini. Subjek, skala TP, bab, Standard Pembelajaran dan Standard Prestasi akan diselaraskan secara automatik.</p><label for="dkc">Dokumen Kurikulum</label>${dkSel('dkc',c.dk||'')}
+  <label class="ck"><input type="checkbox" id="dka"> Cipta satu aktiviti bagi setiap Standard Pembelajaran yang belum ada aktiviti</label>
+  <p class="hint">TP yang sudah direkod di bawah subjek lama tidak dipindahkan jika nama subjek bertukar.</p><div class="acts"><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="dkcgo">Simpan</button></div>`)}
 function pkgModal(){if(RO)return;const c=cls();MD={k:'pkg',pkg:null};
   open(`<h2>Import pakej kurikulum</h2><p class="hint">Pakej (.json) mengandungi subbidang, Standard Pembelajaran, nilai patriotisme, Standard Prestasi, kompetensi dan rujukan halaman buku teks. Simpan fail pakej secara peribadi dan jangan muat naik ke repo awam kerana kandungannya hak cipta KPM.</p>
   <label for="pkf">Fail pakej</label><input type="file" id="pkf" accept=".json,application/json"><div id="pkv" class="prev"></div>
@@ -855,10 +1278,10 @@ function yearModal(){const A=D.archive||[];
 const bump=n=>n.replace(/^(\d)/,d=>String(+d+1));
 function newYearModal(){const ny=/^\d{4}$/.test(D.year)?String(+D.year+1):'';
   open(`<h2>Mula sesi baharu</h2><label for="nyl">Nama sesi baharu</label><input type="text" id="nyl" value="${ny}">
-  <h3>Kelas &amp; murid</h3><p class="hint">Tandakan kelas yang dibawa ke sesi baharu bersama senarai murid. Rekod lama tidak dibawa. Ubah nama kelas jika murid naik tingkatan.</p>
-  ${D.classes.map((c,i)=>`<div class="pq" style="grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)"><input type="checkbox" id="nyc${i}" ${/^[1-4]\D/.test(c.name)?'checked':''}><label for="nyc${i}" style="margin:0;font-weight:500">${esc(c.name)} · ${esc(sk(c))} <span class="am">(${c.students.length})</span></label><input type="text" id="nyn${i}" value="${esc(bump(c.name))}" aria-label="Nama baharu ${esc(c.name)}"><span></span><span class="am" style="align-self:center">Skala TP sesi baharu</span><select id="nyt${i}" aria-label="Skala TP ${esc(c.name)}"><option value="6"${tpMax(c)===6?' selected':''}>TP1–TP6</option><option value="4"${tpMax(c)===4?' selected':''}>TP1–TP4</option></select></div>`).join('')||'<p class="hint">Tiada kelas.</p>'}
+  <h3>Kelas &amp; murid</h3><p class="hint">Tandakan kelas yang dibawa ke sesi baharu bersama senarai murid. Rekod lama tidak dibawa. Ubah nama kelas jika murid naik tingkatan, dan pilih DK tingkatan baharu (cth. DK Tingkatan 2).</p>
+  ${D.classes.map((c,i)=>`<div class="pq" style="grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)"><input type="checkbox" id="nyc${i}" ${/^[1-4]\D/.test(c.name)?'checked':''}><label for="nyc${i}" style="margin:0;font-weight:500">${esc(c.name)} · ${esc(sk(c))} <span class="am">(${c.students.length})</span></label><input type="text" id="nyn${i}" value="${esc(bump(c.name))}" aria-label="Nama baharu ${esc(c.name)}"><span></span><span class="am" style="align-self:center">Skala TP sesi baharu</span><select id="nyt${i}" aria-label="Skala TP ${esc(c.name)}"><option value="6"${tpMax(c)===6?' selected':''}>TP1–TP6</option><option value="4"${tpMax(c)===4?' selected':''}>TP1–TP4</option></select>${Object.keys(D.dk).length?`<span></span><span class="am" style="align-self:center">DK sesi baharu</span>${dkSel('nyd'+i,c.dk||'','DK sesi baharu '+esc(c.name))}`:''}</div>`).join('')||'<p class="hint">Tiada kelas.</p>'}
   <p class="hint">Subjek kekal sama. Jika tingkatan baharu perlukan bab berbeza, ubah subjek kelas kemudian (cth. “Sejarah T5”) dan tambah bab baharu.</p>
-  <h3>Salin daripada sesi ${esc(D.year)}</h3><label class="ck"><input type="checkbox" id="nyb" checked> Senarai bab &amp; aktiviti (tanpa TP)</label><label class="ck"><input type="checkbox" id="nye" checked> Struktur peperiksaan (tanpa markah)</label>
+  <h3>Salin daripada sesi ${esc(D.year)}</h3><label class="ck"><input type="checkbox" id="nyb" checked> Senarai bab &amp; aktiviti (tanpa TP)</label><label class="ck"><input type="checkbox" id="nye" checked> Struktur peperiksaan (tanpa markah)</label><label class="ck"><input type="checkbox" id="nytt" checked> Jadual waktu (kelas dipetakan ke nama baharu)</label>
   <div class="acts"><button class="btn ghost" data-act="dlbk">Muat turun sandaran dahulu</button><span class="sp"></span><button class="btn ghost" data-act="close">Batal</button><button class="btn" data-act="nygo">Arkibkan &amp; mula</button></div>`)}
 
 /* ---------- PIN ---------- */
@@ -955,6 +1378,38 @@ function printNotice(c,kid,sids,o){const k=books(c).find(x=>x.id===kid);if(!k||!
   if(!RO){const m=nest(D.bookNotice,c.id,k.id);sids.forEach(id=>m[id]=today());D.settings.noticeSize=o.size;save();render()}
   outDoc(`Notis ibu bapa ${c.name} ${k.title}`,noticeDoc(slips,o.size));toast(`${slips.length} notis disediakan`)}
 
+function pbdTable(c,o){const C=chaps(c).filter(x=>o.kk||!x.kk),head=['Bil','Nama Murid',...C.map(ch=>ch.kk?'Kajian Kes':(ch.code||String(ch.no)))];
+  const rows=c.students.map((s,i)=>[i+1,s.name,...C.map(ch=>{const f=bab(c,s,ch).f;return f?(o.num?f:'TP'+f):''})]);
+  return{head,rows,note:`${C.map(ch=>`${ch.kk?'Kajian Kes':(ch.code||ch.no)} = ${ch.title}`).join('; ')}. Skala TP1–TP${tpMax(c)}. Sel kosong = belum ditaksir.`}}
+function pbdModal(){const c=cls();if(!chaps(c).length)return toast('Tiada bab');MD={k:'pbd'};
+  open(`<h2>Laporan PBD mengikut subbidang</h2><p class="hint">TP akhir setiap murid bagi setiap subbidang, dalam format yang mudah disalin ke sistem pelaporan rasmi.</p><div class="rad"><label><input type="checkbox" id="pb-n" checked> Nombor sahaja (3, bukan TP3)</label><label><input type="checkbox" id="pb-k" checked> Sertakan Kajian Kes</label><label><input type="checkbox" id="pb-h"> Sertakan baris tajuk semasa menyalin</label></div>
+  <div class="scroll" id="pb-v" style="margin-top:10px;max-height:46vh"></div>
+  <div class="acts"><span class="sp"></span><button class="btn ghost" data-act="close">Tutup</button><button class="btn ghost" data-act="pbx">Muat turun Excel</button><button class="btn ghost" data-act="pbp">Cetak</button><button class="btn" data-act="pbc">Salin jadual</button></div>`);pbdPrev()}
+function pbdPrev(){const c=cls(),T=pbdTable(c,{num:$('#pb-n').checked,kk:$('#pb-k').checked});$('#pb-v').innerHTML=`<table><thead><tr>${T.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(r=>`<tr>${r.map((v,i)=>`<td${i?'':' class="no"'}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="hint" style="padding:0 8px 8px">${esc(T.note)}</p>`}
+function dkToWb(p){const M=[['Medan','Nilai'],['Subjek',p.subject||''],['Tingkatan',p.form||''],['Kurikulum',p.curriculum||''],['Nama subjek dalam sistem',p.key||p.suggestKey||''],['Skala TP (4 atau 6)',p.tpScale||4],...Array.from({length:6},(_,i)=>[`Huraian TP${i+1}`,(p.tpDesc||[])[i]||'']),['Waktu seminggu',p.periodsPerWeek||''],['Sumber',p.source||'']];
+  const mx=p.tpScale===6?6:4,Su=[['Kod','Bidang','Tajuk','Nama dalam buku teks','Halaman buku teks','Kompetensi (pisahkan dengan ;)',...Array.from({length:mx},(_,i)=>`Standard Prestasi TP${i+1}`),'Catatan','Kajian kes (Y/T)'],...(p.units||[]).map(u=>[u.code,u.bidang||'',u.title||'',u.bt||'',u.pages||'',(u.kompetensi||[]).join('; '),...Array.from({length:mx},(_,i)=>(u.prestasi||[])[i]||''),u.note||'',u.kk?'Y':'T'])];
+  const SP=[['Kod subbidang','Kod SP','Standard pembelajaran','Nilai patriotisme / sikap','Halaman buku teks'],...(p.units||[]).flatMap(u=>(u.sp||[]).map(x=>[u.code,x.code,x.text,x.p||'',x.page||'']))];
+  const TG=[['Kod subbidang','Nama tugasan','Halaman'],...(p.units||[]).flatMap(u=>(u.tasks||[]).map(t=>[u.code,t.name,t.page||'']))];
+  const wb=XLSX.utils.book_new(),add=(n,a,w)=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,n)};
+  add('Maklumat',M,[28,70]);add('Subbidang',Su,[8,22,36,30,12,50,...Array(mx).fill(40),30,10]);add('SP',SP,[12,10,70,50,10]);add('Tugasan',TG,[12,44,10]);return wb}
+function xlsxToDk(wb){const sh=n=>{const k=wb.SheetNames.find(x=>x.toLowerCase()===n.toLowerCase());if(!k)throw new Error(`helaian “${n}” tiada`);return XLSX.utils.sheet_to_json(wb.Sheets[k],{header:1,defval:''}).slice(1).filter(r=>r.some(v=>String(v).trim()!==''))};
+  const M={};sh('Maklumat').forEach(r=>M[String(r[0]).trim().toLowerCase()]=String(r[1]??'').trim());const g=k=>M[k.toLowerCase()]||'';
+  const mx=+g('Skala TP (4 atau 6)')===6?6:4,units=sh('Subbidang').map(r=>{const code=String(r[0]).trim(),kk=/^y/i.test(String(r[7+mx]||''));if(!code)return null;
+    return{code,no:kk?99:Number(code)||0,kk,bidang:String(r[1]).trim(),title:String(r[2]).trim()||code,bt:String(r[3]).trim(),pages:String(r[4]).trim(),kompetensi:String(r[5]).split(';').map(x=>x.trim()).filter(Boolean),prestasi:Array.from({length:mx},(_,i)=>String(r[6+i]||'').trim()),note:String(r[6+mx]||'').trim(),sp:[],tasks:[]}}).filter(Boolean);
+  if(!units.length)throw new Error('tiada subbidang');const U=code=>units.find(u=>u.code===String(code).trim());
+  sh('SP').forEach(r=>{const u=U(r[0]);if(u&&String(r[1]).trim())u.sp.push({code:String(r[1]).trim(),text:String(r[2]).trim(),p:String(r[3]).trim(),page:String(r[4]).trim()})});
+  try{sh('Tugasan').forEach(r=>{const u=U(r[0]);if(u&&String(r[1]).trim())u.tasks.push({name:String(r[1]).trim(),page:String(r[2]).trim()})})}catch(_){}
+  if(!g('Subjek'))throw new Error('Subjek kosong dalam helaian Maklumat');
+  return{type:'pakej-kurikulum',v:1,subject:g('Subjek'),form:g('Tingkatan'),curriculum:g('Kurikulum'),suggestKey:g('Nama subjek dalam sistem'),tpScale:mx,tpDesc:Array.from({length:mx},(_,i)=>g(`Huraian TP${i+1}`)),periodsPerWeek:+g('Waktu seminggu')||undefined,source:g('Sumber'),units}}
+const DKTPL={type:'pakej-kurikulum',subject:'Contoh Subjek',form:'Tingkatan 2',curriculum:'KP2027',suggestKey:'Contoh T2',tpScale:4,tpDesc:['Tahu','Faham','Buat','Amal'],periodsPerWeek:3,source:'Dokumen Kurikulum …',units:[{code:'1.1',bidang:'1.0 Bidang contoh',title:'Subbidang contoh',bt:'Nama bab buku teks',pages:'4–20',kompetensi:['Kompetensi: huraian'],prestasi:['TP1 …','TP2 …','TP3 …','TP4 …'],sp:[{code:'1.1.1',text:'Standard pembelajaran contoh.',p:'P1.1.1 Nilai contoh.',page:4}],tasks:[{name:'Refleksi 1.1',page:19}]},{code:'KK',kk:true,title:'Kajian Kes',prestasi:['TP1 …','TP2 …','TP3 …','TP4 …']}]};
+function storeSize(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length}}catch(_){}return n}
+const STORE_CAP=5e6;
+function storeMeter(){const n=storeSize(),p=Math.min(100,Math.round(n/STORE_CAP*100));return `<p class="hint" style="margin:0">Storan pelayar digunakan (anggaran): <b>${(n/1e6).toFixed(2)} MB</b> daripada kira-kira 5 MB (${p}%)${p>=80?' · <b style="color:var(--red)">hampir penuh: muat turun sandaran, kemudian padam arkib lama</b>':''}</p><div class="meter"><i class="${p>=80?'w':''}" style="width:${Math.max(2,p)}%"></i></div>`}
+function bkMark(){D.meta.lastBackup=new Date().toISOString();delete D.meta.snooze;save();renderBk()}
+function renderBk(){const el=$('#bkbar');if(!el)return;const S=D.settings,iv=+S.bkDays||0,last=D.meta.lastBackup,days=last?Math.floor((Date.now()-new Date(last))/864e5):null,p=Math.round(storeSize()/STORE_CAP*100);
+  const due=iv>0&&D.classes.length&&(!last||days>=iv)&&!(D.meta.snooze&&D.meta.snooze>=today()),full=p>=80;
+  el.innerHTML=!RO&&!LOCKED&&(due||full)?`<div class="wrap"><span>${due?`Sandaran terakhir: <b>${last?days+' hari lalu':'belum pernah'}</b>. Data hanya ada dalam pelayar ini.`:''}${full?` Storan pelayar <b>${p}%</b> penuh.`:''}</span><span class="row"><button class="btn sm" data-bknow>Sandaran sekarang</button>${due?'<button class="btn ghost sm" data-bksnooze>Ingatkan esok</button>':''}</span></div>`:''}
+
 /* ---------- exports ---------- */
 function xlsxExport(){
   if(!window.XLSX)return toast('Pustaka Excel belum dimuatkan. Semak sambungan internet.');
@@ -974,7 +1429,7 @@ function xlsxExport(){
 }
 /* ---------- print ---------- */
 function rptDoc(title,c,body,land){const S=D.settings;
-  return `<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>${esc(title)} ${esc(c.name)}</title><style>
+  return `<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>${esc(title)}${c?' '+esc(c.name):''}</title><style>
 @page{size:A4 ${land?'landscape':'portrait'};margin:12mm}
 *{box-sizing:border-box}body{font:10pt Arial,Helvetica,sans-serif;color:#000;margin:0}
 .hd{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}
@@ -984,12 +1439,18 @@ th{background:#e6ecf8;font-weight:bold}td.n{text-align:left}thead{display:table-
 tfoot td{background:#f2f2f2;font-weight:bold}small{font-weight:normal;color:#333}.r{color:#b00000;font-weight:bold}
 h2,h3{font-size:11pt;margin:14px 0 2px}.am{display:block;font-size:7.5pt;font-weight:normal;color:#333}p{margin:4px 0}.nt{font-size:9pt;margin:6px 0 0}
 .sig{display:flex;gap:36px;margin-top:34px;page-break-inside:avoid}.sig div{flex:1;border-top:1px solid #000;padding-top:4px;font-size:9pt}
-</style></head><body><div class="hd">${S.school?`<p><b>${esc(S.school)}</b></p>`:''}<h1>${esc(title)}</h1><p>Kelas: <b>${esc(c.name)}</b> &nbsp;·&nbsp; Subjek: <b>${esc(sk(c))}</b> &nbsp;·&nbsp; Bilangan murid: ${c.students.length} &nbsp;·&nbsp; Dicetak: ${new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'})}</p></div>
+</style></head><body><div class="hd">${S.school?`<p><b>${esc(S.school)}</b></p>`:''}<h1>${esc(title)}</h1><p>${c?`Kelas: <b>${esc(c.name)}</b> &nbsp;·&nbsp; Subjek: <b>${esc(sk(c))}</b> &nbsp;·&nbsp; Bilangan murid: ${c.students.length} &nbsp;·&nbsp; `:''}Dicetak: ${new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'})}</p></div>
 ${body}<div class="sig"><div>Disediakan oleh:<br>${esc(S.teacher||'')}</div><div>Disemak oleh:</div><div>Tarikh:</div></div></body></html>`}
 const pRows=(c,fn)=>c.students.map((s,i)=>`<tr><td>${i+1}</td><td class="n">${esc(s.name)}</td>${fn(s,i)}</tr>`).join('');
 const distT=(labels,counts,n)=>`<table style="width:auto"><thead><tr><th></th>${labels.map(l=>`<th>${esc(l)}</th>`).join('')}</tr></thead><tbody><tr><td class="n">Bilangan</td>${counts.map(v=>`<td>${v}</td>`).join('')}</tr><tr><td class="n">Peratus</td>${counts.map(v=>`<td>${n?Math.round(v/n*100):0}%</td>`).join('')}</tr></tbody></table>`;
 function report(kind,sid){
   const c=cls();if(!c)return null;const S=c.students,n=S.length;
+  if(kind==='rpt'){const L=rptItems(c);if(!L.length)return null;const o=offMap(),K=calc0(),R=rptOf(c);let rows='',lw=0;const sep=(a,b)=>{for(let w=a;w<b;w++)if(o[w])rows+=`<tr><td>${w}</td><td>${fmtD(weekStart(w))}</td><td colspan="5" class="n" style="background:#f2f2f2"><b>${esc(o[w])}</b></td></tr>`};
+    L.forEach(it=>{if(it.week>lw){sep(lw+1,it.week);lw=it.week}rows+=`<tr><td>${it.week}</td><td>${fmtD(weekStart(it.week))}</td><td class="n">${esc(chLab(it.ch))}</td><td class="n"><b>${esc(it.code)}</b> ${esc(it.label)}</td><td>${it.page?'m/s '+esc(it.page):''}</td><td>${it.waktu}</td><td>${it.done?fmtD(it.done):''}</td></tr>`});sep(lw+1,K.weeks+1);
+    return{t:`Rancangan Pengajaran Tahunan ${D.year}`,b:`<p style="margin:0">${R.wpw} waktu seminggu · ${teachWeeks().length} minggu PdP · minggu 1 bermula ${fmtLong(K.start)}</p><table style="font-size:9pt"><thead><tr><th>Minggu</th><th>Mula</th><th>Bab</th><th>Kandungan / Standard pembelajaran</th><th>Buku teks</th><th>Waktu</th><th>Diajar</th></tr></thead><tbody>${rows}</tbody></table>`}}
+  if(kind==='kk'){const P=kkpOf(c);if(!P.length)return null;const nm=id=>c.students.find(s=>s.id===id)?.name||'';
+    return{t:'Rekod Kajian Kes',land:true,b:`<table style="font-size:8.5pt"><thead><tr><th>Bil</th><th>Tajuk / ahli</th>${KKS.map((k,i)=>`<th>${i+1}. ${esc(k)}</th>`).join('')}<th>Pembentangan</th></tr></thead><tbody>${P.map((p,i)=>`<tr><td>${i+1}</td><td class="n"><b>${esc(p.title)}</b><br>${esc(p.members.map(nm).join(', '))}</td>${KKS.map((k,j)=>`<td>${p.steps?.[j+1]?fmtD(p.steps[j+1]):''}</td>`).join('')}<td>${p.present?fmtD(p.present):''}</td></tr>`).join('')}</tbody></table>${(()=>{const k=kkStat(c);return k?`<p class="nt">TP kajian kes: ${k.done}/${c.students.length} murid sudah dinilai.</p>`:''})()}`}}
+  if(kind==='pbd'){const T=pbdTable(c,{num:true,kk:true});if(!T.head.length)return null;return{t:'Laporan PBD mengikut Subbidang',land:T.head.length>9,b:`<table><thead><tr>${T.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(r=>`<tr>${r.map((v,i)=>`<td${i===1?' class="n"':''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="nt">${esc(T.note)}</p>`}}
   if(kind==='profil'){const st=S.find(x=>x.id===sid);return st?{t:`Profil Murid: ${st.name}`,b:profBody(c,st)}:null}
   if(kind==='murid')return{t:'Senarai Murid',b:`<table><thead><tr><th style="width:3em">Bil</th><th>Nama murid</th><th style="width:6em">Jantina</th></tr></thead><tbody>${pRows(c,s=>`<td>${esc(s.sex||'')}</td>`)}</tbody></table>`};
   if(kind==='buku'){const ks=books(c);
@@ -1038,8 +1499,8 @@ function report(kind,sid){
   return null;
 }
 async function doPrint(kind,sid){
-  const c=cls(),r=report(kind,sid);if(!r)return toast('Tiada data untuk dicetak');
-  const html=rptDoc(r.t,c,r.b,r.land),fname=`${r.t} ${c.name}`.replace(/[\\\/:*?"<>|]/g,'-').slice(0,120);
+  const gk=['rphg','rphwg','tt'].includes(kind),c=gk?null:cls(),r=gk?reportG(kind,sid):report(kind,sid);if(!r)return toast('Tiada data untuk dicetak');
+  const html=rptDoc(r.t,c,r.b,r.land),fname=`${r.t}${c?' '+c.name:''}`.replace(/[\\\/:*?"<>|]/g,'-').slice(0,120);
   if(dl){await saveFile(fname+'.html',html);return setTimeout(()=>toast('Buka fail HTML itu dan tekan Ctrl+P untuk cetak atau simpan PDF'),1500)}
   const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('Cetakan disekat oleh pelayar')}setTimeout(()=>f.remove(),60000)};
@@ -1079,10 +1540,34 @@ const tplBytes=()=>Uint8Array.from(atob(TPL),ch=>ch.charCodeAt(0));
 /* ---------- events ---------- */
 ov.addEventListener('click',async e=>{
   if(e.target===ov)return close();
+  if(e.target.closest('[data-act=bkopen]')){close();return bkModal()}
   if(e.target.closest('[data-tpl]'))return saveFile('Template_Senarai_Murid.xlsx',tplBytes());
   if(e.target.closest('[data-xtpl]'))return marksTpl(cls());
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,c=cls();
   if(a==='close')return close();
+  if(a==='dktpl'){if(!window.XLSX)return toast('Pustaka Excel belum dimuatkan');return saveFile('Template_Pakej_DK.xlsx',new Uint8Array(XLSX.write(dkToWb(DKTPL),{type:'array',bookType:'xlsx'})))}
+  if(a==='dkx'){const p=D.dk[b.dataset.id];if(!p||!window.XLSX)return;return saveFile(`Pakej DK ${p.name}.xlsx`.replace(/[^\w\s().,&+-]/g,'-'),new Uint8Array(XLSX.write(dkToWb(p),{type:'array',bookType:'xlsx'})))}
+  if(a==='dkj'){const p=D.dk[b.dataset.id];if(!p)return;const{id,key,name,importedAt,...rest}=p;return saveFile(`Pakej DK ${p.name}.json`.replace(/[^\w\s().,&+-]/g,'-'),JSON.stringify({...rest,suggestKey:key},null,1))}
+  if(a==='pbp'){close();return doPrint('pbd')}
+  if(a==='pbc'){const T=pbdTable(c,{num:$('#pb-n').checked,kk:$('#pb-k').checked}),txt=[...($('#pb-h').checked?[T.head]:[]),...T.rows].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Jadual disalin. Tampal ke Excel atau sistem pelaporan.')}catch(_){toast('Tidak dapat menyalin di sini')}return}
+  if(a==='pbx'){if(!window.XLSX)return toast('Pustaka Excel belum dimuatkan');const T=pbdTable(c,{num:$('#pb-n').checked,kk:$('#pb-k').checked}),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([T.head,...T.rows,[],[T.note]]),'Laporan PBD');return saveFile(`Laporan PBD ${c.name}.xlsx`.replace(/[^\w\s().,&+-]/g,'-'),new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})))}
+  if(a==='rphsave'){const classes=[...ov.querySelectorAll('[data-rcl]:checked')].map(x=>x.dataset.rcl);if(!classes.length)return toast('Pilih sekurang-kurangnya satu kelas');
+    const key=rphKey(),ch=chapsK(key).find(x=>x.id===($('#rh-c')?.value||'')),sp=[...ov.querySelectorAll('[data-rsp]:checked')].map(x=>x.dataset.rsp);
+    const o={id:MD.id||uid(),date:$('#rh-d').value||today(),time:$('#rh-t').value.trim(),slot:MD.slot||'',classes,key,chId:ch?ch.id:'',sp,spx:$('#rh-sx')?.value.trim()||'',kps:[...ov.querySelectorAll('[data-kps]:checked')].map(x=>x.dataset.kps),obj:$('#rh-o').value.trim(),nilai:$('#rh-n').value.trim(),akt:$('#rh-a').value.trim(),bbm:$('#rh-b').value.trim(),pent:$('#rh-p').value.trim(),ref:$('#rh-r').value.trim()};
+    snap();const i=D.rphs.findIndex(x=>x.id===o.id);if(i>-1)D.rphs[i]=o;else D.rphs.push(o);
+    if($('#rh-m').checked&&ch)classes.forEach(cid=>{if(sp.length){const m=nest(D.spDone,cid,ch.id);sp.forEach(k=>{if(!m[k])m[k]=o.date})}else if(!(ch.sp||[]).length&&!ch.kk){const k=clsBy(cid);if(k)rptOf(k).done[ch.id+':*']=o.date}});
+    save();close();render();return toast('RPH disimpan')}
+  if(a==='rphdel'){const id=MD.id;return ask('RPH ini akan dipadam.',()=>{snap();D.rphs=D.rphs.filter(x=>x.id!==id);save();render();toast('RPH dipadam')})}
+  if(a==='tcsave'){const v=$('#tc-c').value,t=$('#tc-t').value.trim();snap();const C=ttOf().cells;if(v)C[MD.key]={cls:v};else if(t)C[MD.key]={text:t};else delete C[MD.key];save();close();return render()}
+  if(a==='tcclr'){snap();delete ttOf().cells[MD.key];save();close();return render()}
+  if(a==='kksave'){const t=$('#kp-t').value.trim();if(!t){$('#kp-t').focus();return toast('Isi tajuk kajian')}const mem=[...ov.querySelectorAll('[data-kpm]:checked')].map(x=>x.dataset.kpm);if(!mem.length)return toast('Pilih sekurang-kurangnya seorang ahli');
+    snap();const P=kkpOf(c),p=MD.id?P.find(x=>x.id===MD.id):null,o={...(p||{id:uid(),steps:{}}),title:t,kind:$('#kp-k').value,members:mem,present:$('#kp-p').value,note:$('#kp-n').value.trim()};
+    if(p)Object.assign(p,o);else P.push(o);const kk=chaps(c).find(x=>x.kk);if(kk&&!kk.acts.length)kk.acts.push({id:uid(),name:`Kajian Kes ${D.year}`});save();close();render();return toast('Projek disimpan')}
+  if(a==='kkdel'){const id=MD.id;return ask('Projek kajian kes ini akan dipadam.',()=>{snap();D.kkp[c.id]=kkpOf(c).filter(x=>x.id!==id);save();render()})}
+  if(a==='dkdel'){const id=b.dataset.id,p=D.dk[id];if(!p)return;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tekan lagi untuk padam';return}
+    snap();delete D.dk[id];D.classes.forEach(c=>{if(c.dk===id)delete c.dk});save();$('#dkl').innerHTML=dkList();return toast('DK dipadam. Bab dan rekod kelas dikekalkan.')}
+  if(a==='dkcgo'){const id=$('#dkc').value,mkA=$('#dka').checked;snap();let r=null;if(id){r=applyDk(c,id);if(mkA)syncPkg(D.dk[id],true)}else delete c.dk;
+    D.ui.tp[sk(c)]='all';save();close();render();return toast(id?`DK “${D.dk[id].name}” digunakan untuk ${c.name}${r&&r.nNew?`: ${r.nNew} bab baharu`:''}`:'DK dibuang daripada kelas ini')}
   if(a==='pkgo'){const P=MD.pkg,key=$('#pks').value.trim();if(!P)return;if(!key){$('#pks').focus();return toast('Isi nama subjek')}
     const mx=P.tpScale===6?6:4,mode=$('#pkm').value,mkA=$('#pka').checked,sel=[...ov.querySelectorAll('[data-pkc]:checked')].map(x=>x.dataset.pkc);snap();
     const L=D.chap[key]=mode==='replace'?[]:(D.chap[key]||[]);let nNew=0,nUp=0;
@@ -1106,16 +1591,16 @@ ov.addEventListener('click',async e=>{
   if(a==='ard'){const ar=D.archive[+b.dataset.i],j=JSON.stringify({...ar.data,v:1,year:ar.year,settings:D.settings});return(EK?encEnv(j,EK,EKS).then(e=>JSON.stringify(e)):Promise.resolve(j)).then(t=>saveFile(`arkib-rekod-guru-${ar.year}${EK?'-disulitkan':''}.json`,t))}
   if(a==='arx'){const i=+b.dataset.i,ar=D.archive[i];return ask(`Arkib sesi <b>${esc(ar.year)}</b> akan dipadam terus. Muat turun dahulu jika perlu.`,()=>{snap();D.archive.splice(i,1);save();yearModal();toast('Arkib dipadam')})}
   if(a==='nygo'){const lab=$('#nyl').value.trim();if(!lab)return toast('Isi nama sesi baharu');if(lab===D.year||D.archive.some(x=>x.year===lab))return toast('Nama sesi itu sudah digunakan');
-    const keep=D.classes.map((k,i)=>({k,on:$('#nyc'+i).checked,nm:$('#nyn'+i).value.trim()||k.name,tp:Number($('#nyt'+i).value)})).filter(x=>x.on),cb=$('#nyb').checked,ce=$('#nye').checked;
+    const keep=D.classes.map((k,i)=>({k,on:$('#nyc'+i).checked,nm:$('#nyn'+i).value.trim()||k.name,tp:Number($('#nyt'+i).value),dk:$('#nyd'+i)?.value||''})).filter(x=>x.on),cb=$('#nyb').checked,ce=$('#nye').checked;
     snap();const data={};YK.forEach(k=>data[k]=D[k]);D.archive.push({year:D.year,savedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(data))});
     const chap=cb?JSON.parse(JSON.stringify(D.chap)):{},exs=ce?JSON.parse(JSON.stringify(D.exams)):{};
     if(/^\d{4}$/.test(lab))Object.values(exs).forEach(L=>L.forEach(e=>{if(e.date)e.date=lab+e.date.slice(4)}));
-    YK.forEach(k=>D[k]={});D.classes=keep.map(x=>({id:uid(),name:x.nm,subject:x.k.subject,tpScale:x.tp,students:x.k.students.map(s=>({id:uid(),name:s.name,sex:s.sex||''}))}));
-    D.chap=chap;D.exams=exs;const old=D.year;D.year=lab;D.cur=D.classes[0]?.id||null;D.ui={tp:{},ex:{}};save();close();render();
+    const oldTT=JSON.parse(JSON.stringify(D.tt||{})),ctt=!!$('#nytt')?.checked;YK.forEach(k=>D[k]={});D.rphs=[];D.classes=keep.map(x=>({id:uid(),name:x.nm,subject:x.k.subject,tpScale:x.tp,students:x.k.students.map(s=>({id:uid(),name:s.name,sex:s.sex||''})),_dk:x.dk}));
+    D.chap=chap;D.exams=exs;{const idm={};keep.forEach((x,i)=>idm[x.k.id]=D.classes[i].id);if(ctt){const T={...oldTT,cells:{}};Object.entries(oldTT.cells||{}).forEach(([k,v])=>{if(v.cls){if(idm[v.cls])T.cells[k]={cls:idm[v.cls]}}else T.cells[k]=v});D.tt=T}}D.classes.forEach(k=>{const id=k._dk;delete k._dk;if(id)applyDk(k,id)});const old=D.year;D.year=lab;D.cur=D.classes[0]?.id||null;D.ui={tp:{},ex:{},exm:{},pl:{},compact:D.ui.compact};save();close();render();
     return toast(`Sesi ${lab} dimulakan. Rekod ${old} disimpan dalam arkib.`)}
   if(a==='yes'){const f=MD.yes;close();return f()}
   if(a==='newc'){const n=$('#f-n').value.trim();if(!n){$('#f-n').focus();return toast('Isi nama kelas')}
-    snap();const x={id:uid(),name:n,subject:$('#f-s').value.trim(),tpScale:Number($('#f-tp').value),students:$('#f-m').value.split(/\r?\n/).map(s=>s.split('\t')[0].trim()).filter(Boolean).map(s=>({id:uid(),name:s,sex:''}))};
+    snap();const x={id:uid(),name:n,subject:$('#f-s').value.trim(),tpScale:Number($('#f-tp').value),students:$('#f-m').value.split(/\r?\n/).map(s=>s.split('\t')[0].trim()).filter(Boolean).map(s=>({id:uid(),name:s,sex:''}))};if($('#f-dk')?.value)applyDk(x,$('#f-dk').value);
     D.classes.push(x);D.cur=x.id;if(!x.students.length)D.view='murid';save();close();render();return toast('Kelas dicipta')}
   if(a==='addch'){const d=MD.d;d.push({id:uid(),no:(d.reduce((m,x)=>Math.max(m,+x.no||0),0))+1,title:'',acts:[]});return drawChap()}
   if(a==='delch'){MD.d.splice(+b.dataset.i,1);return drawChap()}
@@ -1146,8 +1631,8 @@ ov.addEventListener('click',async e=>{
       if(!x){x={id:uid(),name:k,subject:sub,tpScale:tpMax(c),students:[]};D.classes.push(x);made++}
       if(!x.students.some(s=>s.name.toLowerCase()===r.name.toLowerCase())){x.students.push({id:uid(),name:r.name,sex:r.sex});added++}});
     if(!cls())D.cur=D.classes[0]?.id;D.view='murid';save();close();render();return toast(`${added} murid diimport${made?`, ${made} kelas baharu`:''}`)}
-  if(a==='copy'){const t=$('#bj');try{await navigator.clipboard.writeText(t.value);toast('Disalin')}catch(_){t.select();try{document.execCommand('copy');toast('Disalin')}catch(__){toast('Pilih teks dan salin secara manual')}}return}
-  if(a==='dlbk'){const plain=!!$('#bkplain')?.checked;return bkPayload(plain).then(t=>saveFile(`sandaran-rekod-guru-${today()}${EK&&!plain?'-disulitkan':''}.json`,t))}
+  if(a==='copy'){const t=$('#bj');try{await navigator.clipboard.writeText(t.value);toast('Disalin');bkMark()}catch(_){t.select();try{document.execCommand('copy');toast('Disalin')}catch(__){toast('Pilih teks dan salin secara manual')}}return}
+  if(a==='dlbk'){const plain=!!$('#bkplain')?.checked;return bkPayload(plain).then(t=>saveFile(`sandaran-rekod-guru-${today()}${EK&&!plain?'-disulitkan':''}.json`,t)).then(()=>bkMark())}
   if(a==='restore'){try{let d=JSON.parse($('#rj').value);
       if(isEnv(d)){if(!canEnc())return toast('Pelayar ini tidak menyokong penyahsulitan');const pin=$('#rpin').value;if(!pin){$('#rpin').focus();return toast('Sandaran ini disulitkan. Masukkan PIN sandaran.')}
         try{d=await decEnv(d,await deriveKey(pin,d.salt))}catch(_){return toast('PIN sandaran salah')}}
@@ -1175,7 +1660,7 @@ ov.addEventListener('click',async e=>{
   if(a==='saveset'){const scales=[];for(const el of ov.querySelectorAll('#scl .blk')){const nm=el.querySelector('[data-scn]').value.trim()||'Skala',gs=el.querySelector('[data-scg]').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\S+)\s+([\d.]+)$/);return m?{g:m[1],min:Number(m[2])}:null});
       if(gs.length<2||gs.some(x=>!x))return toast(`Skala “${nm}”: sekurang-kurangnya dua gred, format “A+ 90” satu setiap baris`);scales.push({id:el.dataset.scid,name:nm,grades:gs})}
     if(!scales.length)return toast('Perlu sekurang-kurangnya satu skala gred');const g=scales[0].grades;
-    const nv=id=>Number($(id).value),V2={often:nv('#st-often'),low:nv('#st-low'),igrp:nv('#st-grp'),pLo:nv('#st-plo'),pHi:nv('#st-phi'),dLo:nv('#st-dlo'),dMid:nv('#st-dmid'),dHi:nv('#st-dhi'),drop:nv('#st-drop'),etrAdd:nv('#st-etr'),noticeDays:nv('#st-nday')};
+    const nv=id=>Number($(id).value),V2={often:nv('#st-often'),low:nv('#st-low'),igrp:nv('#st-grp'),pLo:nv('#st-plo'),pHi:nv('#st-phi'),dLo:nv('#st-dlo'),dMid:nv('#st-dmid'),dHi:nv('#st-dhi'),drop:nv('#st-drop'),etrAdd:nv('#st-etr'),noticeDays:nv('#st-nday'),bkDays:nv('#st-bkd')};
     if(Object.values(V2).some(v=>!isFinite(v)))return toast('Semak semua nilai nombor');
     if(V2.often<1)return toast('“Kerap tidak hantar” mesti sekurang-kurangnya 1');
     if(!(V2.igrp>=10&&V2.igrp<=50))return toast('Kumpulan atas & bawah mesti 10–50%');
@@ -1189,7 +1674,7 @@ ov.addEventListener('click',async e=>{
   if(a==='wipe')return ask('Semua kelas, murid, rekod dan tetapan dalam pelayar ini akan dipadam. Buat sandaran dahulu jika perlu.',()=>{snap();D=fix({classes:[],cur:null});save();render();toast('Semua data dipadam. Tekan Buat asal untuk batalkan.')});
 });
 ov.addEventListener('input',e=>{
-  const t=e.target;if(!MD)return;
+  const t=e.target;if(!MD)return;if(MD.k==='rph'&&t.dataset.dirty)MD.dirty[t.dataset.dirty]=true;
   if(MD.k==='chap'&&t.dataset.ci!=null){const ch=MD.d[+t.dataset.ci];if(t.dataset.ai!=null)ch.acts[+t.dataset.ai].name=t.value;else ch[t.dataset.f]=t.value}
   if(MD.k==='ex'){if(t.dataset.e){MD.d[t.dataset.e]=t.value;if(t.dataset.e==='method')return drawEx()}
     if(t.dataset.pk!=null){const sc=MD.d.secs[+t.dataset.si];sc.parts[+t.dataset.pk]=t.value;const q=dQs(sc)[+t.dataset.pk],sp=$(`#pt-${t.dataset.si}-${t.dataset.pk}`);if(sp&&q)sp.textContent=q.p===null?'Semak':'/'+q.max}
@@ -1201,11 +1686,23 @@ ov.addEventListener('change',e=>{
   if(MD&&MD.k==='ex'&&(t.dataset.e==='method'||['rule','sub','kind'].includes(t.dataset.f))){if(t.dataset.e)MD.d.method=t.value;else MD.d.secs[+t.dataset.si][t.dataset.f]=t.type==='checkbox'?t.checked:t.value;return drawEx()}
   if(MD&&MD.k==='ex'&&t.dataset.si!=null&&MD.d.secs[+t.dataset.si].sub&&['count','custom'].includes(t.dataset.f))return drawEx();
   if(t.id==='bkplain')return bkFill();
+  if(t.id==='dkf'&&t.files[0]){const fl=t.files[0],xl=/\.xlsx?$/i.test(fl.name),r=new FileReader();r.onload=()=>{let P;
+      if(xl){if(!window.XLSX)return toast('Pustaka Excel belum dimuatkan');try{P=xlsxToDk(XLSX.read(new Uint8Array(r.result),{type:'array'}))}catch(err){return toast('Fail Excel tidak sah: '+(err.message||''))}}
+      else{try{P=JSON.parse(r.result)}catch(_){return toast('Fail bukan JSON yang sah')}}
+      if(!P||P.type!=='pakej-kurikulum'||!Array.isArray(P.units))return toast('Fail ini bukan pakej DK');
+      const id=`${P.subject||''}|${P.form||''}|${P.curriculum||''}`.toLowerCase().replace(/[^a-z0-9|]+/g,'-'),old=D.dk[id];
+      let key=old?old.key:(P.suggestKey||`${P.subject||'Subjek'} ${String(P.form||'').replace(/Tingkatan\s*/i,'T')}`.trim());
+      if(!old){const used=new Set(Object.values(D.dk).map(p=>p.key));let k2=key,i=2;while(used.has(k2))k2=`${key} (${i++})`;key=k2}
+      snap();D.dk[id]={...P,id,key,name:[P.subject,P.form,P.curriculum].filter(Boolean).join(' '),tpScale:P.tpScale===6?6:4,importedAt:today()};
+      let msg=old?'DK dikemas kini':'DK diimport';if(D.classes.some(c=>c.dk===id)){syncPkg(D.dk[id]);msg+=' dan kelas berkaitan diselaraskan'}
+      save();$('#dkl').innerHTML=dkList();t.value='';toast(`${msg}: ${D.dk[id].name}`)};xl?r.readAsArrayBuffer(fl):r.readAsText(fl)}
   if(t.id==='pkf'&&t.files[0]){const r=new FileReader();r.onload=()=>{let P;try{P=JSON.parse(r.result)}catch(_){return toast('Fail bukan JSON yang sah')}
       if(!P||P.type!=='pakej-kurikulum'||!Array.isArray(P.units))return toast('Fail ini bukan pakej kurikulum');MD.pkg=P;
       const nsp=P.units.reduce((a,u)=>a+(u.sp||[]).length,0);
       $('#pkv').innerHTML=`<b>${esc(P.subject||'')} ${esc(P.form||'')}</b> ${P.curriculum?`(${esc(P.curriculum)})`:''}<br>${P.units.filter(u=>!u.kk).length} subbidang · ${nsp} Standard Pembelajaran${P.units.some(u=>u.kk)?' · Kajian Kes':''} · skala TP1–TP${P.tpScale||4}${P.source?`<br><span class="am" style="display:inline;white-space:normal">${esc(P.source)}</span>`:''}`;
       $('#pks').value=P.suggestKey||`${P.subject||'Subjek'} ${String(P.form||'').replace(/Tingkatan\s*/i,'T')}`.trim();$('#pko').hidden=false;$('#pkb').disabled=false};r.readAsText(t.files[0])}
+  if(MD&&MD.k==='rph'){if(t.dataset.rcl!=null)return rphClsSync(false);if(t.id==='rh-c')return rphSp(t.value,[]);if(t.dataset.rsp!=null)return rphFill()}
+  if(MD&&MD.k==='pbd'&&t.id&&t.id.startsWith('pb-'))return pbdPrev();
   if(MD&&MD.k==='notice'){if(t.id==='nk'||t.dataset.nst!=null)return noticeList();if(t.dataset.ns!=null)return noticeCount()}
   if(t.id==='xf'&&t.files[0]){const f=t.files[0],r=new FileReader();r.onload=()=>{try{let aoa;
       if(window.XLSX){const wb=XLSX.read(new Uint8Array(r.result),{type:'array'});const nm=wb.SheetNames.find(n=>/markah/i.test(n))||wb.SheetNames[0];aoa=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:'',raw:true})}
@@ -1226,16 +1723,45 @@ document.addEventListener('click',e=>{
   const t=e.target,c=cls(),q=s=>t.closest(s);let x;
   if(q('[data-exitro]')){D=LIVE;LIVE=null;RO=null;render();return toast('Kembali ke sesi semasa')}
   if(x=q('[data-qc]')){D.cur=x.dataset.qc;$('#qr').hidden=true;$('#q').value='';render();return profileModal(x.dataset.qc,x.dataset.qs)}
-  if(x=q('[data-cls]')){D.cur=x.dataset.cls;save();return render()}
+  if(q('[data-bknow]'))return bkModal();
+  if(q('[data-bksnooze]')){D.meta.snooze=today();save();return renderBk()}
+  if(x=q('[data-cls]')){if(GV[D.view])D.view=D.ui.lastV||'buku';D.cur=x.dataset.cls;save();return render()}
   if(q('[data-addc]'))return classModal();
   if(x=q('[data-view]')){D.view=x.dataset.view;save();return render()}
+  if(q('[data-mcompact]')){D.ui.compact=!D.ui.compact;save();closeMenus();return render()}
+  if(q('[data-keys]')){closeMenus();return keysModal()}
+  if(q('[data-obshow]')){D.ui.obHide=null;D.view='hari';save();closeMenus();return render()}
+  if(q('[data-obhide]')){D.ui.obHide=D.year;save();return render()}
+  if(x=q('[data-opset]')){SETSEC=x.dataset.opset;return setModal()}
+  if(x=q('[data-go]')){const[cid,vw,ex]=x.dataset.go.split('|');if(!GV[D.view])D.ui.lastV=D.view;D.cur=cid;D.view=vw;if(vw==='plan'&&ex)D.ui.pl[cid]=ex;save();window.scrollTo(0,0);return render()}
+  if(q('[data-fillcol]'))return fillModal();
+  if(q('[data-cardm]'))return cardModal(0);
+  if(x=q('[data-gv]')){const g=x.dataset.gv;if(g==='kelas'){if(GV[D.view])D.view=GV[D.ui.lastV]||!D.ui.lastV?'buku':D.ui.lastV}else{if(!GV[D.view])D.ui.lastV=D.view;D.view=g}save();return render()}
   if(q('[data-tpl]'))return saveFile('Template_Senarai_Murid.xlsx',tplBytes());
   if(q('[data-imp]'))return importModal();
+  if((x=q('[data-print]'))&&['rphg','rphwg','tt'].includes(x.dataset.print))return doPrint(x.dataset.print);
+  if(x=q('[data-rphnew]'))return rphModal(null,{cid:x.dataset.cid||c?.id,pre:x.dataset.rphnew||null});
+  if(x=q('[data-rphl]')){const[dt,cid,s1,e1]=x.dataset.rphl.split('|');return rphModal(null,{cid,date:dt,time:`${s1}–${e1}`,slot:`${dt}|${cid}|${s1}`})}
+  if(x=q('[data-rphe]'))return rphModal(x.dataset.rphe);
+  if(x=q('[data-rphp]'))return doPrint('rphg',x.dataset.rphp);
+  if(x=q('[data-rphc]')){const r=D.rphs.find(y=>y.id===x.dataset.rphc);if(r)(navigator.clipboard?navigator.clipboard.writeText(rphText(r)):Promise.reject()).then(()=>toast('Teks RPH disalin'),()=>toast('Tidak dapat menyalin di sini'));return}
+  if((x=q('[data-rphf]'))){D.ui.rphf=x.dataset.rphf;save();return render()}
+  if(x=q('[data-brush]')){const b=x.dataset.brush;if(b==='0')BRUSH=null;else if(b==='x')BRUSH={x:1};else if(b==='t'){const t=$('#brt').value.trim();if(!t)return toast('Tulis teks dahulu');BRUSH={text:t}}else BRUSH={cls:b.slice(2)};return render()}
+  if(x=q('[data-tc]')){if(RO)return;const k=x.dataset.tc;if(BRUSH){snap();const C=ttOf().cells;if(BRUSH.x)delete C[k];else if(BRUSH.cls&&C[k]?.cls===BRUSH.cls)delete C[k];else C[k]=BRUSH.cls?{cls:BRUSH.cls}:{text:BRUSH.text};save();return render()}return ttCellModal(k)}
+  if(q('[data-ttwpw]')){const m=ttCount();snap();let n=0;D.classes.forEach(k=>{if(m[k.id]){rptOf(k).wpw=m[k.id];n++}});save();render();return toast(`Waktu seminggu RPT dikemas kini bagi ${n} kelas`)}
   if(!c)return;
   if(x=q('[data-print]'))return doPrint(x.dataset.print);
   if(q('[data-xtpl]'))return marksTpl(c);
   if(q('[data-notice]'))return noticeModal();
   if(q('[data-pkgm]'))return pkgModal();
+  if(q('[data-dkcls]'))return dkClassModal();
+  if(x=q('[data-plm]')){D.ui.pl[c.id]=x.dataset.plm;save();return render()}
+  if(q('[data-kknew]'))return kkModal(null);
+  if(x=q('[data-kke]'))return kkModal(x.dataset.kke);
+  if(x=q('[data-kks]')){if(RO)return;const[pid,st]=x.dataset.kks.split(':'),p=kkpOf(c).find(y=>y.id===pid);if(!p)return;snap();p.steps=p.steps||{};if(p.steps[st])delete p.steps[st];else{p.steps[st]=today();if(st==='8'&&!p.present)p.present=today()}save();return render()}
+  if(x=q('[data-tpgo]')){D.view='tp';D.ui.tp[sk(c)]=x.dataset.tpgo;save();return render()}
+  if(q('[data-rptreset]')){snap();rptOf(c).wk={};save();render();return toast('Minggu disusun semula secara automatik')}
+  if(q('[data-pbd]'))return pbdModal();
   if(x=q('[data-spa]')){if(RO)return;const ch=chaps(c).find(y=>y.id===V.tp.sel(c)),sp=(ch?.sp||[]).find(y=>y.code===x.dataset.spa);if(!ch||!sp)return;snap();ch.acts.push({id:uid(),name:spName(sp),sp:[sp.code]});save();render();return toast('Aktiviti ditambah dan dikaitkan dengan SP '+sp.code)}
   if(q('[data-ximp]'))return marksImpModal();
   if(x=q('[data-rub]'))return rubModal(x.dataset.rub);
@@ -1256,7 +1782,7 @@ document.addEventListener('click',e=>{
     const txt=`*${c.name} · ${k.title}*\nBelum lengkap / belum hantar:\n`+miss.map((s,i)=>`${i+1}. ${s.name}${bnote(c,k,s)?` (${bnote(c,k,s)})`:bst(c,k,s)==='K'?' (tidak lengkap)':''}`).join('\n');
     navigator.clipboard.writeText(txt).then(()=>toast('Senarai disalin'),()=>toast('Tidak dapat menyalin di sini'));return}
   if(x=q('[data-dels]')){const s=c.students.find(y=>y.id===x.dataset.dels);return ask(`Buang <b>${esc(s.name)}</b> daripada ${esc(c.name)}?`,()=>{snap();c.students=c.students.filter(y=>y.id!==s.id);save();render()},'Ya, buang')}
-  if(q('[data-savec]')){const n=$('#cn').value.trim();if(!n)return toast('Isi nama kelas');const nt=Number($('#ctp').value),ot=tpMax(c);snap();c.name=n;c.subject=$('#cs').value.trim();c.tpScale=nt;delete c.sample;save();render();return toast(nt<ot?'Kelas disimpan. TP5–TP6 sedia ada tidak dikira dalam skala TP1–TP4.':'Kelas disimpan')}
+  if(q('[data-savec]')){const n=$('#cn').value.trim();if(!n)return toast('Isi nama kelas');const nt=Number($('#ctp').value),ot=tpMax(c),dk=$('#cdk')?.value||'';snap();c.name=n;if(dk){applyDk(c,dk)}else{delete c.dk;c.subject=$('#cs').value.trim();c.tpScale=nt}delete c.sample;save();render();return toast(dk&&D.dk[dk]?`Kelas disimpan. DK “${D.dk[dk].name}” digunakan.`:nt<ot?'Kelas disimpan. TP5–TP6 sedia ada tidak dikira dalam skala TP1–TP4.':'Kelas disimpan')}
   if(q('[data-sorts]')){snap();c.students.sort((a,b)=>a.name.localeCompare(b.name,'ms'));save();render();return toast('Disusun ikut abjad')}
   if(q('[data-delc]'))return ask(`Kelas <b>${esc(c.name)}</b> dan semua rekodnya akan dipadam.`,()=>{snap();D.classes=D.classes.filter(y=>y.id!==c.id);D.cur=D.classes[0]?.id||null;save();render();toast('Kelas dipadam. Tekan Buat asal untuk batalkan.')});
 });
@@ -1269,13 +1795,18 @@ G0.addEventListener('keydown',e=>{
   if(el.matches('button.bs')){const k=e.key.toUpperCase();if(k==='N'){e.preventDefault();return noteModal(el.dataset.bk,el.dataset.s)}
     if(['H','L','K','T'].includes(k)||e.key==='Backspace'||e.key==='Delete'){e.preventDefault();setBk(el,['H','L','K','T'].includes(k)?k:'');move(el,1,0);return}
     const d={ArrowDown:[1,0],ArrowUp:[-1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(d){e.preventDefault();move(el,...d)}return}
-  if(el.matches('input[data-g]')){const d={Enter:[e.shiftKey?-1:1,0],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];if(!d)return;e.preventDefault();if(!move(el,...d))el.blur()}
+  if(el.matches('input[data-g]')){const ss=el.selectionStart,se=el.selectionEnd,ln=el.value.length;
+    if(e.key==='ArrowLeft'&&ss===0&&se===0){if(move(el,0,-1))e.preventDefault();return}
+    if(e.key==='ArrowRight'&&ss===ln&&se===ln){if(move(el,0,1))e.preventDefault();return}
+    const d={Enter:[e.shiftKey?-1:1,0],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];if(!d)return;e.preventDefault();if(!move(el,...d))el.blur()}
 });
 G0.addEventListener('contextmenu',e=>{const b=e.target.closest('button.bs');if(b&&!RO){e.preventDefault();noteModal(b.dataset.bk,b.dataset.s)}});
 G0.addEventListener('input',e=>{if(e.target.matches('input[data-g]'))paint(e.target);if(e.target.matches('input[data-g=tp]'))rubShow(cls(),e.target.dataset.a,e.target.value.trim())});
-G0.addEventListener('focusin',e=>{const el=e.target;if(el.matches('input[data-g=tp]'))rubShow(cls(),el.dataset.a,el.value.trim())});
+G0.addEventListener('focusin',e=>{const el=e.target;if(el.matches('input[data-g]'))LASTC=el.dataset.c;if(el.matches('input[data-g=tp]'))rubShow(cls(),el.dataset.a,el.value.trim())});
 G0.addEventListener('change',e=>{
   const el=e.target,c=cls();
+  if(el.matches('[data-rw],[data-rt]')){const R=rptOf(c),v=parseInt(el.value),k=el.dataset.rw||el.dataset.rt;if(!(v>=1))return render();snap();if(el.dataset.rw)R.wk[k]=Math.min(v,calc0().weeks);else R.w[k]=Math.min(v,20);save();return render()}
+  if(el.matches('[data-rd]')){snap();const R=rptOf(c);if(el.checked)R.done[el.dataset.rd]=today();else delete R.done[el.dataset.rd];save();return render()}
   if(el.matches('input[data-g]')){const v=el.dataset.g==='ans'?normAns(el.value):el.value.trim().replace(',','.');if(v===cur(el))return;
     if(!paint(el))return toast({tp:`TP mesti nombor bulat 1 hingga ${tpMax(c)}`,etr:'ETR mesti 0 hingga 100',ans:'Jawapan: huruf pilihan sahaja (cth. ABCDA), - untuk tidak jawab',ex:'Markah melebihi markah penuh soalan'}[el.dataset.g]);
     snap();setCell(el,v);save();return upd(el.dataset.s)}
@@ -1292,16 +1823,19 @@ G0.addEventListener('paste',e=>{
   save();render();toast(`${ok} sel ditampal${bad?`, ${bad} diabaikan kerana tidak sah`:''}`);
 });
 document.addEventListener('submit',e=>{
-  e.preventDefault();const f=e.target,c=cls();if(!c)return;
+  e.preventDefault();const f=e.target,c=cls();
+  if(f.id==='ftt'){const T=ttOf(),old=ttSlots().length,ns=$('#tt-s').value.trim()||TTDEF;snap();T.days=$('#tt-d').value;T.slots=ns;save();render();return toast(ttSlots().length!==old?'Tetapan disimpan. Bilangan slot berubah: semak semula isi jadual.':'Tetapan jadual disimpan')}
+  if(!c)return;
   if(f.id==='fk'){const t=$('#kt').value.trim();if(!t)return;snap();(D.books[c.id]=D.books[c.id]||[]).push({id:uid(),title:t,date:$('#kd').value||today()});save();render();return toast('Semakan ditambah')}
   if(f.id==='fac'){const n=$('#acn').value.trim(),ch=(D.chap[sk(c)]||[]).find(y=>y.id===V.tp.sel(c)),sp=$('#acsp')?.value||'';if(!n||!ch)return;snap();ch.acts.push(sp?{id:uid(),name:n,sp:[sp]}:{id:uid(),name:n});save();render();$('#acn')?.focus();return toast('Aktiviti ditambah')}
   if(f.id==='fetr'){const ex=exams(c).find(x=>x.id===$('#eb').value),add=Number($('#ea').value)||0,ow=$('#eo').checked;if(!ex)return;snap();let n=0;const m=nest(D.etr,c.id);
     c.students.forEach(s=>{const r=exCalc(ex,mkOf(c,ex,s.id));if(!r||(m[s.id]!=null&&!ow))return;m[s.id]=Math.min(100,Math.round(r.pct+add));n++});save();render();return toast(`ETR diisi bagi ${n} murid`)}
   if(f.id==='ftg'){const ex=V.exam.ex(c);if(!ex)return;const g=id=>{const v=$(id).value.trim();return v===''?null:Number(v)};const T={avg:g('#tg-avg'),pass:g('#tg-pass'),a:g('#tg-a'),gpmp:g('#tg-gp')};
     if(Object.values(T).some(v=>v!=null&&!isFinite(v)))return toast('Semak nilai sasaran');snap();const m=nest(D.target,c.id);if(Object.values(T).every(v=>v==null))delete m[ex.id];else m[ex.id]=T;save();render();return toast('Sasaran disimpan')}
+  if(f.id==='fcal'){const w=parseInt($('#cl-w').value),p=parseInt($('#cl-p').value);if(!(w>=10&&w<=60))return toast('Bilangan minggu 10–60');if(!$('#cl-s').value)return toast('Pilih tarikh minggu 1');snap();D.cal={start:$('#cl-s').value,weeks:w,off:$('#cl-o').value.trim()};rptOf(c).wpw=Math.max(1,Math.min(10,p||3));save();render();return toast('Kalendar disimpan, RPT disusun semula')}
   if(f.id==='fs'){const n=$('#sn').value.trim();if(!n)return;snap();c.students.push({id:uid(),name:n,sex:$('#sx').value});save();render();$('#sn')?.focus();return toast('Murid ditambah')}
 });
-$('#side').addEventListener('change',e=>{const t=e.target,c=cls();if(!t.matches('[data-spd]')||RO||!c)return;const ch=chaps(c).find(y=>y.id===V.tp.sel(c));if(!ch)return;snap();const m=nest(D.spDone,c.id,ch.id);if(t.checked)m[t.dataset.spd]=today();else delete m[t.dataset.spd];save();render()});
+$('#side').addEventListener('change',e=>{const t=e.target,c=cls();if(t.id==='cdk'){const p=D.dk[t.value];$('#cs').disabled=$('#ctp').disabled=!!p;if(p){$('#cs').value=p.key;$('#ctp').value=String(p.tpScale===6?6:4)}else if(c){$('#cs').value=c.dk?'':c.subject||''}return}if(!t.matches('[data-spd]')||RO||!c)return;const ch=chaps(c).find(y=>y.id===V.tp.sel(c));if(!ch)return;snap();const m=nest(D.spDone,c.id,ch.id);if(t.checked)m[t.dataset.spd]=today();else delete m[t.dataset.spd];save();render()});
 $('#undo').addEventListener('click',()=>{if(!undo.length)return;D=JSON.parse(undo.pop());$('#undo').disabled=!undo.length;save();render();toast('Perubahan terakhir dibatalkan')});
 $('#xls').addEventListener('click',xlsxExport);
 $('#bk').addEventListener('click',bkModal);
@@ -1317,6 +1851,8 @@ qi.addEventListener('input',srch);qi.addEventListener('focus',srch);
 qi.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();qr.querySelector('button')?.click()}else if(e.key==='Escape'){qr.hidden=true;qi.blur()}else if(e.key==='ArrowDown'){e.preventDefault();qr.querySelector('button')?.focus()}});
 qr.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();e.target.nextElementSibling?.focus()}else if(e.key==='ArrowUp'){e.preventDefault();(e.target.previousElementSibling||qi).focus()}else if(e.key==='Escape'){qr.hidden=true;qi.focus()}});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))qr.hidden=true});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dd]');if(t){const m=t.nextElementSibling,op=m.hidden;closeMenus(m);m.hidden=!op;t.setAttribute('aria-expanded',String(op));if(op)m.querySelector('button:not([hidden])')?.focus({preventScroll:true});return}
+  if(e.target.closest('.menu>button'))return setTimeout(()=>closeMenus(),0);if(!e.target.closest('.menu'))closeMenus()});
 /* PWA */
 const TOP=(()=>{try{return window.top===window}catch(_){return false}})();
 if(TOP&&(location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator){
