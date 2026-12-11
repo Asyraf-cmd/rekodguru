@@ -1,5 +1,6 @@
 /* Buku Rekod Guru: service worker (luar talian) */
-const CACHE = 'rekod-guru-v1';
+const VERSION = '1.0.0';
+const CACHE = 'rekod-guru-' + VERSION;
 const CORE = [
   './',
   './index.html',
@@ -14,9 +15,11 @@ self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE)
       .then(c => Promise.all(CORE.map(u => c.add(u).catch(() => null))))
-      .then(() => self.skipWaiting())
   );
 });
+
+// Versi baharu dipasang di latar belakang; diaktifkan apabila pengguna menekan "Muat semula" atau semua tab ditutup.
+self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
